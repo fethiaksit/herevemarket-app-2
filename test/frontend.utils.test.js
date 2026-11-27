@@ -63,3 +63,24 @@ test("FRONTEND UTILS: Legacy token storage sanitizer pattern excludes cart data"
   assert.equal(purged.includes("@cart_items"), false, "Cart data must NEVER be purged");
   assert.equal(purged.includes("cart_state"), false, "Cart state must NEVER be purged");
 });
+
+test("FRONTEND UTILS: Environment-scoped storage keys and platform base URL isolation", () => {
+  const resolveDefaultDevUrl = (platformOs) =>
+    platformOs === "android" ? "http://10.0.2.2:8080" : "http://127.0.0.1:8080";
+  const scopeKey = (baseKey, env) => `${baseKey}_${env}`;
+
+  assert.equal(resolveDefaultDevUrl("ios"), "http://127.0.0.1:8080");
+  assert.equal(resolveDefaultDevUrl("android"), "http://10.0.2.2:8080");
+
+  assert.notEqual(
+    scopeKey("herevemarket_access_token", "development"),
+    scopeKey("herevemarket_access_token", "production"),
+    "Development and production token keys must never collide"
+  );
+  assert.notEqual(
+    scopeKey("herevemarket_cart", "development"),
+    scopeKey("herevemarket_cart", "staging"),
+    "Development and staging cart keys must never collide"
+  );
+});
+

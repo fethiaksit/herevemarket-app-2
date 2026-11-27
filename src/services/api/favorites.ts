@@ -1,11 +1,14 @@
 import { apiFetchAuthed } from "./authedClient";
 import { ProductDto } from "./products";
 
-export async function getFavorites(accessToken?: string | null) {
-  const response = await apiFetchAuthed<{ data?: ProductDto[] }>("/user/favorites", {
+export async function getFavorites(accessToken?: string | null): Promise<ProductDto[]> {
+  const response = await apiFetchAuthed<ProductDto[] | { data?: ProductDto[] }>("/user/favorites", {
     accessToken,
   });
 
+  if (Array.isArray(response)) {
+    return response;
+  }
   return Array.isArray(response?.data) ? response.data : [];
 }
 

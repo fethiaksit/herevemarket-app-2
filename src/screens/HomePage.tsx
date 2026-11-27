@@ -872,7 +872,7 @@ export default function HomePage() {
       }
       const idempotencyKey = checkoutIdempotencyKeyRef.current;
       const response = await submitOrder(payload as GuestOrderPayload | AuthOrderPayload, accessToken ?? null, idempotencyKey);
-      const nextOrderId = response?.id ?? Math.floor(100000 + Math.random() * 900000).toString();
+      const nextOrderId = response?.id || response?.orderId || Math.floor(100000 + Math.random() * 900000).toString();
 
       checkoutIdempotencyKeyRef.current = null;
       setOrderId(nextOrderId);
@@ -885,10 +885,16 @@ export default function HomePage() {
         message: normalized.message,
       });
 
+      // Reset idempotency key on terminal client validation/conflict errors so user can modify cart & retry.
+      // Preserve the key on network timeouts (status 0) or 5xx errors so retrying does not create a duplicate order!
+      if (normalized.status >= 400 && normalized.status < 500 && normalized.status !== 429) {
+        checkoutIdempotencyKeyRef.current = null;
+      }
+
       if (normalized.status === 429) {
         Alert.alert("Sipariş", "Çok sık deneme yapıldı. Lütfen birkaç dakika sonra tekrar deneyin.");
       } else if (normalized.status === 409) {
-        Alert.alert("Stok", normalized.message || "Bazı ürünlerde stok yetersiz.");
+        Alert.alert("Sipariş", normalized.message || "Sipariş durumu değişti veya stok yetersiz.");
       } else if (normalized.status === 400) {
         Alert.alert("Sipariş", normalized.message || "Sipariş bilgileri eksik veya hatalı. Lütfen bilgileri kontrol edin.");
       } else {

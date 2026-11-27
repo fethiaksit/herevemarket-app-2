@@ -1,8 +1,12 @@
 import * as SecureStore from "expo-secure-store";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { APP_ENV, getEnvScopedStorageKey } from "../../config/env";
 
-const ACCESS_TOKEN_KEY = "herevemarket_access_token";
-const REFRESH_TOKEN_KEY = "herevemarket_refresh_token";
+const BASE_ACCESS_TOKEN_KEY = "herevemarket_access_token";
+const BASE_REFRESH_TOKEN_KEY = "herevemarket_refresh_token";
+
+const ACCESS_TOKEN_KEY = getEnvScopedStorageKey(BASE_ACCESS_TOKEN_KEY);
+const REFRESH_TOKEN_KEY = getEnvScopedStorageKey(BASE_REFRESH_TOKEN_KEY);
 
 /**
  * Legacy keys that may have been written to unencrypted AsyncStorage in earlier versions.
@@ -11,6 +15,12 @@ const REFRESH_TOKEN_KEY = "herevemarket_refresh_token";
 const LEGACY_ASYNC_TOKEN_KEYS = [
   "herevemarket_access_token",
   "herevemarket_refresh_token",
+  "herevemarket_access_token_development",
+  "herevemarket_refresh_token_development",
+  "herevemarket_access_token_staging",
+  "herevemarket_refresh_token_staging",
+  "herevemarket_access_token_production",
+  "herevemarket_refresh_token_production",
   "@auth_token",
   "@refresh_token",
   "userToken",
@@ -54,11 +64,24 @@ export async function purgeLegacyAsyncTokenStorage(): Promise<string[]> {
   }
 }
 
-async function secureGet(key: string): Promise<string | null> {
+async function secureGet(key: string, legacyFallbackKey?: string): Promise<string | null> {
   const available = await isSecureStoreAvailable();
   if (available) {
     try {
-      return await SecureStore.getItemAsync(key);
+      const value = await SecureStore.getItemAsync(key);
+      if (value) {
+        return value;
+      }
+      // In production only, seamlessly migrate an existing unscoped SecureStore token once
+      if (APP_ENV === "production" && legacyFallbackKey && legacyFallbackKey !== key) {
+        const legacyVal = await SecureStore.getItemAsync(legacyFallbackKey);
+        if (legacyVal) {
+          await SecureStore.setItemAsync(key, legacyVal);
+          await SecureStore.deleteItemAsync(legacyFallbackKey).catch(() => {});
+          return legacyVal;
+        }
+      }
+      return null;
     } catch (error) {
       console.warn(`[TokenStorage] Error reading ${key} from SecureStore:`, error);
       return null;
@@ -94,15 +117,21 @@ async function secureSet(key: string, value: string): Promise<void> {
   memoryTokenStore.set(key, value);
 }
 
-async function secureDelete(key: string): Promise<void> {
+async function secureDelete(key: string, legacyKey?: string): Promise<void> {
   // Clear volatile memory
   memoryTokenStore.delete(key);
+  if (legacyKey) {
+    memoryTokenStore.delete(legacyKey);
+  }
 
   // Clear SecureStore
   const available = await isSecureStoreAvailable();
   if (available) {
     try {
       await SecureStore.deleteItemAsync(key);
+      if (legacyKey && legacyKey !== key) {
+        await SecureStore.deleteItemAsync(legacyKey);
+      }
     } catch {
       // Ignore individual delete error
     }
@@ -114,7 +143,7 @@ async function secureDelete(key: string): Promise<void> {
 
 export const tokenStorage = {
   async getAccessToken(): Promise<string | null> {
-    return secureGet(ACCESS_TOKEN_KEY);
+    return secureGet(ACCESS_TOKEN_KEY, BASE_ACCESS_TOKEN_KEY);
   },
 
   async setAccessToken(token: string): Promise<void> {
@@ -122,7 +151,7 @@ export const tokenStorage = {
   },
 
   async getRefreshToken(): Promise<string | null> {
-    return secureGet(REFRESH_TOKEN_KEY);
+    return secureGet(REFRESH_TOKEN_KEY, BASE_REFRESH_TOKEN_KEY);
   },
 
   async setRefreshToken(token: string): Promise<void> {
@@ -137,8 +166,8 @@ export const tokenStorage = {
   },
 
   async clear(): Promise<void> {
-    await secureDelete(ACCESS_TOKEN_KEY);
-    await secureDelete(REFRESH_TOKEN_KEY);
+    await secureDelete(ACCESS_TOKEN_KEY, BASE_ACCESS_TOKEN_KEY);
+    await secureDelete(REFRESH_TOKEN_KEY, BASE_REFRESH_TOKEN_KEY);
   },
 
   // Helper for test assertions and explicit device sanitization

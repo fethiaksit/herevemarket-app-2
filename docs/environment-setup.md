@@ -1,146 +1,103 @@
 # Ortam Yapılandırma ve Kurulum Dokümanı (Environment Setup Guide)
 
-Bu doküman Her Eve Market projesinin Development, Staging ve Production ortamlarının kurulumunu, ortam değişkenlerini, veri tohumlama (seed) ve güvenlik politikalarını açıklar.
+Bu doküman Her Eve Market projesinin **Go/Gin Backend (`herevemarket-backend-fixed`)** ve **React Native / Expo Mobil Uygulaması (`herevemarket-app-2`)** için Development, Test, Staging ve Production ortamlarının kurulumunu, katı ortam izolasyonu kurallarını ve Mac üzerinde iOS/Android test adımlarını açıklar.
 
 ---
 
-## 1. Ortam Mimarisi Özeti
+## 1. Ortam İzolasyonu Mimarisi
 
-| Ortam (Environment) | API URL | Veritabanı | Güvenlik & Secret Politikası | Mobil EAS Profili |
+| Ortam (`APP_ENV`) | Mobil API Base URL | MongoDB Veritabanı Adı (`DB_NAME`) | MongoDB Bağlantı Kuralı | Secret Politikası |
 | :--- | :--- | :--- | :--- | :--- |
-| **Development** | `http://localhost:5001` veya `http://<LAN_IP>:5001` | Yerel MongoDB Replica Set (`rs0`) Docker veya yerel DB | Geliştirme secret'ları kullanılabilir; test kullanıcıları aktiftir. | `development` |
-| **Staging** | `https://staging.api.herevemarket.com` | İzole Staging MongoDB Atlas / Cloud Cluster | Production'dan bağımsız güçlü secret'lar; HTTPS zorunlu. | `preview` |
-| **Production** | `https://api.herevemarket.com` | Canlı MongoDB Atlas Cluster (Yedekli) | Katı secret zorunluluğu; varsayılan değerlerle başlatılamaz; fail-fast koruması. | `production` / `apk` |
+| **development** | iOS Sim: `http://127.0.0.1:8080`<br>Android Emu: `http://10.0.2.2:8080`<br>Fiziksel Cihaz: `http://<MAC_LAN_IP>:8080` | `herevemarket_dev` | Yalnızca yerel host allowlist (`127.0.0.1`, `localhost`, `mongodb`); `mongodb+srv://` ve canlı DB kesinlikle engellenir. | Yerel geliştirme secret'ları kullanılabilir (`JWT_SECRET != REFRESH_TOKEN_SECRET`). |
+| **test** | `http://127.0.0.1:8080` | `herevemarket_test` | Yalnızca yerel izole Replica Set (`127.0.0.1:27017`); canlı/staging DB engellenir. | İzole test secret'ları. |
+| **staging** | `https://staging.api.herevemarket.com` (HTTPS zorunlu) | `herevemarket_staging` | İzole staging MongoDB kullanıcısı (`root`/`admin`/`prod` kullanıcıları engellenir). | En az 32 karakterli, yüksek entropili ve birbirinden farklı secret'lar zorunludur. |
+| **production** | `https://api.herevemarket.com` (HTTPS zorunlu) | `heremarket` (veya `herevemarket_prod`) | En az yetkili (least-privilege) uygulama DB kullanıcısı (`root`/`admin`/`dev`/`test` engellenir). | En az 32 karakterli, yüksek entropili ve birbirinden farklı secret'lar zorunludur; varsayılan secret ile başlatılamaz. |
 
 ---
 
-## 2. Ortam Değişkenleri (Environment Variables)
+## 2. Go Backend Ortam Değişkenleri (`internal/config/config.go`)
 
-### 2.1. Mobil Uygulama (`.env` ve `eas.json`)
+Go backend başlangıçta `ValidateConfig` fonksiyonunu çalıştırır ve kurallara uymayan yapılandırmada **fail-fast** olarak çalışmayı reddeder:
 
-Mobil uygulamada gizli API anahtarları veya veritabanı şifreleri **kesinlikle yer almaz**. Yalnızca `EXPO_PUBLIC_` önekli genel değişkenler kullanılır:
+- `APP_ENV`: `development` | `test` | `staging` | `production` (Bilinmeyen değerde servis başlamaz).
+- `PORT`: HTTP dinleme portu (Varsayılan: `8080`).
+- `MONGO_URI`: MongoDB bağlantı dizesi (Transaction desteği için Replica Set `rs0` gereklidir).
+- `DB_NAME`: Ortama göre izin verilen veritabanı adı (`herevemarket_dev`, `herevemarket_test`, `herevemarket_staging`, `heremarket`).
+- `JWT_SECRET`: Access token imzalama anahtarı (`HS256`, staging/production'da min 32 karakter).
+- `REFRESH_TOKEN_SECRET`: Refresh token için ayrı gizli anahtar (`JWT_SECRET` ile aynı olamaz).
+- `ACCESS_TOKEN_TTL`: Access token süresi (dakika, varsayılan `20`).
+- `REFRESH_TOKEN_TTL`: Refresh token süresi (gün, varsayılan `7`).
 
-- `EXPO_PUBLIC_APP_ENV`: `development`, `staging`, veya `production`.
-- `EXPO_PUBLIC_API_BASE_URL`: API uç noktası (örn: `https://staging.api.herevemarket.com`).
-
-> **Önemli Kural:** `src/config/env.ts` dosyasında uygulanan mantık uyarınca:
-> - `production` ve `staging` ortamlarında protokol **HTTPS** olmak zorundadır.
-> - Eksik veya hatalı API URL'i durumunda uygulama sessizce production adresine **asla fallback yapmaz**; kontrollü hata fırlatır.
-
-### 2.2. Backend Servisi (`backend/.env`)
-
-Backend servisinin yapılandırması `backend/src/config/env.js` tarafından doğrulanır:
-
-- `PORT`: Servisin dinleyeceği port (Varsayılan: `5001`).
-- `NODE_ENV`: `development` | `staging` | `production` | `test`.
-- `APP_ENV`: Ortam kimliği (`development` | `staging` | `production`).
-- `MONGO_URI`: MongoDB bağlantı dizesi (Replica Set destekli URI önerilir).
-- `JWT_SECRET`: Access token imzalamada kullanılan en az 32 karakterlik güçlü anahtar.
-- `JWT_EXPIRES_IN`: Access token süresi (Örn: `15m`).
-- `REFRESH_TOKEN_SECRET`: Refresh token imzalamada kullanılan bağımsız anahtar.
-- `REFRESH_TOKEN_EXPIRES_IN`: Refresh token geçerlilik süresi (Örn: `7d`).
-- `ADMIN_SECRET_KEY`: Admin API'lerine yetkili erişim için gizli anahtar.
-- `CORS_ORIGIN`: İzin verilen origin listesi veya virgülle ayrılmış URL'ler.
-
-> **Fail-Fast Koruması:** `APP_ENV === 'production'` veya `NODE_ENV === 'production'` olduğunda:
-> - Varsayılan test anahtarları (`dev-jwt-secret`, `dev-refresh-token-secret`, `supersecretkey`) kullanılıyorsa,
-> - `MONGO_URI` eksik veya geçersizse,
-> - Veya geliştirme ortamında yanlışlıkla canlı Atlas kümesine bağlanılmaya çalışılıyorsa backend **başlatılmaz ve anında kapanır (exit code 1)**.
+### Yerel Docker MongoDB Güvenliği (`docker-compose.yml`)
+Yerel MongoDB Replica Set (`rs0`) portu dış ağa açılmaz, yalnızca yerel loopback arayüzüne bağlanır:
+```yaml
+ports:
+  - "127.0.0.1:27017:27017"
+```
 
 ---
 
-## 3. Yerel Geliştirme Ortamı Kurulumu (Local Development)
+## 3. Mobil Uygulama Ortam İzolasyonu (`src/config/env.ts`)
 
-### Gereksinimler:
-- Docker ve Docker Compose
-- Node.js v20+ ve npm
+1. **Platform Duyarlı Geliştirme URL'i:**
+   - `EXPO_PUBLIC_APP_ENV=development` iken `EXPO_PUBLIC_API_BASE_URL` verilmemişse:
+     - **iOS Simulator:** `http://127.0.0.1:8080`
+     - **Android Emulator:** `http://10.0.2.2:8080`
+   - Fiziksel cihazda test ederken `.env` dosyasında `EXPO_PUBLIC_API_BASE_URL=http://<MAC_LAN_IP>:8080` tanımlanır.
+2. **Canlı API Koruması:**
+   - `APP_ENV === "development"` iken yanlışlıkla `https://api.herevemarket.com` adresine bağlanılması engellenmiştir.
+3. **Ortam Bazlı Depolama Anahtarları (`getEnvScopedStorageKey`):**
+   - `SecureStore` içindeki token anahtarları (`herevemarket_access_token_<env>`, `herevemarket_refresh_token_<env>`) ve `AsyncStorage` içindeki sepet anahtarı (`herevemarket_cart_<env>`) ortam adına göre ayrıştırılmıştır. Böylece yerel test oturumu ile canlı oturum verileri birbirine karışmaz.
 
-### Adım 1: Depoyu Klonlayın ve Bağımlılıkları Yükleyin
+---
+
+## 4. Mac Üzerinde Yerel Kurulum ve Test Komutları
+
+### Adım 1: Yerel İzole MongoDB Replica Set (`rs0`) Başlatma
 ```bash
-git clone https://github.com/fethiaksit/herevemarket-app-2.git
+docker run -d --name herevemarket-mongo-local \
+  -p 127.0.0.1:27017:27017 \
+  mongo:7.0 --replSet rs0 --bind_ip_all
+
+docker exec herevemarket-mongo-local mongosh --quiet \
+  --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27017'}]})"
+```
+
+### Adım 2: Go Backend'i Yerelde Çalıştırma (`herevemarket-backend-fixed`)
+```bash
+cd herevemarket-backend-fixed
+git checkout feat/faz00-security
+
+APP_ENV=development \
+DB_NAME=herevemarket_dev \
+MONGO_URI="mongodb://127.0.0.1:27017/herevemarket_dev?replicaSet=rs0&directConnection=true" \
+PORT=8080 \
+go run .
+```
+
+### Adım 3: Go Backend Testlerini Çalıştırma
+```bash
+cd herevemarket-backend-fixed
+go vet ./...
+go build ./...
+go test -v ./...
+go test -race ./...
+```
+
+### Adım 4: Mobil Uygulamayı Çalıştırma (`herevemarket-app-2`)
+```bash
 cd herevemarket-app-2
+git checkout feat/faz00-security
+npm ci
 
-# Mobil bağımlılıklar
-npm install
+# 1. iOS Simulator ile çalıştırma (127.0.0.1:8080)
+EXPO_PUBLIC_APP_ENV=development npx expo start --ios
 
-# Backend bağımlılıklar
-cd backend && npm install && cd ..
+# 2. Android Emulator ile çalıştırma (10.0.2.2:8080)
+EXPO_PUBLIC_APP_ENV=development npx expo start --android
+
+# 3. Fiziksel iPhone / Android cihaz ile aynı Wi-Fi üzerinden çalıştırma
+EXPO_PUBLIC_APP_ENV=development \
+EXPO_PUBLIC_API_BASE_URL=http://$(ipconfig getifaddr en0):8080 \
+npx expo start --lan
 ```
-
-### Adım 2: Docker Compose ile MongoDB ve Backend'i Başlatın
-Kök dizindeki `docker-compose.yml` dosyası tek komutla MongoDB 7.0 replica set'ini ve backend servisini başlatır:
-
-```bash
-docker compose up -d
-```
-
-### Adım 3: Test Verisi Tohumlama (Database Seeding)
-Backend için başlangıç kategorilerini ve örnek ürünleri yüklemek için:
-
-```bash
-cd backend
-npm run seed
-```
-*(Not: `seed.js` betiğinde production ortamı koruması bulunmaktadır; canlı veritabanında çalıştırılamaz).*
-
-### Adım 4: Mobil Uygulamayı Başlatın
-```bash
-npx expo start
-```
-
----
-
-## 4. Staging Ortamı Dağıtımı ve DNS Gereksinimleri
-
-Staging ortamının yayına alınabilmesi için aşağıdaki altyapı adımları gereklidir:
-
-1. **DNS Kaydı:**
-   - Alan adı sağlayıcısında `staging.api.herevemarket.com` için staging sunucusu IP adresine bir `A` kaydı oluşturulmalıdır.
-2. **SSL Sertifikası:**
-   - Let's Encrypt / Certbot veya Cloudflare aracılığıyla geçerli bir HTTPS sertifikası tanımlanmalıdır.
-3. **İzole Veritabanı:**
-   - MongoDB Atlas üzerinde `herevemarket-staging` isimli ayrı bir veritabanı kümesi açılmalı ve connection string backend `.env` dosyasına girilmelidir.
-4. **Nginx Reverse Proxy:**
-   - Gelen istekler SSL sonlandırması yapılarak yerel Node.js backend container'ına yönlendirilir.
-
----
-
-## 5. Sağlık ve Hazırlık Kontrolleri (Health Checks)
-
-Backend servisi monitoring ve load balancer entegrasyonu için iki adet güvenli uç nokta sunar:
-- `GET /health`: Servisin çalıştığını doğrular (Dönen yanıt: `{"status":"ok","uptime":...}`).
-- `GET /ready`: MongoDB bağlantı durumunu doğrular (Dönen yanıt: `{"ready":true,"database":"connected"}`).
-- *Güvenlik Notu:* Bu uç noktalar hiçbir sistem detayı, DB şifresi veya hassas konfigürasyon sızdırmaz.
-
----
-
-## 6. Mobil Cihaz ve Simülatör Test Yöntemleri
-
-### 6.1. iOS Simulator (macOS & Xcode)
-```bash
-# Metro geliştirme sunucusunu iOS hedefiyle başlatın
-npx expo start --ios
-```
-- Simulator, `http://localhost:8080` adresine doğrudan erişebilir (`EXPO_PUBLIC_API_BASE_URL=http://localhost:8080`).
-
-### 6.2. Android Emulator (Android Studio)
-```bash
-# Metro geliştirme sunucusunu Android hedefiyle başlatın
-npx expo start --android
-```
-- Android Emulator yerel makineye `10.0.2.2` IP adresi üzerinden bağlanır. Geliştirme ortamında `.env` dosyasında:
-  `EXPO_PUBLIC_API_BASE_URL=http://10.0.2.2:8080` kullanılabilir.
-
-### 6.3. Gerçek iPhone / Android Cihaz ile Test
-1. Bilgisayarınız ve telefonunuzun **aynı Wi-Fi ağına** bağlı olduğundan emin olun.
-2. Bilgisayarınızın yerel IP adresini öğrenin (örn: `192.168.1.35`).
-3. Kök dizindeki `.env` dosyasında API adresini bu IP ile tanımlayın:
-   ```env
-   EXPO_PUBLIC_APP_ENV=development
-   EXPO_PUBLIC_API_BASE_URL=http://192.168.1.35:8080
-   ```
-4. Metro sunucusunu LAN modunda başlatın:
-   ```bash
-   npx expo start --tunnel # veya npx expo start --lan
-   ```
-5. iPhone kamerasından veya Android Expo Go uygulamasından ekrandaki QR kodu taratın.

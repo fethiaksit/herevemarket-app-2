@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useState } from "react";
+import { getEnvScopedStorageKey } from "../config/env";
 
 export type CartItem = {
   productId: string;
@@ -9,7 +10,7 @@ export type CartItem = {
 };
 
 export function useCart() {
-  const CART_STORAGE_KEY = "herevemarket_cart";
+  const CART_STORAGE_KEY = getEnvScopedStorageKey("herevemarket_cart");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
 

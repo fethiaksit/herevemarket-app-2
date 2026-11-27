@@ -1,11 +1,13 @@
 openapi: 3.0.3
 info:
-  title: Her Eve Market Authoritative API
-  description: Single authoritative API for Her Eve Market mobile app and management services.
-  version: 1.0.0
+  title: Her Eve Market Authoritative Go/Gin API
+  description: Authoritative API specification for Her Eve Market mobile app and admin panel backed by Go/Gin & MongoDB Replica Set.
+  version: 2.0.0
 servers:
-  - url: http://localhost:5001
-    description: Local Development Server
+  - url: http://127.0.0.1:8080
+    description: Local Go Backend (iOS Simulator / macOS)
+  - url: http://10.0.2.2:8080
+    description: Local Go Backend (Android Emulator)
   - url: https://staging.api.herevemarket.com
     description: Staging Environment
   - url: https://api.herevemarket.com
@@ -26,51 +28,60 @@ paths:
                   status:
                     type: string
                     example: ok
-                  uptime:
-                    type: number
+                  env:
+                    type: string
+                    example: production
 
   /ready:
     get:
-      summary: Service Readiness and DB Check
+      summary: Service Readiness and MongoDB Primary Ping Check
       responses:
         '200':
           description: Service and database are ready
         '503':
-          description: Service unavailable
+          description: Database unavailable
 
   /auth/register:
     post:
-      summary: Register a new customer
+      summary: Register a new user or customer (8..72 byte password policy)
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [name, email, password]
+              required: [email, password]
               properties:
                 name:
                   type: string
-                  example: Ahmet Yilmaz
+                  example: Ahmet Yılmaz
+                firstName:
+                  type: string
+                lastName:
+                  type: string
                 email:
                   type: string
                   format: email
-                  example: ahmet@example.com
                 password:
                   type: string
                   format: password
-                  minLength: 6
+                  minLength: 8
+                  maxLength: 72
+                phone:
+                  type: string
       responses:
         '201':
-          description: User registered successfully
+          description: User registered and tokens issued
         '400':
-          description: Validation error
+          description: Validation error or password > 72 bytes
         '409':
-          description: Email already registered
+          description: Email already exists
+        '503':
+          description: Database unavailable
 
   /auth/login:
     post:
-      summary: User login
+      summary: Authenticate user across users and customers collections
       requestBody:
         required: true
         content:
@@ -85,13 +96,15 @@ paths:
                   type: string
       responses:
         '200':
-          description: Login successful
+          description: Login successful (returns accessToken, refreshToken, expiresIn, user)
         '401':
-          description: Invalid email or password
+          description: Invalid credentials
+        '503':
+          description: Database unavailable
 
   /auth/refresh:
     post:
-      summary: Refresh access token using refresh token
+      summary: Atomic refresh token rotation with token family reuse detection
       requestBody:
         required: true
         content:
@@ -104,9 +117,27 @@ paths:
                   type: string
       responses:
         '200':
-          description: Tokens refreshed
+          description: Rotated accessToken and refreshToken pair
         '401':
-          description: Expired or revoked refresh token
+          description: Invalid, expired, or reused refresh token (reuse revokes entire family)
+        '503':
+          description: Database unavailable
+
+  /auth/logout:
+    post:
+      summary: Revoke refresh token and clear session cookie
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Logged out
 
   /auth/me:
     get:
@@ -115,23 +146,43 @@ paths:
         - BearerAuth: []
       responses:
         '200':
-          description: User profile data
+          description: User profile
+        '401':
+          description: Unauthorized
+    put:
+      summary: Update authenticated user profile (name, phone)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, phone]
+              properties:
+                name:
+                  type: string
+                phone:
+                  type: string
+      responses:
+        '200':
+          description: Updated user profile
         '401':
           description: Unauthorized
 
-  /auth/logout:
-    post:
-      summary: Revoke refresh token and logout
-      security:
-        - BearerAuth: []
-      responses:
-        '200':
-          description: Successfully logged out
-
   /products:
     get:
-      summary: List catalog products
+      summary: List active products (supports page, limit, category, search)
       parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
         - name: category
           in: query
           schema:
@@ -140,43 +191,51 @@ paths:
           in: query
           schema:
             type: string
-        - name: featured
-          in: query
-          schema:
-            type: boolean
-        - name: page
-          in: query
-          schema:
-            type: integer
-            default: 1
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 50
       responses:
         '200':
-          description: Catalog products
+          description: Product array or paginated `{ data, pagination }`
+
+  /products/campaign:
+    get:
+      summary: List campaign products (also available at /products/campaigns)
+      responses:
+        '200':
+          description: Paginated campaign products
+
+  /products/{id}:
+    get:
+      summary: Get single active product by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Product details
+        '404':
+          description: Product not found
 
   /categories:
     get:
-      summary: List all product categories
+      summary: List active categories
       responses:
         '200':
-          description: Category list
+          description: Categories array
 
   /orders:
     get:
-      summary: List current user's orders
+      summary: List authenticated user's own orders (protected by UserAuth)
       security:
         - BearerAuth: []
       responses:
         '200':
-          description: List of own orders
+          description: Paginated list of user's own orders
+        '401':
+          description: Unauthorized
     post:
-      summary: Create an authenticated order
-      security:
-        - BearerAuth: []
+      summary: Create member or guest order with transactional stock deduction and idempotency
       parameters:
         - name: Idempotency-Key
           in: header
@@ -187,18 +246,20 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/OrderCreatePayload'
+              $ref: '#/components/schemas/CreateOrderRequest'
       responses:
         '201':
-          description: Order created
+          description: Order created (or replayed via Idempotency-Key)
         '400':
-          description: Invalid order payload
+          description: Validation error, out of stock, or forbidden raw card fields
         '409':
-          description: Insufficient stock
+          description: Idempotency conflict (same key with different payload)
+        '503':
+          description: Database unavailable
 
-  /orders/guest:
+  /public/orders:
     post:
-      summary: Place a guest order
+      summary: Rate-limited guest order creation endpoint (also aliased at /orders/guest)
       parameters:
         - name: Idempotency-Key
           in: header
@@ -209,22 +270,169 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/GuestOrderPayload'
+              $ref: '#/components/schemas/CreateOrderRequest'
       responses:
         '201':
           description: Guest order created
-        '400':
-          description: Invalid input
 
-  /admin/orders:
-    get:
-      summary: List all orders across all users (Admin only)
+  /orders/{id}/cancel:
+    post:
+      summary: Cancel an order and atomically restore product stock once
       security:
-        - AdminKeyAuth: []
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Order cancelled and stock restored
+        '409':
+          description: Order already delivered and cannot be cancelled
+
+  /user/orders:
+    get:
+      summary: List authenticated user's own orders
+      security:
         - BearerAuth: []
       responses:
         '200':
-          description: All orders list
+          description: Paginated list of user's own orders
+
+  /user/addresses:
+    get:
+      summary: List user's saved addresses
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: `{ addresses: [...] }`
+    post:
+      summary: Add a new delivery address
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Created address object
+
+  /user/addresses/{id}:
+    put:
+      summary: Update an existing address
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Updated address object
+    delete:
+      summary: Delete an address
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Deleted
+
+  /user/favorites:
+    get:
+      summary: List user's favorite products
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: `{ data: [...] }`
+    post:
+      summary: Add product to favorites
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Added
+
+  /user/favorites/{productId}:
+    delete:
+      summary: Remove product from favorites
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Removed
+
+  /admin/api/orders:
+    get:
+      summary: List all orders with pagination and filters (AdminAuth required)
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Paginated admin orders
+        '401':
+          description: Missing or invalid token
+        '403':
+          description: Authenticated user is not an admin
+
+  /admin/api/orders/{id}:
+    get:
+      summary: Get full order details by ID (AdminAuth required)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Admin order details
+    delete:
+      summary: Cancel/delete order and atomically restore stock if not delivered (AdminAuth required)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Order deleted and stock restored
+        '409':
+          description: Delivered order cannot be cancelled
+
+  /admin/api/orders/{id}/status:
+    put:
+      summary: Update order status with transition validation and automatic restock on cancel (AdminAuth required)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Status updated
 
 components:
   securitySchemes:
@@ -232,15 +440,11 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-    AdminKeyAuth:
-      type: apiKey
-      in: header
-      name: x-admin-key
 
   schemas:
-    OrderCreatePayload:
+    CreateOrderRequest:
       type: object
-      required: [items, deliveryAddress, paymentMethod]
+      required: [items, customer, paymentMethod]
       properties:
         items:
           type: array
@@ -250,62 +454,39 @@ components:
             properties:
               productId:
                 type: string
+              name:
+                type: string
+              price:
+                type: number
               quantity:
                 type: integer
                 minimum: 1
-        deliveryAddress:
-          type: object
-          required: [addressTitle, fullAddress, city, district]
-          properties:
-            addressTitle:
-              type: string
-            fullAddress:
-              type: string
-            city:
-              type: string
-            district:
-              type: string
-        paymentMethod:
-          type: string
-          enum: [cash, card]
-        orderNotes:
-          type: string
-
-    GuestOrderPayload:
-      type: object
-      required: [customer, items, deliveryAddress, paymentMethod]
-      properties:
+                maximum: 50
         customer:
           type: object
-          required: [name, phone]
+          required: [title, detail]
           properties:
-            name:
+            title:
+              type: string
+            detail:
+              type: string
+            note:
               type: string
             phone:
               type: string
-        items:
-          type: array
-          items:
-            type: object
-            required: [productId, quantity]
-            properties:
-              productId:
-                type: string
-              quantity:
-                type: integer
-                minimum: 1
-        deliveryAddress:
-          type: object
-          required: [addressTitle, fullAddress, city, district]
-          properties:
-            addressTitle:
-              type: string
-            fullAddress:
-              type: string
-            city:
-              type: string
-            district:
+            fullName:
               type: string
         paymentMethod:
+          oneOf:
+            - type: string
+              enum: [cash, card]
+            - type: object
+              required: [id]
+              properties:
+                id:
+                  type: string
+                  enum: [cash, card]
+                label:
+                  type: string
+        idempotencyKey:
           type: string
-          enum: [cash, card]
