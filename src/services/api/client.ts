@@ -20,6 +20,7 @@ export type ApiErrorShape = {
 
 export type ApiFetchOptions = RequestInit & {
   accessToken?: string | null;
+  _retry?: boolean;
 };
 
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}) {

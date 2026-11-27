@@ -3,12 +3,12 @@ import { ActivityIndicator, Alert, StyleSheet, Text, TextInput, TouchableOpacity
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../context/AuthContext";
-import { AuthStackParamList } from "../navigation/types";
+import { MainStackParamList } from "../navigation/types";
 import { ROUTES } from "../navigation/routes";
 import { registerUserRaw } from "../services/api/auth";
 import AppHeader from "../components/AppHeader";
 
-export type RegisterScreenProps = NativeStackScreenProps<AuthStackParamList, "Register">;
+export type RegisterScreenProps = NativeStackScreenProps<MainStackParamList, typeof ROUTES.REGISTER>;
 
 export default function RegisterScreen({ navigation }: RegisterScreenProps) {
   const { setAuthenticatedSession } = useAuth();

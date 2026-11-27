@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { getCurrentUser, loginUser, registerUser } from "../services/api/auth";
 import { normalizeApiError } from "../services/api/client";
+import { logout as apiLogout } from "../services/auth/auth";
 import { tokenStorage } from "../services/auth/tokenStorage";
 import { User } from "../types";
 
@@ -48,10 +49,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(me);
       setIsGuest(false);
     } catch (error) {
-      console.warn("[Auth] Failed to restore session", error);
-      await tokenStorage.clear();
-      setUser(null);
-      setToken(null);
+      const apiErr = normalizeApiError(error);
+      if (apiErr.status === 401 || apiErr.status === 403) {
+        console.warn("[Auth] Token invalid or expired, clearing session", apiErr.message);
+        await tokenStorage.clear();
+        setUser(null);
+        setToken(null);
+      } else {
+        // Network failure / temporary error: preserve token so user remains logged in offline
+        console.warn("[Auth] Network error while restoring session, preserving token:", apiErr.message);
+        setToken(storedToken);
+      }
     } finally {
       setLoading(false);
       setAuthChecked(true);
@@ -105,7 +113,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
-    await tokenStorage.clear();
+    try {
+      await apiLogout();
+    } catch {
+      await tokenStorage.clear();
+    }
     setUser(null);
     setToken(null);
     setIsGuest(false);

@@ -1,7 +1,10 @@
 import crypto from "node:crypto";
-
-const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET || "dev-access-secret";
-const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET || "dev-refresh-secret";
+import {
+  ACCESS_TOKEN_SECRET,
+  REFRESH_TOKEN_SECRET,
+  ACCESS_TOKEN_TTL,
+  REFRESH_TOKEN_TTL,
+} from "../config/env.js";
 
 function base64urlEncode(value) {
   return Buffer.from(value)
@@ -17,10 +20,14 @@ function base64urlDecode(value) {
   return Buffer.from(`${padded}${"=".repeat(padLength)}`, "base64").toString("utf8");
 }
 
+export function hashToken(token) {
+  return crypto.createHash("sha256").update(String(token)).digest("hex");
+}
+
 function sign(payload, secret, expiresInSeconds) {
   const header = { alg: "HS256", typ: "JWT" };
   const now = Math.floor(Date.now() / 1000);
-  const fullPayload = { ...payload, exp: now + expiresInSeconds };
+  const fullPayload = { ...payload, iat: now, exp: now + expiresInSeconds };
 
   const headerSegment = base64urlEncode(JSON.stringify(header));
   const payloadSegment = base64urlEncode(JSON.stringify(fullPayload));
@@ -38,10 +45,28 @@ function sign(payload, secret, expiresInSeconds) {
 }
 
 function verify(token, secret) {
-  const [headerSegment, payloadSegment, signature] = token.split(".");
+  if (!token || typeof token !== "string") {
+    throw new Error("Invalid token format");
+  }
 
+  const parts = token.split(".");
+  if (parts.length !== 3) {
+    throw new Error("Invalid token structure");
+  }
+
+  const [headerSegment, payloadSegment, signature] = parts;
   if (!headerSegment || !payloadSegment || !signature) {
-    throw new Error("Invalid token");
+    throw new Error("Missing token segments");
+  }
+
+  // Verify header algorithm
+  try {
+    const header = JSON.parse(base64urlDecode(headerSegment));
+    if (header.alg !== "HS256" || header.typ !== "JWT") {
+      throw new Error("Unsupported token algorithm or type");
+    }
+  } catch {
+    throw new Error("Invalid token header");
   }
 
   const data = `${headerSegment}.${payloadSegment}`;
@@ -53,11 +78,20 @@ function verify(token, secret) {
     .replace(/\+/g, "-")
     .replace(/\//g, "_");
 
-  if (expectedSignature !== signature) {
+  // Constant-time comparison to prevent timing attacks
+  const signatureBuf = Buffer.from(signature);
+  const expectedBuf = Buffer.from(expectedSignature);
+  if (signatureBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(signatureBuf, expectedBuf)) {
     throw new Error("Invalid signature");
   }
 
-  const payload = JSON.parse(base64urlDecode(payloadSegment));
+  let payload;
+  try {
+    payload = JSON.parse(base64urlDecode(payloadSegment));
+  } catch {
+    throw new Error("Invalid token payload");
+  }
+
   const now = Math.floor(Date.now() / 1000);
   if (!payload.exp || payload.exp <= now) {
     throw new Error("Token expired");
@@ -66,35 +100,50 @@ function verify(token, secret) {
   return payload;
 }
 
-export function issueTokens(user) {
+export function issueTokens(user, overrides = {}) {
+  const userId = String(user.id || user._id?.toString?.() || "");
+  const role = user.role || "customer";
+  const email = user.email || "";
+
+  const accessSecret = overrides.accessSecret || ACCESS_TOKEN_SECRET;
+  const refreshSecret = overrides.refreshSecret || REFRESH_TOKEN_SECRET;
+  const accessTtl = overrides.accessTtl || ACCESS_TOKEN_TTL;
+  const refreshTtl = overrides.refreshTtl || REFRESH_TOKEN_TTL;
+
   const accessToken = sign(
     {
-      sub: user.id,
-      userId: user.id,
-      role: user.role,
-      email: user.email,
+      sub: userId,
+      userId,
+      role,
+      email,
     },
-    ACCESS_TOKEN_SECRET,
-    15 * 60
+    accessSecret,
+    accessTtl
   );
 
   const refreshToken = sign(
     {
-      sub: user.id,
-      email: user.email,
-      role: user.role,
+      sub: userId,
+      userId,
+      role,
+      email,
+      jti: crypto.randomUUID ? crypto.randomUUID() : crypto.randomBytes(16).toString("hex"),
     },
-    REFRESH_TOKEN_SECRET,
-    7 * 24 * 60 * 60
+    refreshSecret,
+    refreshTtl
   );
 
-  return { accessToken, refreshToken };
+  return {
+    accessToken,
+    refreshToken,
+    expiresIn: accessTtl,
+  };
 }
 
-export function verifyAccessToken(token) {
-  return verify(token, ACCESS_TOKEN_SECRET);
+export function verifyAccessToken(token, secret = ACCESS_TOKEN_SECRET) {
+  return verify(token, secret);
 }
 
-export function verifyRefreshToken(token) {
-  return verify(token, REFRESH_TOKEN_SECRET);
+export function verifyRefreshToken(token, secret = REFRESH_TOKEN_SECRET) {
+  return verify(token, secret);
 }

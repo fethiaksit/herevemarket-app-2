@@ -3,11 +3,11 @@ import { ActivityIndicator, Alert, StyleSheet, Text, TextInput, TouchableOpacity
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../context/AuthContext";
-import { AuthStackParamList } from "../navigation/types";
+import { MainStackParamList } from "../navigation/types";
 import { ROUTES } from "../navigation/routes";
 import AppHeader from "../components/AppHeader";
 
-export type LoginScreenProps = NativeStackScreenProps<AuthStackParamList, "Login">;
+export type LoginScreenProps = NativeStackScreenProps<MainStackParamList, typeof ROUTES.LOGIN>;
 
 export default function LoginScreen({ navigation, route }: LoginScreenProps) {
   const { login, loading, token, authChecked } = useAuth();
