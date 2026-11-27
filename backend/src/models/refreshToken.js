@@ -13,17 +13,26 @@ const refreshTokenSchema = new mongoose.Schema(
       unique: true,
       index: true,
     },
+    familyId: {
+      type: String,
+      required: true,
+      index: true,
+    },
     expiresAt: {
       type: Date,
       required: true,
-      index: true,
+      index: { expires: 0 }, // TTL index: automatically cleaned up by MongoDB when expired
     },
     revoked: {
       type: Boolean,
       default: false,
       index: true,
     },
-    replacedByToken: {
+    revokedAt: {
+      type: Date,
+      default: null,
+    },
+    replacedByTokenHash: {
       type: String,
       default: null,
     },
@@ -37,6 +46,9 @@ const refreshTokenSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+refreshTokenSchema.index({ userId: 1, revoked: 1 });
+refreshTokenSchema.index({ familyId: 1, revoked: 1 });
 
 export const RefreshToken =
   mongoose.models.RefreshToken || mongoose.model("RefreshToken", refreshTokenSchema);
