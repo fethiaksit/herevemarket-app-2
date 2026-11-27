@@ -93,8 +93,9 @@ export default function App() {
 
   const productsByCategory = useMemo(() => {
     return products.reduce<Record<string, Product[]>>((acc, product) => {
-      if (!acc[product.categoryId]) acc[product.categoryId] = [];
-      acc[product.categoryId].push(product);
+      const catId = product.categoryId || "other";
+      if (!acc[catId]) acc[catId] = [];
+      acc[catId].push(product);
       return acc;
     }, {});
   }, []);
@@ -133,7 +134,7 @@ export default function App() {
       <View style={styles.container}>
         {isDetailScreen && selectedProduct ? (
           <ProductDetailScreen
-            product={selectedProduct}
+            product={selectedProduct as any}
             onBack={handleBackToList}
           />
         ) : (

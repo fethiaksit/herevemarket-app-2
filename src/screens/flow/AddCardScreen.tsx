@@ -1,38 +1,36 @@
-import React, { useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Image } from "react-native";
+import React from "react";
+import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
 import { styles } from "../styles";
 import AppHeader from "../../components/AppHeader";
 
-export default function AddCardScreen({ onSave, onCancel }: any) {
-  const [holder, setHolder] = useState("");
-  const [number, setNumber] = useState("");
-  const [expiry, setExpiry] = useState("");
-  const [cvv, setCvv] = useState("");
+export default function AddCardScreen({ onCancel }: { onSave?: (data: unknown) => void; onCancel: () => void }) {
   return (
     <View style={styles.container}>
-      <AppHeader title="Kartlar" onBack={onCancel} />
+      <AppHeader title="Kart Bilgileri" onBack={onCancel} />
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.inputLabel}>Kart Üzerindeki İsim</Text>
-        <TextInput style={styles.input} placeholder="Ad Soyad" value={holder} onChangeText={setHolder} />
-        <Text style={styles.inputLabel}>Kart Numarası</Text>
-        <TextInput style={styles.input} placeholder="0000 0000 0000 0000" maxLength={16} keyboardType="numeric" value={number} onChangeText={setNumber} />
-        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-          <View style={{ width: "48%" }}>
-             <Text style={styles.inputLabel}>SKT (AA/YY)</Text>
-             <TextInput style={styles.input} placeholder="MM/YY" maxLength={5} value={expiry} onChangeText={setExpiry} />
-          </View>
-          <View style={{ width: "48%" }}>
-             <Text style={styles.inputLabel}>CVV</Text>
-             <TextInput style={styles.input} placeholder="123" maxLength={3} keyboardType="numeric" value={cvv} onChangeText={setCvv} />
-          </View>
+        <View style={styles.summaryCard}>
+          <Text style={styles.summarySectionTitle}>Online Kart Ödemesi Bilgilendirmesi</Text>
+          <Text style={[styles.summaryText, { marginTop: 8, lineHeight: 22 }]}>
+            Kart güvenliğiniz için mobil uygulama üzerinden doğrudan kredi kartı bilgisi toplanmamaktadır.
+          </Text>
+          <Text style={[styles.summaryText, { marginTop: 8, lineHeight: 22 }]}>
+            Güvenli online ödeme (PayTR) altyapımız yakında hizmete sunulacaktır.
+          </Text>
+          <Text style={[styles.summaryText, { marginTop: 8, lineHeight: 22, fontWeight: "600" }]}>
+            Şu anda siparişlerinizde Kapıda Nakit ve Kapıda Kart ile Ödeme seçeneklerini güvenle kullanabilirsiniz.
+          </Text>
         </View>
-        <View style={styles.legalLogosRow}>
-            <Image source={require("../../../assets/visa.png")} style={styles.paymentLogo} resizeMode="contain" />
-            <Image source={require("../../../assets/mastercard.png")} style={styles.paymentLogo} resizeMode="contain" />
+
+        <View style={[styles.legalLogosRow, { marginTop: 24 }]}>
+          <Image source={require("../../../assets/visa.png")} style={styles.paymentLogo} resizeMode="contain" />
+          <Image source={require("../../../assets/mastercard.png")} style={styles.paymentLogo} resizeMode="contain" />
         </View>
       </ScrollView>
+
       <View style={styles.footerSimple}>
-        <TouchableOpacity style={styles.primaryButton} onPress={() => onSave({ holder, number, expiry, cvv })}><Text style={styles.primaryButtonText}>Kartı Kaydet</Text></TouchableOpacity>
+        <TouchableOpacity style={styles.primaryButton} onPress={onCancel}>
+          <Text style={styles.primaryButtonText}>Geri Dön</Text>
+        </TouchableOpacity>
       </View>
     </View>
   );

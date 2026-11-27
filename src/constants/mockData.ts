@@ -36,6 +36,7 @@ export const fallbackProducts: Product[] = [
     id: "sample-su",
     name: "Doğal Kaynak Suyu 5L",
     price: 45.90,
+    saleEnabled: false,
     brand: "Hayat",
     barcode: "8690000000000",
     stock: 12,
@@ -71,5 +72,14 @@ export const ensureCampaignCategory = (list: CategoryDto[]): CategoryDto[] => {
 
 export const initialAddresses: Address[] = [];
 export const initialPaymentMethods: PaymentMethod[] = [
-  { id: "card", label: "Kredi Kartı", description: "Visa - **** 4242" },
+  {
+    id: "cash",
+    label: "Kapıda Nakit Ödeme",
+    description: "Siparişinizi teslim alırken nakit olarak ödeyebilirsiniz.",
+  },
+  {
+    id: "card",
+    label: "Kapıda Kart ile Ödeme",
+    description: "Siparişinizi teslim alırken kapıda POS cihazı ile banka/kredi kartınızla ödeyebilirsiniz.",
+  },
 ];
