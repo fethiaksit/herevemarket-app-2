@@ -1,0 +1,311 @@
+openapi: 3.0.3
+info:
+  title: Her Eve Market Authoritative API
+  description: Single authoritative API for Her Eve Market mobile app and management services.
+  version: 1.0.0
+servers:
+  - url: http://localhost:5001
+    description: Local Development Server
+  - url: https://staging.api.herevemarket.com
+    description: Staging Environment
+  - url: https://api.herevemarket.com
+    description: Production Environment
+
+paths:
+  /health:
+    get:
+      summary: Service Health Check
+      responses:
+        '200':
+          description: Service is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  uptime:
+                    type: number
+
+  /ready:
+    get:
+      summary: Service Readiness and DB Check
+      responses:
+        '200':
+          description: Service and database are ready
+        '503':
+          description: Service unavailable
+
+  /auth/register:
+    post:
+      summary: Register a new customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name:
+                  type: string
+                  example: Ahmet Yilmaz
+                email:
+                  type: string
+                  format: email
+                  example: ahmet@example.com
+                password:
+                  type: string
+                  format: password
+                  minLength: 6
+      responses:
+        '201':
+          description: User registered successfully
+        '400':
+          description: Validation error
+        '409':
+          description: Email already registered
+
+  /auth/login:
+    post:
+      summary: User login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login successful
+        '401':
+          description: Invalid email or password
+
+  /auth/refresh:
+    post:
+      summary: Refresh access token using refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Tokens refreshed
+        '401':
+          description: Expired or revoked refresh token
+
+  /auth/me:
+    get:
+      summary: Get authenticated user profile
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: User profile data
+        '401':
+          description: Unauthorized
+
+  /auth/logout:
+    post:
+      summary: Revoke refresh token and logout
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successfully logged out
+
+  /products:
+    get:
+      summary: List catalog products
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: featured
+          in: query
+          schema:
+            type: boolean
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        '200':
+          description: Catalog products
+
+  /categories:
+    get:
+      summary: List all product categories
+      responses:
+        '200':
+          description: Category list
+
+  /orders:
+    get:
+      summary: List current user's orders
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of own orders
+    post:
+      summary: Create an authenticated order
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreatePayload'
+      responses:
+        '201':
+          description: Order created
+        '400':
+          description: Invalid order payload
+        '409':
+          description: Insufficient stock
+
+  /orders/guest:
+    post:
+      summary: Place a guest order
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuestOrderPayload'
+      responses:
+        '201':
+          description: Guest order created
+        '400':
+          description: Invalid input
+
+  /admin/orders:
+    get:
+      summary: List all orders across all users (Admin only)
+      security:
+        - AdminKeyAuth: []
+        - BearerAuth: []
+      responses:
+        '200':
+          description: All orders list
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    AdminKeyAuth:
+      type: apiKey
+      in: header
+      name: x-admin-key
+
+  schemas:
+    OrderCreatePayload:
+      type: object
+      required: [items, deliveryAddress, paymentMethod]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [productId, quantity]
+            properties:
+              productId:
+                type: string
+              quantity:
+                type: integer
+                minimum: 1
+        deliveryAddress:
+          type: object
+          required: [addressTitle, fullAddress, city, district]
+          properties:
+            addressTitle:
+              type: string
+            fullAddress:
+              type: string
+            city:
+              type: string
+            district:
+              type: string
+        paymentMethod:
+          type: string
+          enum: [cash, card]
+        orderNotes:
+          type: string
+
+    GuestOrderPayload:
+      type: object
+      required: [customer, items, deliveryAddress, paymentMethod]
+      properties:
+        customer:
+          type: object
+          required: [name, phone]
+          properties:
+            name:
+              type: string
+            phone:
+              type: string
+        items:
+          type: array
+          items:
+            type: object
+            required: [productId, quantity]
+            properties:
+              productId:
+                type: string
+              quantity:
+                type: integer
+                minimum: 1
+        deliveryAddress:
+          type: object
+          required: [addressTitle, fullAddress, city, district]
+          properties:
+            addressTitle:
+              type: string
+            fullAddress:
+              type: string
+            city:
+              type: string
+            district:
+              type: string
+        paymentMethod:
+          type: string
+          enum: [cash, card]
