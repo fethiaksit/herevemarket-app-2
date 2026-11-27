@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { getCurrentUser, loginUser, registerUser } from "../services/api/auth";
 import { normalizeApiError } from "../services/api/client";
 import { logout as apiLogout } from "../services/auth/auth";
-import { tokenStorage } from "../services/auth/tokenStorage";
+import { tokenStorage, purgeLegacyAsyncTokenStorage } from "../services/auth/tokenStorage";
 import { User } from "../types";
 
 export type AuthContextValue = {
@@ -32,6 +32,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loadFromStorage = useCallback(async () => {
     setLoading(true);
     setAuthChecked(false);
+    // Purge any legacy unencrypted tokens from AsyncStorage
+    await purgeLegacyAsyncTokenStorage().catch(() => {});
     const storedToken = await tokenStorage.getAccessToken();
 
     if (!storedToken) {
@@ -115,12 +117,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(async () => {
     try {
       await apiLogout();
-    } catch {
+    } catch (err) {
+      console.warn("[Auth] Backend logout failed, proceeding with local cleanup:", err);
+    } finally {
       await tokenStorage.clear();
+      setUser(null);
+      setToken(null);
+      setIsGuest(false);
     }
-    setUser(null);
-    setToken(null);
-    setIsGuest(false);
   }, []);
 
   const continueAsGuest = useCallback(async () => {

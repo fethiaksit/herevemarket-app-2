@@ -4,6 +4,25 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 const ACCESS_TOKEN_KEY = "herevemarket_access_token";
 const REFRESH_TOKEN_KEY = "herevemarket_refresh_token";
 
+/**
+ * Legacy keys that may have been written to unencrypted AsyncStorage in earlier versions.
+ * These are strictly purged without touching cart, settings, or other non-auth data.
+ */
+const LEGACY_ASYNC_TOKEN_KEYS = [
+  "herevemarket_access_token",
+  "herevemarket_refresh_token",
+  "@auth_token",
+  "@refresh_token",
+  "userToken",
+  "authToken",
+  "accessToken",
+  "refreshToken",
+];
+
+// Fallback in-memory store for environments where SecureStore is unavailable (e.g., SSR, web tests).
+// Tokens are NEVER stored on disk or in unencrypted AsyncStorage.
+const memoryTokenStore = new Map<string, string>();
+
 async function isSecureStoreAvailable(): Promise<boolean> {
   try {
     return await SecureStore.isAvailableAsync();
@@ -12,40 +31,85 @@ async function isSecureStoreAvailable(): Promise<boolean> {
   }
 }
 
-async function secureGet(key: string): Promise<string | null> {
+/**
+ * Target-purges legacy token keys from unencrypted AsyncStorage.
+ * Cart items (@cart_items), user addresses, and other non-credential keys are strictly preserved.
+ */
+export async function purgeLegacyAsyncTokenStorage(): Promise<string[]> {
   try {
-    if (await isSecureStoreAvailable()) {
-      return await SecureStore.getItemAsync(key);
+    const allKeys = await AsyncStorage.getAllKeys();
+    const keysToRemove = allKeys.filter((key) => {
+      // Guard against deleting cart or favorite data
+      const lower = key.toLowerCase();
+      if (lower.includes("cart") || lower.includes("favorite")) return false;
+      return LEGACY_ASYNC_TOKEN_KEYS.includes(key);
+    });
+
+    if (keysToRemove.length > 0) {
+      await AsyncStorage.multiRemove(keysToRemove);
     }
+    return keysToRemove;
   } catch {
-    // Fallback if secure store has issues on this device/runtime
+    return [];
   }
-  return AsyncStorage.getItem(key);
+}
+
+async function secureGet(key: string): Promise<string | null> {
+  const available = await isSecureStoreAvailable();
+  if (available) {
+    try {
+      return await SecureStore.getItemAsync(key);
+    } catch (error) {
+      console.warn(`[TokenStorage] Error reading ${key} from SecureStore:`, error);
+      return null;
+    }
+  }
+
+  // Fallback to volatile in-memory storage only (NEVER AsyncStorage)
+  return memoryTokenStore.get(key) ?? null;
 }
 
 async function secureSet(key: string, value: string): Promise<void> {
-  try {
-    if (await isSecureStoreAvailable()) {
+  // Purge any legacy unencrypted copy whenever setting a token
+  await purgeLegacyAsyncTokenStorage().catch(() => {});
+
+  const available = await isSecureStoreAvailable();
+  if (available) {
+    try {
       await SecureStore.setItemAsync(key, value);
-      // Clean up any legacy value from AsyncStorage for security
-      await AsyncStorage.removeItem(key).catch(() => {});
+      return;
+    } catch (error) {
+      console.error(`[TokenStorage] Failed to persist ${key} to SecureStore:`, error);
+      // Fallback to memory session if SecureStore hardware error occurs
+      memoryTokenStore.set(key, value);
       return;
     }
-  } catch {
-    // Fallback to AsyncStorage
   }
-  await AsyncStorage.setItem(key, value);
+
+  // Memory-only session when SecureStore is not supported on this platform
+  console.warn(
+    "[TokenStorage] SecureStore is not available on this platform. " +
+      "Session will be kept in volatile memory only and will not persist after app close."
+  );
+  memoryTokenStore.set(key, value);
 }
 
 async function secureDelete(key: string): Promise<void> {
-  try {
-    if (await isSecureStoreAvailable()) {
+  // Clear volatile memory
+  memoryTokenStore.delete(key);
+
+  // Clear SecureStore
+  const available = await isSecureStoreAvailable();
+  if (available) {
+    try {
       await SecureStore.deleteItemAsync(key);
+    } catch {
+      // Ignore individual delete error
     }
-  } catch {
-    // Ignore error
   }
-  await AsyncStorage.removeItem(key).catch(() => {});
+
+  // Also ensure no trace exists in legacy AsyncStorage
+  await purgeLegacyAsyncTokenStorage().catch(() => {});
 }
 
 export const tokenStorage = {
@@ -75,5 +139,10 @@ export const tokenStorage = {
   async clear(): Promise<void> {
     await secureDelete(ACCESS_TOKEN_KEY);
     await secureDelete(REFRESH_TOKEN_KEY);
+  },
+
+  // Helper for test assertions and explicit device sanitization
+  _getMemoryStore(): Map<string, string> {
+    return memoryTokenStore;
   },
 };
