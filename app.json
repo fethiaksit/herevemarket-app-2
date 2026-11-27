@@ -16,14 +16,6 @@
     "ios": {
       "bundleIdentifier": "com.fethiaksit.herevemarket",
       "infoPlist": {
-        "NSAppTransportSecurity": {
-          "NSAllowsArbitraryLoads": true,
-          "NSExceptionDomains": {
-            "52.57.82.30": {
-              "NSTemporaryExceptionAllowsInsecureHTTPLoads": true
-            }
-          }
-        },
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -49,7 +41,7 @@
     "extra": {
       "stage": "development",
       "apiBaseUrls": {
-        "development": "https://api.herevemarket.com/",
+        "development": "http://10.0.2.2:8080",
         "staging": "https://staging.api.herevemarket.com",
         "production": "https://api.herevemarket.com"
       },
@@ -59,7 +51,8 @@
     },
     "owner": "fethiaksit",
     "plugins": [
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-font"
     ]
   }
 }

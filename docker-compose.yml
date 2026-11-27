@@ -1,0 +1,39 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: herevemarket-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: herevemarket_dev
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --eval 'try { rs.status().ok } catch(e) { rs.initiate({_id:\"rs0\",members:[{_id:0,host:\"mongodb:27017\"}]}).ok }'"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - mongo-dev-data:/data/db
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: herevemarket-api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      APP_ENV: development
+      PORT: 8080
+      MONGO_URI: mongodb://mongodb:27017/herevemarket_dev?replicaSet=rs0
+      DB_NAME: herevemarket_dev
+      ACCESS_TOKEN_SECRET: dev-local-super-secret-token-key-minimum-32-chars
+      REFRESH_TOKEN_SECRET: dev-local-super-refresh-secret-token-minimum-32-chars
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+volumes:
+  mongo-dev-data:

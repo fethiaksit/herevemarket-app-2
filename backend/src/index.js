@@ -1,26 +1,32 @@
-import dotenv from "dotenv";
 import mongoose from "mongoose";
 
 import { createApp } from "./app.js";
+import {
+  APP_ENV,
+  DB_NAME,
+  MONGO_URI,
+  PORT,
+  validateEnvironment,
+} from "./config/env.js";
 
-dotenv.config();
+// Run security validation before anything else
+validateEnvironment();
 
 const app = createApp();
 
-const mongoUri =
-  process.env.MONGODB_URI ||
-  "mongodb+srv://fethi35aksit_db_user:_4iG3K@7kt5@dKM@herevemarket.wtveln1.mongodb.net/?appName=herevemarket";
+console.log(`[Startup] Initializing Her Eve Market Backend (Environment: ${APP_ENV})`);
 
 mongoose
-  .connect(mongoUri)
+  .connect(MONGO_URI, {
+    dbName: DB_NAME,
+  })
   .then(() => {
-    console.log("Connected to MongoDB");
+    console.log(`[Database] Connected to MongoDB database: ${DB_NAME}`);
   })
   .catch((err) => {
-    console.error("Mongo connection failed", err);
+    console.error("[Database] MongoDB connection failed:", err.message);
   });
 
-const port = process.env.PORT || 8080;
-app.listen(port, () => {
-  console.log(`API listening on port ${port}`);
+app.listen(PORT, () => {
+  console.log(`[Server] API listening on port ${PORT} (Environment: ${APP_ENV})`);
 });
