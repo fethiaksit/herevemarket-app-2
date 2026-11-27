@@ -41,26 +41,41 @@ test("CARD SECURITY: Payment method accepts cash/card, never stores raw card det
     },
   };
 
-  // Attempt to pass raw credit card details in payload
+  // 1. Attempt to pass raw credit card details in payload must be strictly rejected
+  await assert.rejects(
+    async () => {
+      await createOrderFromRequest(
+        {
+          customer: { fullName: "Test Müşteri", phone: "05559990011" },
+          delivery: { detail: "Kadıköy" },
+          items: [{ productId: "800", quantity: 1 }],
+          paymentMethod: "card",
+          cardNumber: "4543123456789012",
+          cvv: "123",
+          expiry: "12/28",
+          cardHolder: "Test Müşteri",
+        },
+        { isGuest: true },
+        { ProductModel, OrderModel, startSession: async () => createSession() }
+      );
+    },
+    { message: /Doğrudan kredi kartı bilgisi kabul edilmemektedir/ }
+  );
+
+  // 2. Valid door payment method 'card' succeeds without raw card data
   await createOrderFromRequest(
     {
       customer: { fullName: "Test Müşteri", phone: "05559990011" },
       delivery: { detail: "Kadıköy" },
       items: [{ productId: "800", quantity: 1 }],
       paymentMethod: "card",
-      cardNumber: "4543123456789012",
-      cvv: "123",
-      expiry: "12/28",
-      cardHolder: "Test Müşteri",
     },
     { isGuest: true },
     { ProductModel, OrderModel, startSession: async () => createSession() }
   );
 
-  // Assert that raw card data was NEVER saved in order document
-  assert.equal(savedOrder.cardNumber, undefined, "Card number must not be saved");
-  assert.equal(savedOrder.cvv, undefined, "CVV must not be saved");
-  assert.equal(savedOrder.expiry, undefined, "Card expiry must not be saved");
+  assert.equal(savedOrder.cardNumber, undefined, "Card number must not exist");
+  assert.equal(savedOrder.cvv, undefined, "CVV must not exist");
   assert.equal(savedOrder.paymentMethod, "card");
 });
 

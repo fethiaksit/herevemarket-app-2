@@ -6,7 +6,9 @@
   "scripts": {
     "start": "node src/index.js",
     "seed": "node src/scripts/seed.js",
-    "test": "node --test"
+    "test": "node --test",
+    "test:unit": "node --test test/auth.me.test.js test/auth.security.test.js test/authorization.test.js test/card.security.test.js test/environment.security.test.js test/favorites.service.test.js test/orders.security.test.js test/orders.test.js",
+    "test:integration": "node --test test/integration.mongo.test.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

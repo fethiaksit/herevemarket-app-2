@@ -34,3 +34,32 @@ test("FRONTEND UTILS: Storage sanitization pattern correctly targets sensitive c
     assert.equal(isSensitive, false, `Key "${key}" must be preserved`);
   }
 });
+
+test("FRONTEND UTILS: Legacy token storage sanitizer pattern excludes cart data", () => {
+  const legacyTokenKeys = [
+    "herevemarket_access_token",
+    "herevemarket_refresh_token",
+    "@auth_token",
+    "@refresh_token",
+    "userToken",
+    "authToken",
+  ];
+
+  const allKeys = [
+    ...legacyTokenKeys,
+    "@cart_items",
+    "cart_state",
+    "user_addresses",
+    "theme_mode",
+  ];
+
+  const purged = allKeys.filter((key) => {
+    const lower = key.toLowerCase();
+    if (lower.includes("cart") || lower.includes("favorite")) return false;
+    return legacyTokenKeys.includes(key);
+  });
+
+  assert.deepEqual(purged, legacyTokenKeys, "All legacy auth tokens must be targeted");
+  assert.equal(purged.includes("@cart_items"), false, "Cart data must NEVER be purged");
+  assert.equal(purged.includes("cart_state"), false, "Cart state must NEVER be purged");
+});
