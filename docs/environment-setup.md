@@ -111,3 +111,36 @@ Backend servisi monitoring ve load balancer entegrasyonu için iki adet güvenli
 - `GET /health`: Servisin çalıştığını doğrular (Dönen yanıt: `{"status":"ok","uptime":...}`).
 - `GET /ready`: MongoDB bağlantı durumunu doğrular (Dönen yanıt: `{"ready":true,"database":"connected"}`).
 - *Güvenlik Notu:* Bu uç noktalar hiçbir sistem detayı, DB şifresi veya hassas konfigürasyon sızdırmaz.
+
+---
+
+## 6. Mobil Cihaz ve Simülatör Test Yöntemleri
+
+### 6.1. iOS Simulator (macOS & Xcode)
+```bash
+# Metro geliştirme sunucusunu iOS hedefiyle başlatın
+npx expo start --ios
+```
+- Simulator, `http://localhost:8080` adresine doğrudan erişebilir (`EXPO_PUBLIC_API_BASE_URL=http://localhost:8080`).
+
+### 6.2. Android Emulator (Android Studio)
+```bash
+# Metro geliştirme sunucusunu Android hedefiyle başlatın
+npx expo start --android
+```
+- Android Emulator yerel makineye `10.0.2.2` IP adresi üzerinden bağlanır. Geliştirme ortamında `.env` dosyasında:
+  `EXPO_PUBLIC_API_BASE_URL=http://10.0.2.2:8080` kullanılabilir.
+
+### 6.3. Gerçek iPhone / Android Cihaz ile Test
+1. Bilgisayarınız ve telefonunuzun **aynı Wi-Fi ağına** bağlı olduğundan emin olun.
+2. Bilgisayarınızın yerel IP adresini öğrenin (örn: `192.168.1.35`).
+3. Kök dizindeki `.env` dosyasında API adresini bu IP ile tanımlayın:
+   ```env
+   EXPO_PUBLIC_APP_ENV=development
+   EXPO_PUBLIC_API_BASE_URL=http://192.168.1.35:8080
+   ```
+4. Metro sunucusunu LAN modunda başlatın:
+   ```bash
+   npx expo start --tunnel # veya npx expo start --lan
+   ```
+5. iPhone kamerasından veya Android Expo Go uygulamasından ekrandaki QR kodu taratın.

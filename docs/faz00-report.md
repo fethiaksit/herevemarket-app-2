@@ -1,105 +1,117 @@
-# FAZ 00: Güvenlik ve Altyapı Denetim ve Teslim Raporu (Handover Report)
+# FAZ 00 & FAZ 00.1: Güvenlik ve Altyapı Kapsamlı Denetim Raporu
 
 **Tarih:** 27 Kasım 2026  
 **Proje:** Her Eve Market  
 **Repository:** `fethiaksit/herevemarket-app-2`  
 **Branch:** `feat/faz00-security`  
-**Faz Durumu:** Tamamlandı (FAZ 00)  
+**Faz Durumu:** FAZ 00.1 Tamamlandı (FAZ 01'e Geçilmemiştir)  
 
 ---
 
-## 1. Yönetici Özeti (Executive Summary)
+## 1. Yönetici Özeti
 
-Her Eve Market mobil uygulaması ve backend altyapısı üzerinde FAZ 00 kapsamında uçtan uca güvenlik denetimi, ortam izolasyonu ve mimari standartlaştırma çalışmaları gerçekleştirilmiştir. 
+FAZ 00.1 kapsamında, önceki güvenlik sertleştirmesinin üzerine bağımsız kod incelemesinde tespit edilen kritik mimari, oturum, stok, ödeme ve ortam açıkları ele alınmıştır.
 
-Yapılan çalışmalar sonucunda:
-- Harici Go backend'de yer alan ve müşteri ad, telefon, adres ve sipariş dökümlerini yetkisiz kişilere ifşa eden kritik `GET /orders` güvenlik açığı tespit edilmiş ve Node.js yetkili backend servisine geçilerek yetkilendirme arkasına alınmıştır.
-- Düz metin (in-memory) test kullanıcıları kaldırılarak `bcrypt` parola hashleme, `HS256` algoritma zorunlu JWT, `Refresh Token Rotation` ve `expo-secure-store` tabanlı oturum güvenliği kurulmuştur.
-- İstemci taraflı fiyat manipülasyonu engellenmiş; fiyat hesaplamaları kuruş hassasiyetinde sunucu tarafına çekilmiş ve atomik stok düşümü sağlanmıştır.
-- PCI-DSS kurallarına aykırı olarak ham kredi kartı toplayan alanlar kapatılmış, cihaz hafızasındaki eski kart verilerini temizleyen otomatik sanitizer devreye alınmış ve güvenli kapıda ödeme seçenekleri tanımlanmıştır.
-- Mobil ortam yönetimi `development`, `staging` ve `production` olarak ayrıştırılmış, `eas.json` profilleri ve Expo kanal yapılandırmaları izole edilmiştir.
-- Tüm backend testleri (21/21), frontend birim testleri (3/3), Expo Doctor denetimleri (18/18) ve TypeScript derlemesi (0 hata) başarıyla tamamlanmıştır.
-
----
-
-## 2. Gerçekleştirilen Görevler ve Bulgular
-
-### Görev 00.01: Backend Analizi ve Tek Yetkili Backend Kararı
-- **Bulgular:**
-  - `https://api.herevemarket.com` Nginx 1.24 reverse proxy arkasında çalışan ve ERP sistemlerine bağlı Go uygulamasını barındırmaktadır.
-  - Harici Go backend reposunda (`fethiaksit/herevemarket-backend`) `GET /orders` rotasının hiçbir kimlik doğrulama gerektirmeden çalıştığı, tüm müşteri siparişlerini ve kişisel verilerini (ad, soyad, telefon, teslimat adresi) döndürdüğü doğrulanmıştır.
-  - Ayrıca Go backend'de sabit JWT secret kullanıldığı ve mobil modellerle uyumsuzluklar olduğu saptanmıştır.
-- **Uygulanan Çözüm:**
-  - Mobil uygulamanın veri modellerine, Mongoose ODM yapısına ve TypeScript sözleşmelerine tam uyum sağlayan `herevemarket-app-2/backend` (Node.js/Express) **Tek Yetkili Backend** olarak belirlenmiştir.
-  - `docs/backend-architecture-decision.md` mimari karar dokümanı hazırlanmıştır.
-
-### Görev 00.02: Kimlik Doğrulama ve Yetkilendirme Güvenliği
-- **Kullanıcı Güvenliği:**
-  - Sabit test kullanıcıları kaldırılmıştır.
-  - Parolalar `bcryptjs` ile en az 10 tur hashlenerek saklanmaktadır.
-  - E-posta adresleri `.toLowerCase().trim()` ile normalize edilmekte ve mükerrer kayıtlar engellenmektedir (`409 Conflict`).
-- **JWT ve Oturum Güvenliği:**
-  - HS256 algoritması ve `crypto.timingSafeEqual` ile imza doğrulaması zorunlu tutulmuştur.
-  - Access token (15 dk) ve Refresh token (7 gün) ayrımı yapılmıştır.
-  - SHA-256 ile veritabanında hashlenmiş tek kullanımlık Refresh Token Rotation mekanizması kurulmuştur. Tekrar kullanım (token reuse) anında tüm oturumlar iptal edilir.
-  - Mobil tarafta `expo-secure-store` ve eş zamanlı 401 isteklerini kuyruğa alıp tek refresh ile çözümleyen mutex mekanizması (`src/services/api/authedClient.ts`) uygulanmıştır.
-  - Ağ kesintisinde oturumun silinmesi engellenmiş, offline durum toleransı sağlanmıştır.
-- **Yetkilendirme:**
-  - Uç noktalar Public, Authenticated ve Admin olarak üçe ayrılmıştır.
-  - Kullanıcılar sadece kendi profillerini, siparişlerini ve adreslerini görüntüleyebilir.
-
-### Görev 00.03: Development, Staging ve Production Ortamları
-- **Mobil Ortam Ayrımı:**
-  - `src/config/env.ts` ile `development`, `staging`, `production` profilleri oluşturulmuştur.
-  - Staging ve production için HTTPS protokolü zorunlu kılınmış, eksik URL durumunda production'a sessiz fallback engellenmiştir.
-  - `app.json` dosyasından `NSAllowsArbitraryLoads: true` kaldırılmış, iOS ve Android için güvenli ağ politikası belirlenmiştir.
-  - `eas.json` içerisinde `development`, `preview`, `production` ve `apk` build profilleri ile izole Expo Update kanalları yapılandırılmıştır.
-- **Backend Ortam Ayrımı:**
-  - `backend/src/config/env.js` ile Fail-Fast mekanizması oluşturulmuştur. Production'da eksik veya varsayılan JWT secret tespit edildiğinde sunucu başlatılmaz.
-  - Yerel geliştirme için MongoDB 7.0 replica set (`rs0`) destekli `docker-compose.yml` ve Dockerfile hazırlanmıştır.
-  - `npm run seed` komutuna production koruma kilidi eklenmiştir.
-  - `GET /health` ve `GET /ready` uç noktaları hassas bilgi sızdırmayacak şekilde hizmete alınmıştır.
-
-### Görev 00.04: API Sözleşmesi ve Sipariş Güvenliği
-- **Fiyat Bütünlüğü:**
-  - İstemciden gelen fiyat bilgileri yok sayılmaktadır.
-  - Ürün fiyatları doğrudan veritabanındaki aktif `Product` kayıtlarından okunmakta; varsa `salePrice` dikkate alınmaktadır.
-  - Fiyatlar kuruş tamsayısı (`Math.round(price * 100)`) ile toplanıp 100'e bölünerek ondalık hassasiyet hataları giderilmiştir.
-- **Stok Bütünlüğü:**
-  - Sipariş oluşturulurken ürün stokları MongoDB üzerinden atomik işlemle düşürülmektedir.
-  - Sepette aynı üründen birden fazla satır bulunması halinde satırlar sunucuda birleştirilmektedir.
-- **Idempotency:**
-  - `Idempotency-Key` başlığı ve gövde alanı desteklenerek ağ kopması durumunda mükerrer sipariş ve çift stok düşümü önlenmiştir.
-- **Misafir Siparişi:**
-  - Misafir siparişleri için Türkiye telefon formatı (`05XXXXXXXXX`), ad soyad ve adres doğrulaması getirilmiş; rate limiter (15 dk'da 5 istek) eklenmiştir.
-
-### Görev 00.05: Kredi Kartı ve Ödeme Güvenliği (PCI-DSS)
-- **Ham Kart Bilgisi Toplanmasının Kaldırılması:**
-  - `AddCardScreen.tsx`, `PaymentScreen.tsx` ve `PaymentMethodsScreen.tsx` ekranlarında ham kart numarası, son kullanma tarihi ve CVV alanları devre dışı bırakılmıştır.
-  - Kullanıcıya PayTR lisanslı online ödeme altyapısının FAZ 02 kapsamında devreye alınacağı açık bir bilgilendirme kartıyla bildirilmiştir.
-  - Ödeme seçenekleri **Kapıda Nakit Ödeme** ve **Kapıda Kredi Kartı ile Ödeme** olarak yapılandırılmıştır.
-- **Cihaz Depolama Temizliği (Storage Sanitizer):**
-  - Uygulama başlatılırken `src/utils/sanitizeStorage.ts` devreye girerek yerel `AsyncStorage` ve `SecureStore` üzerinde önceki sürümlerden kalma kart anahtarlarını temizlemektedir. Sepet ve oturum verileri korunmaktadır.
+Başlıca çıktılar:
+- **Backend Kararı:** Node.js backend'e geçiş kararı, mağaza içi ZeytinERP, POS donanımları ve HTML admin paneli bağımlılıkları göz önüne alınarak **"Öneri / Doğrulama Bekliyor"** statüsüne getirilmiştir. Canlı Go backend silinmemiş veya kapatılmamıştır.
+- **SecureStore Güvenliği:** Token'ların `AsyncStorage`'a yazılması fallback'i tamamen kaldırılmıştır. Donanımsal şifreleme olmayan ortamlarda token'lar yalnızca uçucu bellekte tutulmaktadır.
+- **Veritabanı Kesintisinde Güvenli Başarısızlık (Fail-Fast):** MongoDB bağlantısı kesildiğinde in-memory Map içerisine kullanıcı veya refresh token yazma davranışı engellenmiş; sistem 503 Service Unavailable dönecek şekilde sertleştirilmiştir.
+- **Atomik Refresh Token Rotation & Token Family:** Eş zamanlı refresh isteklerinde yarış durumunu (race condition) engelleyen veritabanı transaction tabanlı atomik rotasyon uygulanmıştır.
+- **Kalıcı Idempotency Sistemi:** Bellek tabanlı önbellek yerine `IdempotencyKey` MongoDB koleksiyonu kurulmuş, isteklerin SHA-256 canonical hash'i ile doğrulanması sağlanmıştır.
+- **Ödeme Yöntemi Düzeltmesi:** `normalizePaymentMethod` içerisindeki hatalı `kapı` substring kontrolü kaldırılarak `cash` ve `card` enum ayrımı kesinleştirilmiştir.
+- **Koşullu Atomik Stok:** Stok düşümleri MongoDB koşullu sorgusu (`stock: { $gte: qty }`) ile atomik hale getirilmiş, teslim edilmiş siparişlerin iptali ve mükerrer stok iadeleri engellenmiştir.
+- **Gerçek Test Doğrulaması:** 21 backend birim testi, 12 gerçek MongoDB replica set integration testi, 4 frontend birim testi, 0 TypeScript hatası ve 18/18 Expo Doctor kontrolüyle eksiksiz doğrulanmıştır.
 
 ---
 
-## 3. Doğrulama ve Test Matrisi
+## 2. Tespit Edilen Güvenlik Açıkları ve Düzeltmeler
 
-| Kapsam | Araç / Komut | Sonuç | Durum |
-| :--- | :--- | :--- | :--- |
-| **Backend Birim & Güvenlik Testleri** | `cd backend && npm test` | **21/21 Başarılı** (0 hata, 0 atlanan) | ✅ GEÇTİ |
-| **Frontend Yardımcı & Güvenlik Testleri**| `npm test` | **3/3 Başarılı** (0 hata, 0 atlanan) | ✅ GEÇTİ |
-| **TypeScript Derleme Kontrolü** | `npx tsc --noEmit` | **0 Hata** (Tam tip güvenliği) | ✅ GEÇTİ |
-| **Expo Proje Sağlığı** | `npx expo-doctor` | **18/18 Kontrol Başarılı** | ✅ GEÇTİ |
+### 2.1. Token Saklama Güvenliği (`tokenStorage.ts`)
+- **Açık:** SecureStore kullanılamadığında access ve refresh token unencrypted `AsyncStorage`'a yazılıyordu.
+- **Düzeltme:** AsyncStorage token yazma ve okuma fallback'i kaldırıldı. Yalnızca SecureStore veya uçucu bellek kullanılmaktadır. Eski unencrypted token anahtarları temizlenirken sepet verileri (`@cart_items`) korunmaktadır.
+
+### 2.2. In-Memory Test Belleği Sızıntısı (`authStore.js`)
+- **Açık:** MongoDB bağlantısı kesildiğinde kullanıcılar ve refresh token'lar in-memory `Map`'e yazılıyordu. Bu durum sunucu yeniden başladığında veri kaybına ve çoklu sunucularda tutarsızlığa yol açıyordu.
+- **Düzeltme:** In-memory store yalnızca açıkça tanımlanan `APP_ENV === 'test'` modunda çalışmaktadır. Canlı veya geliştirme ortamında DB kesilirse sistem 503 fırlatmaktadır.
+
+### 2.3. Refresh Token Rotation Yarış Durumu (Race Condition)
+- **Açık:** Token kontrolü ve iptali ayrı adımlarda yapılıyordu; eş zamanlı isteklerde aynı token birden fazla kez kullanılabilirdi.
+- **Düzeltme:** Koşullu MongoDB atomik güncellemesi ve transaction desteği ile token tüketimi ve yenisinin üretimi atomik hale getirilmiştir.
+
+### 2.4. Idempotency Kalıcılığı
+- **Açık:** Idempotency anahtarları geçici bellekte tutuluyordu; sunucu yeniden başladığında çift sipariş riski doğuyordu.
+- **Düzeltme:** MongoDB `IdempotencyKey` modeli ve TTL index (24 saat) eklendi. Aynı anahtarla farklı istek gelirse `409 IDEMPOTENCY_CONFLICT` dönmektedir.
+
+### 2.5. Ödeme Yöntemi Normalizasyonu Hatası
+- **Açık:** `normalizePaymentMethod` açıklama metninde önce `kapı` ifadesini arıyordu. "Kapıda Kart ile Ödeme" nakit (`cash`) olarak etiketleniyordu.
+- **Düzeltme:** Substring arama kaldırıldı; nesne içerisindeki `.id` alanı doğrulanarak `cash` ve `card` enum eşleştirmesi yapıldı.
+
+### 2.6. Koşullu Atomik Stok Azaltma ve İptal/İade
+- **Açık:** Ürün okunup `product.save({ session })` yapılıyordu; araya giren isteklerde yarış riski vardı.
+- **Düzeltme:** `Product.findOneAndUpdate({ _id, stock: { $gte: qty } }, { $inc: { stock: -qty } })` ile koşullu atomik düşüm sağlandı. Sipariş iptalinde (`cancelOrderAndRestock`), teslim edilmiş siparişlerin iptali ve çift stok iadesi engellendi.
 
 ---
 
-## 4. Kalan Riskler ve Sonraki Faz Geçiş Önerileri
+## 3. Daha Önce GitHub'a Yüklenmiş Secret Değerleri ve Rotasyon Planı
 
-1. **Canlı Sunucu Nginx Yönlendirmesi (Go -> Node.js):**
-   - Canlı sunucu `api.herevemarket.com` üzerinde Nginx konfigürasyonu güncellenerek mobil API istekleri Node.js container'ına yönlendirilmelidir.
-   - Go backend'deki açık `GET /orders` rotası canlı sunucuda acilen Nginx katmanında IP kısıtlamasına veya kimlik doğrulamasına bağlanmalıdır.
-2. **Staging Alan Adı DNS Kaydı:**
-   - `staging.api.herevemarket.com` için DNS `A` kaydı ve Let's Encrypt SSL sertifikası tanımlanmalıdır.
-3. **PayTR Entegrasyonu (Gelecek Faz):**
-   - Kredi kartı ile online ödeme ihtiyacı için PayTR iFrame / Tokenized API entegrasyonu sonraki fazda doğrudan servis sağlayıcı üzerinden güvenle tamamlanmalıdır.
+Git geçmişi taraması (`git log -S`) sonucunda:
+- **Etkilenen Commit'ler:** `4a61ca01656d61ea138963d1b750f097706e2d29` ve `03cc9b6bd563f30b3b6c7205e2cf14476cf7c425`
+- **Etkilenen Dosya:** `backend/src/index.js` (Eski commit'lerde MongoDB Atlas bağlantı dizesi yer almıştır).
+- **Kural Uyumu:** Zorunlu kural gereği git geçmişi yeniden yazılmamış ve force push yapılmamıştır.
+
+### Güvenli Secret Rotasyon Planı:
+1. **MongoDB Atlas Kullanıcı Rotasyonu:**
+   - Atlas paneline girilerek geçmiş commit'te ifşa olmuş veritabanı kullanıcısı için yeni güçlü bir parola oluşturulmalı veya kullanıcı tamamen silinip yeni bir kullanıcı açılmalıdır.
+   - Yeni bağlantı dizesi yalnızca sunucunun `.env` veya hosting ortam değişkenlerine girilmelidir.
+2. **JWT Secret Rotasyonu:**
+   - Canlı ortamdaki `ACCESS_TOKEN_SECRET` ve `REFRESH_TOKEN_SECRET` değerleri en az 32 karakterlik yeni rastgele değerlerle güncellenmelidir.
+   - *Not:* JWT secret değiştirildiğinde mevcut kullanıcıların aktif token'ları geçersiz olacağı için kullanıcıların mobil uygulamaya 1 kez yeniden giriş yapması gerekecektir.
+
+---
+
+## 4. Canlı Go Backend Güvenlik Açığı ve Yama Planı
+
+- `https://api.herevemarket.com` üzerinde çalışan Go uygulamasında `GET /orders` rotasının korumasız olduğu kaynak kod düzeyinde (`fethiaksit/herevemarket-backend/main.go` satır 74) doğrulanmıştır.
+- Go backend silinmemiş veya canlıda yetkisiz kapatılmamıştır.
+- Kullanıcının doğrudan uygulayabilmesi için acil Nginx kuralı ve minimal Go yama kodu hazırlanmıştır: [docs/go-backend-patch-plan.md](file:///home/antigravity/fethiaksit/herevemarket-app-2/docs/go-backend-patch-plan.md).
+
+---
+
+## 5. Doğrulama ve Test Matrisi
+
+### 5.1. Backend Birim Testleri (In-Memory / Mock)
+- **Komut:** `cd backend && npm run test:unit`
+- **Sonuç:** **21/21 BAŞARILI (0 Hata, 0 Atlanan)**
+
+### 5.2. Gerçek MongoDB Replica Set Integration Testleri (Docker Mongo 7.0 rs0)
+- **Komut:** `cd backend && npm run test:integration`
+- **Sonuç:** **12/12 BAŞARILI (0 Hata, 0 Atlanan)**
+  1. Eş zamanlı atomik refresh token rotasyonu ve token reuse tespiti: **GEÇTİ**
+  2. Eş zamanlı aynı idempotency key ile sipariş oluşturma (tek sipariş garantisi): **GEÇTİ**
+  3. Aynı idempotency key ile farklı payload gönderildiğinde 409 Conflict: **GEÇTİ**
+  4. Backend yeniden başlatma sonrası MongoDB'den önbelleklenen sipariş yanıtı: **GEÇTİ**
+  5. Çoklu belge transaction rollback (yetersiz stokta hiçbir ürünün düşülmemesi): **GEÇTİ**
+  6. Kalan tek ürüne eş zamanlı istek (yalnızca bir alıcının alması, diğerinin 409 alması): **GEÇTİ**
+  7. Sipariş iptali, atomik stok iadesi ve teslim edilmiş siparişin iptal edilememesi: **GEÇTİ**
+  8. Ödeme yöntemi doğrulaması (kapıda kart, kapıda nakit, geçersiz reddi): **GEÇTİ**
+  9. Eski kullanıcı bcrypt parola doğrulaması (10 tur geriye dönük uyum): **GEÇTİ**
+  10. Staging varsayılan secret reddi ve prod DB bağlantı engeli: **GEÇTİ**
+  11. Veritabanı kesintisinde 503 DATABASE_UNAVAILABLE fail-fast koruması: **GEÇTİ**
+  12. Uçtan uca gerçek veritabanı misafir sipariş akışı: **GEÇTİ**
+
+### 5.3. Mobil Frontend Birim Testleri
+- **Komut:** `npm test`
+- **Sonuç:** **4/4 BAŞARILI (0 Hata, 0 Atlanan)**
+
+### 5.4. TypeScript ve Expo Proje Sağlığı
+- **TypeScript (`npx tsc --noEmit`):** **0 Hata**
+- **Expo Doctor (`npx expo-doctor`):** **18/18 Kontrol Başarılı**
+- **Expo Bağımlılık Denetimi (`npx expo install --check`):** **Dependencies are up to date**
+
+---
+
+## 6. Kullanıcının Manuel Yapması Gereken İşlemler
+
+1. **MongoDB Atlas Parola Değişikliği:** Geçmiş commit'te yer alan Atlas kullanıcısının şifresi Atlas konsolundan değiştirilmelidir.
+2. **Nginx /orders Güvenlik Kuralı:** Canlı sunucuda [docs/go-backend-patch-plan.md](file:///home/antigravity/fethiaksit/herevemarket-app-2/docs/go-backend-patch-plan.md) dosyasındaki Nginx kuralı uygulanmalıdır.
+3. **Backend Geçiş Kararı:** ZeytinERP ve HTML admin paneli gereksinimleri değerlendirilerek Seçenek A (Go backend sertleştirme) veya Seçenek B (Node.js backend'e geçiş) için karar verilmelidir.
