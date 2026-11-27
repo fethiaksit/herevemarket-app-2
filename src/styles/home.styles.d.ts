@@ -1,7 +1,6 @@
 import { ViewStyle, TextStyle, ImageStyle } from "react-native";
 
 declare module "../styles/home.styles" {
-  export const styles: { [key: string]: ViewStyle | TextStyle | ImageStyle };
   export const styles: {
     container: ViewStyle;
     header: ViewStyle;
@@ -98,5 +97,12 @@ declare module "../styles/home.styles" {
     legalLogosRow: ViewStyle;
     legalLogo: ImageStyle;
     legalLogoWide: ImageStyle;
+    productCardDisabled: ViewStyle;
+    productBrand: TextStyle;
+    outOfStockBadge: TextStyle;
+    addButtonDisabled: ViewStyle;
+    addButtonTextDisabled: TextStyle;
+    counterButtonDisabled: ViewStyle;
+    counterTextDisabled: TextStyle;
   };
 }

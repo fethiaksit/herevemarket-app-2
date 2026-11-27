@@ -1,4 +1,4 @@
-import { Product } from "../types";
+import type { Product } from "../types.ts";
 
 export function getEffectivePrice(product: Pick<Product, "price" | "saleEnabled" | "salePrice"> | null | undefined) {
   const price = Number(product?.price ?? 0);

@@ -59,6 +59,9 @@ export type OrderCustomerPayload = {
   title: string;
   detail: string;
   note: string;
+  fullName?: string;
+  phone?: string;
+  email?: string;
 };
 
 export type OrderPayload = {

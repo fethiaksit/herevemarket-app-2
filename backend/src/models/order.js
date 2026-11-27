@@ -15,6 +15,7 @@ const orderSchema = new mongoose.Schema(
   {
     userId: { type: String, default: null, index: true },
     isGuest: { type: Boolean, required: true, default: false, index: true },
+    idempotencyKey: { type: String, default: null, index: true },
     customerName: { type: String, required: true, trim: true, maxlength: 100 },
     customerPhone: { type: String, required: true, trim: true, maxlength: 20 },
     customerEmail: { type: String, default: "", trim: true, maxlength: 120 },

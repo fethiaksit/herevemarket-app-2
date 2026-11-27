@@ -9,7 +9,7 @@ type Props = {
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
   onProductPress?: (product: Product) => void;
-  listRef?: RefObject<FlatList<Product>>;
+  listRef?: RefObject<FlatList<Product> | null>;
   onEndReached?: () => void;
   onScrollBegin?: () => void;
 };

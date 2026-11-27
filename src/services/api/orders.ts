@@ -19,16 +19,36 @@ function removeUndefinedDeep<T>(value: T): T {
   return value;
 }
 
-export async function submitGuestOrder(payload: GuestOrderPayload) {
+export type OrderSubmitResponse = {
+  id: string;
+  summary: {
+    total: number;
+    subtotal: number;
+    discount?: number;
+    itemCount: number;
+    isGuest?: boolean;
+  };
+};
+
+export async function submitGuestOrder(payload: GuestOrderPayload, idempotencyKey?: string): Promise<OrderSubmitResponse> {
   const cleanPayload = removeUndefinedDeep(payload);
-  return apiFetch<{ id: string; summary: { total: number; subtotal: number; itemCount: number } }>("/public/orders", {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (idempotencyKey) {
+    headers["Idempotency-Key"] = idempotencyKey;
+  }
+
+  return apiFetch<OrderSubmitResponse>("/public/orders", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(cleanPayload),
   });
 }
 
-export async function submitOrder(payload: AuthOrderPayload | GuestOrderPayload, accessToken?: string | null) {
+export async function submitOrder(
+  payload: AuthOrderPayload | GuestOrderPayload,
+  accessToken?: string | null,
+  idempotencyKey?: string
+): Promise<OrderSubmitResponse> {
   const cleanPayload = removeUndefinedDeep({
     ...payload,
     items: payload.items.map((item) => ({
@@ -39,27 +59,32 @@ export async function submitOrder(payload: AuthOrderPayload | GuestOrderPayload,
       typeof payload.paymentMethod === "string"
         ? payload.paymentMethod
         : {
-          id: String(payload.paymentMethod?.id ?? "").trim(),
-          label: String(payload.paymentMethod?.label ?? "").trim(),
-        },
+            id: String(payload.paymentMethod?.id ?? "").trim(),
+            label: String(payload.paymentMethod?.label ?? "").trim(),
+          },
     customer:
-      "fullName" in payload.customer
+      "fullName" in payload.customer && payload.customer.fullName
         ? {
-          fullName: String(payload.customer.fullName ?? "").trim(),
-          phone: String(payload.customer.phone ?? "").trim(),
-          email: String(payload.customer.email ?? "").trim() || undefined,
-        }
+            fullName: String((payload.customer as any).fullName ?? "").trim(),
+            phone: String((payload.customer as any).phone ?? "").trim(),
+            email: String((payload.customer as any).email ?? "").trim() || undefined,
+          }
         : {
-          title: String(payload.customer?.title ?? "").trim(),
-          detail: String(payload.customer?.detail ?? "").trim(),
-          note: String(payload.customer?.note ?? "").trim(),
-        },
+            title: String(payload.customer?.title ?? "").trim(),
+            detail: String(payload.customer?.detail ?? "").trim(),
+            note: String(payload.customer?.note ?? "").trim(),
+          },
   });
 
-  return apiFetch<{ id: string; summary: { total: number; subtotal: number; itemCount: number } }>("/orders", {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (idempotencyKey) {
+    headers["Idempotency-Key"] = idempotencyKey;
+  }
+
+  return apiFetch<OrderSubmitResponse>("/orders", {
     method: "POST",
     accessToken,
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(cleanPayload),
   });
 }

@@ -838,7 +838,11 @@ export default function HomePage() {
       if (Object.keys(nextErrors).length) return;
     }
 
-    const selectedPayment = paymentMethods.find((p) => p.id === selectedPaymentId) ?? { id: "cash", label: "Nakit" };
+    const selectedPayment: PaymentMethod = paymentMethods.find((p) => p.id === selectedPaymentId) ?? {
+      id: "cash",
+      label: "Kapıda Nakit",
+      description: "Teslimatta nakit ödeme",
+    };
     if (!selectedPayment) {
       Alert.alert("Ödeme", "Lütfen ödeme yöntemi seçin.");
       return;
@@ -862,8 +866,8 @@ export default function HomePage() {
     setIsSubmittingOrder(true);
     try {
       console.log("[CHECKOUT] calling /orders");
-
-      const response = await submitOrder(payload as GuestOrderPayload | AuthOrderPayload, accessToken ?? null);
+      const idempotencyKey = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      const response = await submitOrder(payload as GuestOrderPayload | AuthOrderPayload, accessToken ?? null, idempotencyKey);
       const nextOrderId = response?.id ?? Math.floor(100000 + Math.random() * 900000).toString();
 
       setOrderId(nextOrderId);

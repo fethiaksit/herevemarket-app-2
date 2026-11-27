@@ -26,6 +26,8 @@ export type MainStackParamList = {
   [ROUTES.FAVORITES]: undefined;
   [ROUTES.PAYMENT_METHODS]: undefined;
   [ROUTES.AUTH_LANDING]: undefined;
-  [ROUTES.LOGIN]: undefined;
+  [ROUTES.LOGIN]: {
+    prefillEmail?: string;
+  } | undefined;
   [ROUTES.REGISTER]: undefined;
 };
