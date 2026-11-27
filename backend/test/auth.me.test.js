@@ -2,8 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { createApp } from "../src/app.js";
+import { __seedTestUser } from "../src/authStore.js";
 
 test("token from login passes UserAuth and GET /auth/me returns 200", async (t) => {
+  __seedTestUser({
+    id: "customer-1",
+    email: "customer@example.com",
+    password: "password123",
+    role: "customer",
+  });
+
   const app = createApp();
   const server = app.listen(0);
 

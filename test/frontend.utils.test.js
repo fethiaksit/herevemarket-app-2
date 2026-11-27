@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import { getEffectivePrice } from "../src/utils/getEffectivePrice.ts";
+import { formatPrice, parsePrice } from "../src/utils/cartPrice.ts";
+
+test("FRONTEND UTILS: getEffectivePrice selects salePrice only when valid and lower", () => {
+  assert.equal(getEffectivePrice({ price: 100, saleEnabled: false, salePrice: 80 }), 100);
+  assert.equal(getEffectivePrice({ price: 100, saleEnabled: true, salePrice: 75 }), 75);
+  assert.equal(getEffectivePrice({ price: 100, saleEnabled: true, salePrice: 120 }), 100, "Higher salePrice must be rejected");
+  assert.equal(getEffectivePrice({ price: 100, saleEnabled: true, salePrice: 0 }), 100, "Zero salePrice must be rejected");
+  assert.equal(getEffectivePrice(null), 0);
+});
+
+test("FRONTEND UTILS: Price formatting and parsing", () => {
+  assert.equal(formatPrice(45.5), "45.50 ₺");
+  assert.equal(parsePrice("45,50 ₺"), 45.5);
+  assert.equal(parsePrice(" 120.00 ₺ "), 120.0);
+});
+
+test("FRONTEND UTILS: Storage sanitization pattern correctly targets sensitive card keys", () => {
+  const cardKeyPattern = /(^|[_.-])(card|cards|credit_?card|cvv|card_?number|expiry)([_.-]|$)/i;
+
+  const toRemove = ["user_cards", "card", "saved_cards", "credit_card", "cvv", "card_number"];
+  const toKeep = ["cart", "cart_items", "herevemarket_cart", "user_addresses", "herevemarket_access_token"];
+
+  for (const key of toRemove) {
+    const isSensitive = !key.toLowerCase().includes("cart") && cardKeyPattern.test(key);
+    assert.equal(isSensitive, true, `Key "${key}" should be marked for removal`);
+  }
+
+  for (const key of toKeep) {
+    const isSensitive = !key.toLowerCase().includes("cart") && cardKeyPattern.test(key);
+    assert.equal(isSensitive, false, `Key "${key}" must be preserved`);
+  }
+});
