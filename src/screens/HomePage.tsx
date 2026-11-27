@@ -174,6 +174,7 @@ export default function HomePage() {
   const sliderAutoplayRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const productListRef = useRef<FlatList<Product> | null>(null);
   const productListOffset = useRef(0);
+  const checkoutIdempotencyKeyRef = useRef<string | null>(null);
 
   const { width } = Dimensions.get("window");
   const insets = useSafeAreaInsets();
@@ -866,10 +867,14 @@ export default function HomePage() {
     setIsSubmittingOrder(true);
     try {
       console.log("[CHECKOUT] calling /orders");
-      const idempotencyKey = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      if (!checkoutIdempotencyKeyRef.current) {
+        checkoutIdempotencyKeyRef.current = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      }
+      const idempotencyKey = checkoutIdempotencyKeyRef.current;
       const response = await submitOrder(payload as GuestOrderPayload | AuthOrderPayload, accessToken ?? null, idempotencyKey);
       const nextOrderId = response?.id ?? Math.floor(100000 + Math.random() * 900000).toString();
 
+      checkoutIdempotencyKeyRef.current = null;
       setOrderId(nextOrderId);
       clearCart();
       setActiveScreen("success");

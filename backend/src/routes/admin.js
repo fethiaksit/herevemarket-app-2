@@ -1,6 +1,7 @@
 import express from "express";
 import { AdminAuth } from "../middleware/userAuth.js";
 import { Order } from "../models/order.js";
+import { cancelOrderAndRestock } from "../services/orders.js";
 
 const router = express.Router();
 
@@ -68,26 +69,41 @@ router.put("/orders/:id/status", async (req, res, next) => {
       });
     }
 
-    const order = await Order.findByIdAndUpdate(req.params.id, { status }, { new: true });
+    if (status === "cancelled") {
+      const result = await cancelOrderAndRestock(req.params.id);
+      return res.json({ data: result.order, message: "Sipariş iptal edildi ve stoklar iade edildi." });
+    }
+
+    const order = await Order.findById(req.params.id);
     if (!order) {
       return res.status(404).json({ message: "Sipariş bulunamadı.", error: "ORDER_NOT_FOUND" });
     }
 
+    if (order.status === "cancelled") {
+      return res.status(400).json({ message: "İptal edilmiş bir siparişin durumu değiştirilemez.", error: "ALREADY_CANCELLED" });
+    }
+
+    order.status = status;
+    await order.save();
+
     return res.json({ data: order });
   } catch (error) {
+    if (error.status) {
+      return res.status(error.status).json({ message: error.message, error: error.error });
+    }
     return next(error);
   }
 });
 
-// DELETE /admin/api/orders/:id - Cancel/Delete order
+// DELETE /admin/api/orders/:id - Cancel order with stock restock
 router.delete("/orders/:id", async (req, res, next) => {
   try {
-    const order = await Order.findByIdAndUpdate(req.params.id, { status: "cancelled" }, { new: true });
-    if (!order) {
-      return res.status(404).json({ message: "Sipariş bulunamadı.", error: "ORDER_NOT_FOUND" });
-    }
-    return res.json({ message: "Sipariş iptal edildi.", success: true });
+    const result = await cancelOrderAndRestock(req.params.id);
+    return res.json({ message: "Sipariş iptal edildi ve stoklar iade edildi.", success: true, data: result.order });
   } catch (error) {
+    if (error.status) {
+      return res.status(error.status).json({ message: error.message, error: error.error });
+    }
     return next(error);
   }
 });
