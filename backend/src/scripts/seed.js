@@ -3,13 +3,19 @@ import bcrypt from "bcryptjs";
 import { User } from "../models/user.js";
 import { Product } from "../models/product.js";
 import { Category } from "../models/category.js";
-import { APP_ENV, DB_NAME, IS_PROD, MONGO_URI, validateEnvironment } from "../config/env.js";
+import { APP_ENV, DB_NAME, IS_PROD, IS_STAGING, MONGO_URI, validateEnvironment } from "../config/env.js";
 
 async function runSeed() {
   validateEnvironment();
 
-  if (IS_PROD || APP_ENV === "production") {
-    console.error("FATAL: Seed command is strictly forbidden in production environment!");
+  if (IS_PROD || IS_STAGING || APP_ENV === "production" || APP_ENV === "staging") {
+    console.error("FATAL: Seed command is strictly forbidden in production or staging environment!");
+    process.exit(1);
+  }
+
+  const allowedDbNames = ["herevemarket_dev", "herevemarket_test"];
+  if (!allowedDbNames.includes(DB_NAME)) {
+    console.error(`FATAL: Seed command cannot run on database '${DB_NAME}'. Allowed: ${allowedDbNames.join(", ")}`);
     process.exit(1);
   }
 
@@ -50,7 +56,7 @@ async function runSeed() {
   });
 
   console.log("[Seed] Seeding categories...");
-  const categories = await Category.insertMany([
+  await Category.insertMany([
     { name: "Meyve & Sebze", isActive: true },
     { name: "Süt & Kahvaltılık", isActive: true },
     { name: "Temel Gıda", isActive: true },
