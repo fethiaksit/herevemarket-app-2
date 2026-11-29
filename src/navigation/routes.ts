@@ -1,5 +1,9 @@
 export const ROUTES = {
   HOME: "Home",
+  SEARCH: "Search",
+  PRODUCT_DETAIL: "ProductDetail",
+  CHECKOUT: "Checkout",
+  ORDERS: "Orders",
   ACCOUNT: "Account",
   EDIT_PROFILE: "EditProfile",
   ADDRESS_LIST: "AddressList",

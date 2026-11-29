@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
   Image,
   ScrollView,
@@ -6,234 +6,525 @@ import {
   Text,
   TouchableOpacity,
   View,
-  FlatList,
-  ActivityIndicator,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { buildImageUrl } from "../utils/buildImageUrl";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import AppHeader from "../components/AppHeader";
-import { getEffectivePrice } from "../utils/getEffectivePrice";
-import type { Product } from "../types/home";
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { ProductCard } from "../components/product/ProductCard";
+import { Button } from "../components/ui/Button";
+import { PriceText } from "../components/ui/PriceText";
+import { QuantitySelector } from "../components/ui/QuantitySelector";
+import { ScreenHeader } from "../components/ui/ScreenHeader";
+import { useFavorites } from "../context/FavoritesContext";
+import { ROUTES } from "../navigation/routes";
+import { MainStackParamList } from "../navigation/types";
+import { ProductDto } from "../services/api/products";
+import { useCartStore } from "../store/CartStore";
+import { useCatalog } from "../store/CatalogStore";
+import { COLORS, HIT_SLOP, RADIUS, SHADOWS, SPACING } from "../theme";
+import { buildImageUrl } from "../utils/buildImageUrl";
+import { formatPrice } from "../utils/cartPrice";
+import { extractUnitFromName, getProductPricingMeta } from "../utils/productHelpers";
 
-type Props = {
-  product: Product;
-  quantity?: number;
-  isFavorite?: boolean;
-  onBack: () => void;
-  onGoHome?: () => void;
-  onIncrease?: (id: string) => void;
-  onDecrease?: (id: string) => void;
-  onGoToCart?: () => void;
-  onToggleFavorite?: () => void;
-  relatedProducts?: Product[];
-  relatedLoading?: boolean;
-  onSelectRelatedProduct?: (product: Product) => void;
-};
+const fallbackLogo = require("../../assets/newlogo1.png");
 
-const THEME = {
-  primary: "#004AAD",
-  secondary: "#FFD700",
-  textDark: "#1F2937",
-  white: "#FFFFFF",
-  background: "#F8F9FA",
-  danger: "#EF4444",
-  borderColor: "#E5E7EB",
-  textGray: "#6B7280",
-};
+type Props = NativeStackScreenProps<MainStackParamList, typeof ROUTES.PRODUCT_DETAIL>;
 
-export const ProductDetailScreen: React.FC<Props> = ({
-  product,
-  quantity = 0,
-  isFavorite = false,
-  onBack,
-  onGoHome = onBack,
-  onIncrease = () => undefined,
-  onDecrease = () => undefined,
-  onGoToCart = () => undefined,
-  onToggleFavorite = () => undefined,
-  relatedProducts = [],
-  relatedLoading = false,
-  onSelectRelatedProduct,
-}) => {
-  const isOutOfStock = product.stock === 0;
-  const description =
-    product.description && product.description.trim().length > 0
-      ? product.description
-      : "Bu ürün için açıklama bulunmamaktadır.";
-  const imageUrl = product.imagePath ? buildImageUrl(product.imagePath) : product.image ?? "";
-  const activePrice = getEffectivePrice(product);
-  const isOnSale = activePrice < Number(product.price);
+export const ProductDetailScreen: React.FC<Props> = ({ navigation, route }) => {
+  const insets = useSafeAreaInsets();
+  const { product } = route.params;
+  const { products, setActiveTab } = useCatalog();
+  const { getQuantity, addProduct, decrease, totalItems } = useCartStore();
+  const { isFavorite, toggleFavorite } = useFavorites();
 
-  const renderRelatedItem = ({ item }: { item: Product }) => {
-    const relatedImage = item.imagePath ? buildImageUrl(item.imagePath) : item.image ?? "";
-    const relatedPrice = getEffectivePrice(item);
+  const quantity = getQuantity(product.id);
+  const fav = isFavorite(product.id);
+  const isOutOfStock = !product.inStock || product.stock <= 0;
 
-    return (
-      <TouchableOpacity style={styles.relatedCard} onPress={() => onSelectRelatedProduct?.(item)} activeOpacity={0.9}>
-        <View style={styles.relatedImageWrap}>
-          {relatedImage ? <Image source={{ uri: relatedImage }} style={styles.relatedImage} resizeMode="contain" /> : null}
-        </View>
-        <Text style={styles.relatedName} numberOfLines={2}>{item.name}</Text>
-        <Text style={styles.relatedPrice}>{new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" }).format(relatedPrice)}</Text>
-      </TouchableOpacity>
-    );
+  const { originalPrice, effectivePrice, hasPriceDiscount, discountPercent, discountAmount, isCampaignProduct } =
+    getProductPricingMeta(product);
+  const unitLabel = extractUnitFromName(product.name);
+  const resolvedImage = product.imagePath
+    ? buildImageUrl(product.imagePath)
+    : product.image || product.imageUrl || "";
+
+  const relatedProducts = useMemo(() => {
+    const primaryCat = product.category?.[0];
+    const pool = products.filter((p) => p.id !== product.id && p.inStock && p.stock > 0);
+    if (!primaryCat) return pool.slice(0, 6);
+    const sameCat = pool.filter((p) => (p.category || []).includes(primaryCat));
+    const others = pool.filter((p) => !(p.category || []).includes(primaryCat));
+    return [...sameCat, ...others].slice(0, 6);
+  }, [product, products]);
+
+  const handleGoHome = () => {
+    setActiveTab("home");
+    navigation.navigate(ROUTES.HOME);
+  };
+
+  const handleGoToCart = () => {
+    setActiveTab("cart");
+    navigation.navigate(ROUTES.HOME);
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["bottom"]}>
-      <AppHeader
-        title="Ürün Detayı"
-        showBack={false}
-        leftContent={(
-          <TouchableOpacity style={styles.homeButton} onPress={onGoHome} activeOpacity={0.85}>
-            <Ionicons name="home-outline" size={18} color={THEME.primary} />
-            <Text style={styles.homeButtonText}>Anasayfa</Text>
-          </TouchableOpacity>
-        )}
+    <View style={styles.container}>
+      <ScreenHeader
+        title={product.brand || "Ürün Detayı"}
+        showBack
+        variant="light"
+        rightAction={
+          <View style={styles.headerRightRow}>
+            <TouchableOpacity
+              onPress={handleGoHome}
+              hitSlop={HIT_SLOP.sm}
+              style={styles.headerActionBtn}
+            >
+              <Ionicons name="home-outline" size={19} color={COLORS.primary} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() =>
+                toggleFavorite(product, () => navigation.navigate(ROUTES.LOGIN))
+              }
+              hitSlop={HIT_SLOP.sm}
+              style={styles.headerActionBtn}
+            >
+              <Ionicons
+                name={fav ? "heart" : "heart-outline"}
+                size={20}
+                color={fav ? COLORS.campaign : COLORS.text}
+              />
+            </TouchableOpacity>
+          </View>
+        }
       />
-      <View style={styles.headerActions}>
-        <TouchableOpacity style={styles.favoriteHeaderBtn} onPress={onToggleFavorite}>
-          <Ionicons name={isFavorite ? "heart" : "heart-outline"} size={20} color={isFavorite ? THEME.danger : "#6B7280"} />
-        </TouchableOpacity>
-      </View>
 
-      <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.imageContainer}>
-          {imageUrl ? <Image source={{ uri: imageUrl }} style={styles.image} resizeMode="contain" /> : <View style={[styles.image, { backgroundColor: "#eee" }]} />}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {/* Hero Image Showcase */}
+        <View style={styles.heroImageCard}>
+          {resolvedImage ? (
+            <Image source={{ uri: resolvedImage }} style={styles.heroImage} resizeMode="contain" />
+          ) : (
+            <View style={styles.placeholderWrap}>
+              <Image source={fallbackLogo} style={styles.placeholderLogo} resizeMode="contain" />
+            </View>
+          )}
+
+          {hasPriceDiscount && discountPercent > 0 ? (
+            <View style={styles.discountBannerPill}>
+              <Ionicons name="pricetag" size={13} color={COLORS.white} />
+              <Text style={styles.discountBannerText}>%{discountPercent} İndirim</Text>
+            </View>
+          ) : isCampaignProduct ? (
+            <View style={[styles.discountBannerPill, { backgroundColor: COLORS.primary }]}>
+              <Text style={styles.discountBannerText}>Kampanyalı Ürün</Text>
+            </View>
+          ) : null}
         </View>
 
-        <View style={styles.infoCard}>
-          <Text style={styles.brand}>{product.brand}</Text>
-          <Text style={styles.name}>{product.name}</Text>
-
-          <View style={styles.priceRow}>
-            <View>
-              <Text style={styles.price}>{new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" }).format(activePrice)}</Text>
-              {isOnSale ? <Text style={styles.originalPrice}>{new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" }).format(product.price)}</Text> : null}
-            </View>
-            {isOutOfStock ? (
-              <View style={[styles.stockBadge, styles.bgRed]}>
-                <Text style={[styles.stockText, styles.stockTextOutOfStock]}>Tükendi</Text>
+        {/* Main Product Info Card */}
+        <View style={[styles.infoCard, SHADOWS.xs]}>
+          <View style={styles.tagRow}>
+            {product.brand ? (
+              <View style={styles.brandChip}>
+                <Text style={styles.brandChipText}>{product.brand}</Text>
+              </View>
+            ) : null}
+            {(product.category || []).map((cat) => (
+              <View key={cat} style={styles.categoryChip}>
+                <Text style={styles.categoryChipText}>{cat}</Text>
+              </View>
+            ))}
+            {unitLabel ? (
+              <View style={styles.unitChip}>
+                <Text style={styles.unitChipText}>{unitLabel}</Text>
               </View>
             ) : null}
           </View>
 
+          <Text style={styles.productName}>{product.name}</Text>
+
+          <View style={styles.priceBox}>
+            <PriceText
+              price={effectivePrice}
+              originalPrice={hasPriceDiscount ? originalPrice : undefined}
+              size="lg"
+              showDiscountBadge
+            />
+            <View
+              style={[
+                styles.stockPill,
+                isOutOfStock ? styles.stockPillOut : styles.stockPillIn,
+              ]}
+            >
+              <View
+                style={[
+                  styles.stockDot,
+                  { backgroundColor: isOutOfStock ? COLORS.campaign : COLORS.accent },
+                ]}
+              />
+              <Text
+                style={[
+                  styles.stockPillText,
+                  { color: isOutOfStock ? COLORS.campaign : COLORS.primary },
+                ]}
+              >
+                {isOutOfStock ? "Stokta Yok" : `Stokta (${product.stock} adet)`}
+              </Text>
+            </View>
+          </View>
+
+          {hasPriceDiscount && discountAmount > 0 ? (
+            <View style={styles.campaignCallout}>
+              <Ionicons name="sparkles" size={16} color={COLORS.campaign} />
+              <Text style={styles.campaignCalloutText}>
+                Bu üründe birim başına{" "}
+                <Text style={{ fontWeight: "800" }}>{formatPrice(discountAmount)}</Text> kampanya
+                avantajı uygulanmaktadır.
+              </Text>
+            </View>
+          ) : null}
+
           <View style={styles.divider} />
 
-          {product.barcode && <Text style={styles.meta}>Barkod: <Text style={styles.metaValue}>{product.barcode}</Text></Text>}
+          <Text style={styles.sectionTitle}>Ürün Bilgileri</Text>
+          <Text style={styles.descriptionText}>
+            {product.description && product.description.trim().length > 0
+              ? product.description
+              : `${product.name}, Her Eve Market güvencesiyle taze ve hijyenik koşullarda adresinize teslim edilir.`}
+          </Text>
 
-          <Text style={styles.sectionTitle}>Ürün Açıklaması</Text>
-          <Text style={styles.description}>{description}</Text>
+          {product.barcode ? (
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabel}>Barkod</Text>
+              <Text style={styles.metaValue}>{product.barcode}</Text>
+            </View>
+          ) : null}
         </View>
 
-        {relatedLoading ? (
-          <View style={styles.relatedLoading}>
-            <ActivityIndicator size="small" color={THEME.primary} />
-          </View>
-        ) : null}
-
+        {/* Related Products */}
         {relatedProducts.length > 0 ? (
           <View style={styles.relatedSection}>
-            <Text style={styles.relatedTitle}>Önerilen Ürünler</Text>
-            {/* Test notu: Ürün detay altında random öneriler yatay kaydırılabiliyor ve karta basınca ürüne gidiyor. */}
-            <FlatList
+            <Text style={styles.relatedHeading}>Benzer Ürünler</Text>
+            <ScrollView
               horizontal
-              data={relatedProducts}
-              keyExtractor={(item) => item.id}
-              renderItem={renderRelatedItem}
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingRight: 16 }}
-              removeClippedSubviews
-            />
+              contentContainerStyle={styles.relatedScroll}
+            >
+              {relatedProducts.map((rel) => (
+                <ProductCard
+                  key={rel.id}
+                  product={rel}
+                  width={166}
+                  onPress={(nextProduct: ProductDto) =>
+                    navigation.replace(ROUTES.PRODUCT_DETAIL, { product: nextProduct })
+                  }
+                  onAuthRequired={() => navigation.navigate(ROUTES.LOGIN)}
+                  style={{ marginRight: 12 }}
+                />
+              ))}
+            </ScrollView>
           </View>
         ) : null}
       </ScrollView>
 
-      <View style={styles.footer}>
-        {quantity === 0 ? (
-          <TouchableOpacity style={[styles.addButton, isOutOfStock && styles.disabledButton]} onPress={() => onIncrease(product.id)} disabled={isOutOfStock}>
-            <Text style={[styles.addButtonText, isOutOfStock && { color: "#999" }]}>{isOutOfStock ? "Stokta Yok" : "Sepete Ekle"}</Text>
-          </TouchableOpacity>
-        ) : (
-          <View style={styles.activeFooterRow}>
-            <View style={styles.counterWrapper}>
-              <TouchableOpacity style={styles.counterBtnSmall} onPress={() => onDecrease(product.id)}>
-                <Text style={styles.counterBtnText}>-</Text>
-              </TouchableOpacity>
-              <Text style={styles.counterValueText}>{quantity}</Text>
-              <TouchableOpacity style={[styles.counterBtnSmall, isOutOfStock && styles.counterBtnDisabled]} onPress={() => onIncrease(product.id)} disabled={isOutOfStock}>
-                <Text style={styles.counterBtnText}>+</Text>
-              </TouchableOpacity>
+      {/* Sticky Bottom Add-to-Cart Footer */}
+      <View
+        style={[
+          styles.stickyFooter,
+          SHADOWS.lg,
+          { paddingBottom: Math.max(insets.bottom, 12) },
+        ]}
+      >
+        {quantity <= 0 ? (
+          <View style={styles.footerSingleRow}>
+            <View style={styles.footerPriceCol}>
+              <Text style={styles.footerPriceLabel}>Birim Fiyat</Text>
+              <Text style={styles.footerPriceVal}>{formatPrice(effectivePrice)}</Text>
             </View>
-
-            <TouchableOpacity style={styles.goToCartButton} onPress={onGoToCart}>
-              <Text style={styles.goToCartText}>Sepete Git ➔</Text>
-            </TouchableOpacity>
+            <View style={{ flex: 1 }}>
+              <Button
+                title={isOutOfStock ? "Stokta Yok" : "Sepete Ekle"}
+                icon={isOutOfStock ? "ban-outline" : "bag-add-outline"}
+                disabled={isOutOfStock}
+                onPress={() => addProduct(product)}
+                size="lg"
+              />
+            </View>
+          </View>
+        ) : (
+          <View style={styles.footerActiveRow}>
+            <QuantitySelector
+              quantity={quantity}
+              maxStock={product.stock}
+              size="lg"
+              onIncrease={() => addProduct(product)}
+              onDecrease={() => decrease(product.id)}
+            />
+            <View style={{ flex: 1 }}>
+              <Button
+                title={`Sepete Git (${totalItems}) • ${formatPrice(effectivePrice * quantity)}`}
+                rightIcon="arrow-forward"
+                onPress={handleGoToCart}
+                size="lg"
+              />
+            </View>
           </View>
         )}
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 
+export default ProductDetailScreen;
+
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: THEME.background },
-  container: { flex: 1 },
-  content: { paddingBottom: 100 },
-  headerActions: { alignItems: "flex-end", paddingHorizontal: 16, paddingTop: 8, backgroundColor: THEME.white },
-  homeButton: {
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  headerRightRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  headerActionBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: RADIUS.sm,
+    backgroundColor: COLORS.surfaceMuted,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  scrollContent: {
+    paddingBottom: 120,
+  },
+  heroImageCard: {
+    backgroundColor: COLORS.surface,
+    height: 256,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: SPACING.lg,
+    position: "relative",
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.borderLight,
+  },
+  heroImage: {
+    width: "82%",
+    height: "82%",
+  },
+  placeholderWrap: {
+    width: 150,
+    height: 150,
+    borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.primarySoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  placeholderLogo: {
+    width: 100,
+    height: 56,
+  },
+  discountBannerPill: {
+    position: "absolute",
+    bottom: 14,
+    left: SPACING.md,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: COLORS.campaign,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: RADIUS.pill,
+    gap: 5,
+  },
+  discountBannerText: {
+    color: COLORS.white,
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  infoCard: {
+    backgroundColor: COLORS.surface,
+    marginHorizontal: SPACING.md,
+    marginTop: SPACING.md,
+    borderRadius: RADIUS.lg,
+    padding: SPACING.md,
+    borderWidth: 1,
+    borderColor: COLORS.borderLight,
+  },
+  tagRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    marginBottom: 8,
+  },
+  brandChip: {
+    backgroundColor: COLORS.primaryLight,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  brandChipText: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: COLORS.primary,
+    textTransform: "uppercase",
+  },
+  categoryChip: {
+    backgroundColor: COLORS.surfaceMuted,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  categoryChipText: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: COLORS.textSecondary,
+  },
+  unitChip: {
+    backgroundColor: "#FEF3C7",
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  unitChipText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#B45309",
+  },
+  productName: {
+    fontSize: 20,
+    fontWeight: "800",
+    color: COLORS.text,
+    lineHeight: 26,
+    letterSpacing: -0.3,
+  },
+  priceBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: SPACING.md,
+  },
+  stockPill: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 10,
+    paddingVertical: 5,
+    borderRadius: RADIUS.pill,
+    gap: 6,
+  },
+  stockPillIn: {
+    backgroundColor: COLORS.primarySoft,
+  },
+  stockPillOut: {
+    backgroundColor: COLORS.campaignSoft,
+  },
+  stockDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+  },
+  stockPillText: {
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  campaignCallout: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: COLORS.campaignSoft,
+    borderRadius: RADIUS.sm,
+    padding: 10,
+    marginTop: 12,
     borderWidth: 1,
-    borderColor: "#D7E3F9",
-    backgroundColor: "#F3F7FF",
-    gap: 4,
+    borderColor: COLORS.campaignBorder,
+    gap: 8,
   },
-  homeButtonText: {
+  campaignCalloutText: {
+    flex: 1,
+    fontSize: 12.5,
+    color: COLORS.campaign,
+    lineHeight: 18,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: COLORS.borderLight,
+    marginVertical: SPACING.md,
+  },
+  sectionTitle: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: COLORS.text,
+    marginBottom: 6,
+  },
+  descriptionText: {
     fontSize: 14,
-    fontWeight: "600",
-    color: THEME.primary,
+    color: COLORS.textSecondary,
+    lineHeight: 21,
   },
-  favoriteHeaderBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
-  imageContainer: { backgroundColor: THEME.white, height: 300, justifyContent: "center", alignItems: "center", marginBottom: 16 },
-  image: { width: "80%", height: "80%" },
-  infoCard: { backgroundColor: THEME.white, padding: 20, borderTopLeftRadius: 24, borderTopRightRadius: 24, minHeight: 400, marginTop: -20, shadowColor: "#000", shadowOffset: { width: 0, height: -2 }, shadowOpacity: 0.05, shadowRadius: 10, elevation: 5 },
-  brand: { fontSize: 14, color: "#6B7280", fontWeight: "600", marginBottom: 4, textTransform: "uppercase" },
-  name: { fontSize: 22, fontWeight: "bold", color: THEME.textDark, marginBottom: 12 },
-  priceRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 },
-  price: { fontSize: 24, fontWeight: "bold", color: THEME.primary },
-  originalPrice: { fontSize: 13, color: THEME.textGray, textDecorationLine: "line-through", marginTop: 4 },
-  stockBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  bgRed: { backgroundColor: "#FEE2E2" },
-  stockText: { fontWeight: "700", fontSize: 12 },
-  stockTextOutOfStock: { color: THEME.danger },
-  divider: { height: 1, backgroundColor: "#E5E7EB", marginBottom: 16 },
-  meta: { fontSize: 14, color: "#6B7280", marginBottom: 8 },
-  metaValue: { color: THEME.textDark, fontWeight: "600" },
-  sectionTitle: { fontSize: 16, fontWeight: "bold", color: THEME.textDark, marginTop: 12, marginBottom: 8 },
-  description: { fontSize: 14, color: "#4B5563", lineHeight: 22 },
-  relatedSection: { marginTop: 14, paddingLeft: 16, paddingBottom: 8 },
-  relatedTitle: { fontSize: 18, fontWeight: "700", color: THEME.textDark, marginBottom: 10 },
-  relatedCard: { width: 132, borderRadius: 14, backgroundColor: THEME.white, padding: 10, marginRight: 10, borderWidth: 1, borderColor: THEME.borderColor },
-  relatedImageWrap: { width: "100%", height: 90, justifyContent: "center", alignItems: "center", backgroundColor: "#FAFAFA", borderRadius: 10, marginBottom: 8 },
-  relatedImage: { width: "80%", height: "80%" },
-  relatedName: { fontSize: 12, color: THEME.textDark, minHeight: 34 },
-  relatedPrice: { marginTop: 6, fontSize: 13, fontWeight: "700", color: THEME.primary },
-  relatedLoading: { paddingVertical: 12 },
-  footer: { position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: THEME.white, padding: 16, borderTopWidth: 1, borderColor: "#E5E7EB" },
-  addButton: { backgroundColor: THEME.secondary, paddingVertical: 16, borderRadius: 12, alignItems: "center" },
-  disabledButton: { backgroundColor: "#E5E7EB" },
-  addButtonText: { fontSize: 16, fontWeight: "bold", color: THEME.textDark },
-  activeFooterRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
-  counterWrapper: { flexDirection: "row", alignItems: "center", backgroundColor: "#F3F4F6", borderRadius: 12, padding: 4 },
-  counterBtnSmall: { width: 44, height: 44, borderRadius: 10, backgroundColor: THEME.white, justifyContent: "center", alignItems: "center", shadowColor: "#000", shadowOpacity: 0.05, shadowRadius: 2, elevation: 1 },
-  counterBtnDisabled: { backgroundColor: "#E5E7EB" },
-  counterBtnText: { fontSize: 20, fontWeight: "bold", color: THEME.primary },
-  counterValueText: { fontSize: 18, fontWeight: "bold", color: THEME.textDark, marginHorizontal: 16 },
-  goToCartButton: { flex: 1, backgroundColor: THEME.primary, height: 52, borderRadius: 12, justifyContent: "center", alignItems: "center" },
-  goToCartText: { color: THEME.white, fontSize: 16, fontWeight: "bold" },
+  metaRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 12,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.borderLight,
+  },
+  metaLabel: {
+    fontSize: 13,
+    color: COLORS.textSecondary,
+  },
+  metaValue: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: COLORS.text,
+  },
+  relatedSection: {
+    marginTop: SPACING.lg,
+  },
+  relatedHeading: {
+    fontSize: 17,
+    fontWeight: "800",
+    color: COLORS.text,
+    paddingHorizontal: SPACING.md,
+    marginBottom: 10,
+  },
+  relatedScroll: {
+    paddingHorizontal: SPACING.md,
+  },
+  stickyFooter: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: COLORS.surface,
+    paddingHorizontal: SPACING.md,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.borderLight,
+  },
+  footerSingleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+  },
+  footerPriceCol: {
+    minWidth: 86,
+  },
+  footerPriceLabel: {
+    fontSize: 11,
+    color: COLORS.textSecondary,
+    fontWeight: "600",
+  },
+  footerPriceVal: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: COLORS.primary,
+  },
+  footerActiveRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
 });
