@@ -5,9 +5,17 @@ const config = getDefaultConfig(__dirname);
 // node_modules içindeki gereksiz şeyleri izleme
 config.watchFolders = [];
 
-// macOS için watcher ayarı
+// macOS ve harici disk (AppleDouble ._* dosyaları) için watcher/resolver engellemesi
+const existingBlockList = Array.isArray(config.resolver.blockList)
+  ? config.resolver.blockList
+  : config.resolver.blockList
+  ? [config.resolver.blockList]
+  : [];
+
 config.resolver.blockList = [
-  /.*\/node_modules\/.*\/\.git\/.*/
+  ...existingBlockList,
+  /.*\/node_modules\/.*\/\.git\/.*/,
+  /(^|[\\/])\._[^\\/]+$/,
 ];
 
 module.exports = config;

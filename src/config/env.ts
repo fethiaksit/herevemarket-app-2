@@ -18,9 +18,23 @@ function getDefaultDevelopmentBaseUrl(): string {
 
 const defaultBaseUrls: Record<AppEnvironment, string> = {
   development: getDefaultDevelopmentBaseUrl(),
-  staging: "https://staging.api.herevemarket.com",
+  staging: "https://api.herevemarket.com/staging",
   production: "https://api.herevemarket.com",
 };
+
+function isStagingApiUrl(url: string): boolean {
+  const lower = url.toLowerCase().replace(/\/+$/, "");
+  return (
+    lower.includes("staging.api.herevemarket.com") ||
+    lower.endsWith("api.herevemarket.com/staging") ||
+    lower.includes("api.herevemarket.com/staging/")
+  );
+}
+
+function isProductionApiUrl(url: string): boolean {
+  const lower = url.toLowerCase().replace(/\/+$/, "");
+  return lower.includes("api.herevemarket.com") && !isStagingApiUrl(lower);
+}
 
 const extra = (Constants.expoConfig?.extra ?? {}) as {
   stage?: AppEnvironment;
@@ -50,16 +64,15 @@ if ((APP_ENV === "production" || APP_ENV === "staging") && !configuredBaseUrl.st
   throw new Error(`[Env Security] ${APP_ENV} environment requires HTTPS URL. Received: ${configuredBaseUrl}`);
 }
 
-// Security: Prevent development environment from accidentally targeting live production API
+// Security: Prevent non-production (development & staging) environments from accidentally targeting live production API
 if (
-  APP_ENV === "development" &&
-  configuredBaseUrl.toLowerCase().includes("api.herevemarket.com") &&
-  !configuredBaseUrl.toLowerCase().includes("staging.api.herevemarket.com") &&
+  APP_ENV !== "production" &&
+  isProductionApiUrl(configuredBaseUrl) &&
   process.env.EXPO_PUBLIC_ALLOW_PROD_IN_DEV !== "true"
 ) {
   throw new Error(
-    `[Env Security] Development environment is blocked from targeting production API (${configuredBaseUrl}). ` +
-      `Use local Go backend (http://127.0.0.1:8080 or http://10.0.2.2:8080) or staging.`
+    `[Env Security] ${APP_ENV} environment is blocked from targeting production API (${configuredBaseUrl}). ` +
+      `Use staging (https://api.herevemarket.com/staging) or local Go backend.`
   );
 }
 

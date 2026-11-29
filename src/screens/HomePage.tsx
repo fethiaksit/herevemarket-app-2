@@ -170,7 +170,7 @@ export default function HomePage() {
 
   const [, setActiveDealIndex] = useState(0);
   const [isInteractingWithBrands, setIsInteractingWithBrands] = useState(false);
-  const sliderRef = useRef<ScrollView | null>(null);
+  const sliderRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
   const sliderAutoplayRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const productListRef = useRef<FlatList<Product> | null>(null);
   const productListOffset = useRef(0);
@@ -918,7 +918,7 @@ export default function HomePage() {
   const showTopSlider = !isCategoryScreen && searchQuery.trim().length === 0;
 
   const listFooter = useMemo(() => {
-    if (!isFetchingMore) return null;
+    if (!isFetchingMore) return undefined;
     return (
       <View style={{ paddingVertical: 16 }}>
         <ActivityIndicator size="small" color={THEME.primary} />
@@ -1058,7 +1058,7 @@ export default function HomePage() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: THEME.primary, paddingTop: Math.max(insets.top - 6, 0) }}>
-      <StatusBar barStyle="light-content" backgroundColor={THEME.primary} />
+      <StatusBar barStyle="light-content" />
 
       <HomeHeader
         isCategoryScreen={isCategoryScreen}
@@ -1091,7 +1091,7 @@ export default function HomePage() {
           onRefresh={handleRefresh}
           ListHeaderComponent={listHeader}
           ListFooterComponent={listFooter}
-          ListEmptyComponent={!isLoadingFirst ? <Text style={styles.noProductText}>Bu kategoride henüz ürün bulunmuyor.</Text> : null}
+          ListEmptyComponent={!isLoadingFirst ? <Text style={styles.noProductText}>Bu kategoride henüz ürün bulunmuyor.</Text> : undefined}
           onScroll={(event) => {
             // Test notu: Ürün detaya gir-geri yapıldığında Home scroll offset'i korunuyor.
             productListOffset.current = event.nativeEvent.contentOffset.y;

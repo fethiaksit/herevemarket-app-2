@@ -18,7 +18,7 @@
       "channel": "staging",
       "env": {
         "EXPO_PUBLIC_APP_ENV": "staging",
-        "EXPO_PUBLIC_API_BASE_URL": "https://staging.api.herevemarket.com"
+        "EXPO_PUBLIC_API_BASE_URL": "https://api.herevemarket.com/staging"
       }
     },
     "production": {
@@ -37,7 +37,7 @@
       },
       "env": {
         "EXPO_PUBLIC_APP_ENV": "staging",
-        "EXPO_PUBLIC_API_BASE_URL": "https://staging.api.herevemarket.com"
+        "EXPO_PUBLIC_API_BASE_URL": "https://api.herevemarket.com/staging"
       }
     }
   },
