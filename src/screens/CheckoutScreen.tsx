@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { ProductImage } from "../components/product/ProductImage";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { Modal } from "../components/ui/Modal";
@@ -682,6 +683,15 @@ export default function CheckoutScreen({ navigation }: Props) {
               </Text>
               {cart.map((item) => (
                 <View key={item.productId} style={styles.lineItemRow}>
+                  <View style={styles.lineItemThumb}>
+                    <ProductImage
+                      imageUrl={item.image}
+                      productName={item.title}
+                      variant="thumb"
+                      size={36}
+                      borderRadius={6}
+                    />
+                  </View>
                   <Text style={styles.lineItemQty}>{item.quantity}x</Text>
                   <Text style={styles.lineItemName} numberOfLines={1}>
                     {item.title}
@@ -1028,6 +1038,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingVertical: 6,
+  },
+  lineItemThumb: {
+    width: 36,
+    height: 36,
+    borderRadius: 6,
+    overflow: "hidden",
+    marginRight: 8,
+    borderWidth: 1,
+    borderColor: COLORS.borderLight,
   },
   lineItemQty: {
     fontSize: 13,

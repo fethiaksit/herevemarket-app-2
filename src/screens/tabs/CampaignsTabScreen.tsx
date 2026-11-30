@@ -13,6 +13,7 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { FloatingCartBar } from "../../components/cart/FloatingCartBar";
 import { ProductCard } from "../../components/product/ProductCard";
+import { ProductImage } from "../../components/product/ProductImage";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { PriceText } from "../../components/ui/PriceText";
 import { QuantitySelector } from "../../components/ui/QuantitySelector";
@@ -94,11 +95,12 @@ export const CampaignsTabScreen: React.FC = () => {
 
           <View style={styles.heroContentRow}>
             <View style={styles.heroImageBox}>
-              {resolvedImage ? (
-                <Image source={{ uri: resolvedImage }} style={styles.heroImage} resizeMode="contain" />
-              ) : (
-                <Image source={fallbackLogo} style={styles.heroPlaceholder} resizeMode="contain" />
-              )}
+              <ProductImage
+                imagePath={heroCampaign.imagePath}
+                imageUrl={heroCampaign.image || heroCampaign.imageUrl}
+                productName={heroCampaign.name}
+                variant="list"
+              />
             </View>
 
             <View style={styles.heroDetails}>

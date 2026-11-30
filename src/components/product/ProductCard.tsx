@@ -17,8 +17,7 @@ import { buildImageUrl } from "../../utils/buildImageUrl";
 import { extractUnitFromName, getProductPricingMeta, triggerHaptic } from "../../utils/productHelpers";
 import { PriceText } from "../ui/PriceText";
 import { QuantitySelector } from "../ui/QuantitySelector";
-
-const fallbackLogo = require("../../../assets/newlogo1.png");
+import { ProductImage } from "./ProductImage";
 
 type Props = {
   product: ProductDto;
@@ -66,13 +65,12 @@ export const ProductCard: React.FC<Props> = memo(
       >
         {/* Top Image Box */}
         <View style={styles.imageContainer}>
-          {resolvedImage ? (
-            <Image source={{ uri: resolvedImage }} style={styles.image} resizeMode="contain" />
-          ) : (
-            <View style={styles.placeholderBox}>
-              <Image source={fallbackLogo} style={styles.placeholderLogo} resizeMode="contain" />
-            </View>
-          )}
+          <ProductImage
+            imagePath={product.imagePath}
+            imageUrl={product.image || product.imageUrl}
+            productName={product.name}
+            variant="list"
+          />
 
           {/* Discount or Campaign Badge */}
           {hasPriceDiscount && discountPercent > 0 ? (

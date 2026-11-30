@@ -5,6 +5,8 @@ export type CategoryDto = {
   name: string;
   isActive: boolean;
   createdAt: string;
+  imagePath?: string;
+  imageUrl?: string;
 };
 
 type CategoriesResponse =

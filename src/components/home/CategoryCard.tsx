@@ -1,43 +1,80 @@
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, ImageSourcePropType, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS, RADIUS, SHADOWS, SPACING } from "../../theme";
+import { ProductImage } from "../product/ProductImage";
 
 type Props = {
   id: string;
   name: string;
+  imagePath?: string;
+  imageUrl?: string;
   count?: number;
   isSelected?: boolean;
   onPress: () => void;
   variant?: "pill" | "grid";
 };
 
+const CATEGORY_AI_IMAGES: Record<string, ImageSourcePropType> = {
+  icecek: require("../../../assets/categories/cat_icecek.webp"),
+  atistirmalik: require("../../../assets/categories/cat_atistirmalik.webp"),
+  sut_urunleri: require("../../../assets/categories/cat_sut_urunleri.webp"),
+  kahvaltilik: require("../../../assets/categories/cat_kahvaltilik.webp"),
+  temel_gida: require("../../../assets/categories/cat_temel_gida.webp"),
+  bakliyat: require("../../../assets/categories/cat_bakliyat.webp"),
+  unlu_mamuller: require("../../../assets/categories/cat_unlu_mamuller.webp"),
+  sarkuteri: require("../../../assets/categories/cat_sarkuteri.webp"),
+  dondurma: require("../../../assets/categories/cat_dondurma.webp"),
+  dondurulmus_gida: require("../../../assets/categories/cat_dondurulmus_gida.webp"),
+  temizlik: require("../../../assets/categories/cat_temizlik.webp"),
+  kisisel_bakim: require("../../../assets/categories/cat_kisisel_bakim.webp"),
+};
+
 export function getCategoryVisual(name: string): {
   icon: keyof typeof Ionicons.glyphMap;
   tint: string;
   bg: string;
+  aiImage?: ImageSourcePropType;
 } {
   const lower = (name || "").toLowerCase();
-  if (lower.includes("süt") || lower.includes("kahvaltı") || lower.includes("peynir")) {
-    return { icon: "nutrition-outline", tint: "#0284C7", bg: "#E0F2FE" };
+  if (lower.includes("süt") || lower.includes("peynir") || lower.includes("yoğurt")) {
+    return { icon: "nutrition-outline", tint: "#0284C7", bg: "#E0F2FE", aiImage: CATEGORY_AI_IMAGES.sut_urunleri };
+  }
+  if (lower.includes("kahvaltı") || lower.includes("zeytin") || lower.includes("bal")) {
+    return { icon: "sunny-outline", tint: "#D97706", bg: "#FEF3C7", aiImage: CATEGORY_AI_IMAGES.kahvaltilik };
   }
   if (lower.includes("içecek") || lower.includes("su")) {
-    return { icon: "water-outline", tint: "#0369A1", bg: "#E0F2FE" };
+    return { icon: "water-outline", tint: "#0369A1", bg: "#E0F2FE", aiImage: CATEGORY_AI_IMAGES.icecek };
   }
-  if (lower.includes("temel") || lower.includes("gıda") || lower.includes("yağ") || lower.includes("ekmek")) {
-    return { icon: "basket-outline", tint: "#14532D", bg: "#DCFCE7" };
+  if (lower.includes("bakliyat") || lower.includes("mercimek") || lower.includes("bulgur")) {
+    return { icon: "leaf-outline", tint: "#15803D", bg: "#DCFCE7", aiImage: CATEGORY_AI_IMAGES.bakliyat };
+  }
+  if (lower.includes("unlu") || lower.includes("ekmek") || lower.includes("fırın")) {
+    return { icon: "pizza-outline", tint: "#B45309", bg: "#FEF3C7", aiImage: CATEGORY_AI_IMAGES.unlu_mamuller };
+  }
+  if (lower.includes("şarküteri") || lower.includes("sucuk") || lower.includes("salam")) {
+    return { icon: "restaurant-outline", tint: "#B91C1C", bg: "#FEE2E2", aiImage: CATEGORY_AI_IMAGES.sarkuteri };
+  }
+  if (lower.includes("dondurma")) {
+    return { icon: "ice-cream-outline", tint: "#DB2777", bg: "#FCE7F3", aiImage: CATEGORY_AI_IMAGES.dondurma };
+  }
+  if (lower.includes("dondurulmuş")) {
+    return { icon: "snow-outline", tint: "#0284C7", bg: "#E0F2FE", aiImage: CATEGORY_AI_IMAGES.dondurulmus_gida };
+  }
+  if (lower.includes("temel") || lower.includes("gıda") || lower.includes("yağ")) {
+    return { icon: "basket-outline", tint: "#14532D", bg: "#DCFCE7", aiImage: CATEGORY_AI_IMAGES.temel_gida };
   }
   if (lower.includes("atıştırmalık") || lower.includes("çikolata") || lower.includes("bisküvi")) {
-    return { icon: "ice-cream-outline", tint: "#B45309", bg: "#FEF3C7" };
+    return { icon: "ice-cream-outline", tint: "#B45309", bg: "#FEF3C7", aiImage: CATEGORY_AI_IMAGES.atistirmalik };
   }
   if (lower.includes("et") || lower.includes("tavuk") || lower.includes("balık")) {
-    return { icon: "restaurant-outline", tint: "#DC2626", bg: "#FEE2E2" };
+    return { icon: "restaurant-outline", tint: "#DC2626", bg: "#FEE2E2", aiImage: CATEGORY_AI_IMAGES.sarkuteri };
   }
-  if (lower.includes("temizlik") || lower.includes("deterjan") || lower.includes("ev")) {
-    return { icon: "sparkles-outline", tint: "#7C3AED", bg: "#EDE9FE" };
+  if (lower.includes("temizlik") || lower.includes("deterjan") || lower.includes("kağıt")) {
+    return { icon: "sparkles-outline", tint: "#7C3AED", bg: "#EDE9FE", aiImage: CATEGORY_AI_IMAGES.temizlik };
   }
-  if (lower.includes("kişisel") || lower.includes("bakım")) {
-    return { icon: "heart-circle-outline", tint: "#DB2777", bg: "#FCE7F3" };
+  if (lower.includes("kişisel") || lower.includes("bakım") || lower.includes("bebek")) {
+    return { icon: "heart-circle-outline", tint: "#DB2777", bg: "#FCE7F3", aiImage: CATEGORY_AI_IMAGES.kisisel_bakim };
   }
   if (lower.includes("fırsat") || lower.includes("kampanya")) {
     return { icon: "pricetag-outline", tint: "#DC2626", bg: "#FEF2F2" };
@@ -47,6 +84,8 @@ export function getCategoryVisual(name: string): {
 
 export const CategoryCard: React.FC<Props> = ({
   name,
+  imagePath,
+  imageUrl,
   count,
   isSelected = false,
   onPress,
@@ -62,7 +101,11 @@ export const CategoryCard: React.FC<Props> = ({
         style={[styles.pill, isSelected && styles.pillActive]}
       >
         <View style={[styles.pillIconWrap, { backgroundColor: isSelected ? "rgba(255,255,255,0.2)" : visual.bg }]}>
-          <Ionicons name={visual.icon} size={15} color={isSelected ? COLORS.white : visual.tint} />
+          {visual.aiImage ? (
+            <Image source={visual.aiImage} style={styles.pillAiImg} resizeMode="contain" />
+          ) : (
+            <Ionicons name={visual.icon} size={15} color={isSelected ? COLORS.white : visual.tint} />
+          )}
         </View>
         <Text style={[styles.pillText, isSelected && styles.pillTextActive]} numberOfLines={1}>
           {name}
@@ -82,8 +125,18 @@ export const CategoryCard: React.FC<Props> = ({
       onPress={onPress}
       style={[styles.gridCard, SHADOWS.xs, isSelected && styles.gridCardSelected]}
     >
-      <View style={[styles.iconBox, { backgroundColor: visual.bg }]}>
-        <Ionicons name={visual.icon} size={22} color={visual.tint} />
+      <View style={[styles.iconBox, { backgroundColor: visual.aiImage || imagePath || imageUrl ? "#FFFFFF" : visual.bg }]}>
+        {imagePath || imageUrl || visual.aiImage ? (
+          <ProductImage
+            imagePath={imagePath}
+            imageUrl={imageUrl}
+            fallbackSource={visual.aiImage}
+            variant="category"
+            borderRadius={RADIUS.sm}
+          />
+        ) : (
+          <Ionicons name={visual.icon} size={22} color={visual.tint} />
+        )}
       </View>
       <Text style={[styles.gridName, isSelected && styles.gridNameSelected]} numberOfLines={2}>
         {name}
@@ -118,6 +171,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginRight: 7,
+    overflow: "hidden",
+  },
+  pillAiImg: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
   },
   pillText: {
     fontSize: 13,
@@ -163,12 +222,15 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primarySoft,
   },
   iconBox: {
-    width: 46,
-    height: 46,
+    width: 54,
+    height: 54,
     borderRadius: RADIUS.sm,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 8,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: COLORS.borderLight,
   },
   gridName: {
     fontSize: 12,

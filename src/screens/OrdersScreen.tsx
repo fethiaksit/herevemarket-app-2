@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { ProductImage } from "../components/product/ProductImage";
 import { Button } from "../components/ui/Button";
 import { EmptyState } from "../components/ui/EmptyState";
 import { ErrorState } from "../components/ui/ErrorState";
@@ -99,7 +100,7 @@ export function getOrderStatusMeta(status: string): {
 
 export default function OrdersScreen({ navigation }: Props) {
   const { token } = useAuth();
-  const { setActiveTab } = useCatalog();
+  const { setActiveTab, getProductById } = useCatalog();
   const [orders, setOrders] = useState<UserOrderRecord[]>([]);
   const [tab, setTab] = useState<OrderTab>("active");
   const [loading, setLoading] = useState(true);
@@ -273,6 +274,24 @@ export default function OrdersScreen({ navigation }: Props) {
 
                 <View style={styles.divider} />
 
+                <View style={styles.orderThumbsRow}>
+                  {(item.items || []).slice(0, 4).map((line, idx) => {
+                    const matched = getProductById(line.productId);
+                    return (
+                      <View key={`${line.productId}-${idx}`} style={styles.orderThumbBox}>
+                        <ProductImage
+                          imagePath={matched?.imagePath}
+                          imageUrl={matched?.image}
+                          productName={line.name}
+                          variant="thumb"
+                          size={40}
+                          borderRadius={8}
+                        />
+                      </View>
+                    );
+                  })}
+                </View>
+
                 <Text style={styles.itemsPreview} numberOfLines={2}>
                   {(item.items || [])
                     .map((i) => `${i.quantity}x ${i.name}`)
@@ -383,17 +402,30 @@ export default function OrdersScreen({ navigation }: Props) {
             ) : null}
 
             <Text style={styles.modalSectionTitle}>Ürünler</Text>
-            {(selectedOrder.items || []).map((line, idx) => (
-              <View key={`${line.productId}-${idx}`} style={styles.modalLineItem}>
-                <Text style={styles.modalLineQty}>{line.quantity}x</Text>
-                <Text style={styles.modalLineName}>{line.name}</Text>
-                <Text style={styles.modalLinePrice}>
-                  {formatPrice(
-                    Number(line.totalLinePrice ?? (line.unitPrice ?? line.price) * line.quantity)
-                  )}
-                </Text>
-              </View>
-            ))}
+            {(selectedOrder.items || []).map((line, idx) => {
+              const matched = getProductById(line.productId);
+              return (
+                <View key={`${line.productId}-${idx}`} style={styles.modalLineItem}>
+                  <View style={styles.modalLineThumb}>
+                    <ProductImage
+                      imagePath={matched?.imagePath}
+                      imageUrl={matched?.image}
+                      productName={line.name}
+                      variant="thumb"
+                      size={36}
+                      borderRadius={6}
+                    />
+                  </View>
+                  <Text style={styles.modalLineQty}>{line.quantity}x</Text>
+                  <Text style={styles.modalLineName}>{line.name}</Text>
+                  <Text style={styles.modalLinePrice}>
+                    {formatPrice(
+                      Number(line.totalLinePrice ?? (line.unitPrice ?? line.price) * line.quantity)
+                    )}
+                  </Text>
+                </View>
+              );
+            })}
 
             <View style={styles.divider} />
             <View style={styles.modalRow}>
@@ -496,6 +528,29 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: COLORS.borderLight,
     marginVertical: 10,
+  },
+  orderThumbsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 8,
+  },
+  orderThumbBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 8,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: COLORS.borderLight,
+  },
+  modalLineThumb: {
+    width: 36,
+    height: 36,
+    borderRadius: 6,
+    overflow: "hidden",
+    marginRight: 8,
+    borderWidth: 1,
+    borderColor: COLORS.borderLight,
   },
   itemsPreview: {
     fontSize: 13.5,

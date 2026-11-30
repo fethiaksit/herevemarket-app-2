@@ -1,0 +1,2896 @@
+{
+  "createdAt": "2026-11-30T15:12:08.590Z",
+  "items": {
+    "6b0a0d64e87d768604a9633c": {
+      "id": "6b0a0d64e87d768604a9633c",
+      "name": "Test Süt 1L",
+      "barcode": "8690000000001",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:12:08.601Z"
+    },
+    "6b0a0d64e87d768604a9633e": {
+      "id": "6b0a0d64e87d768604a9633e",
+      "name": "Test Zeytinyağı 1L",
+      "barcode": "8690000000002",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:12:08.601Z"
+    },
+    "6b0a0d64e87d768604a96340": {
+      "id": "6b0a0d64e87d768604a96340",
+      "name": "Test Su 1.5L",
+      "barcode": "8690000000003",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:12:08.601Z"
+    },
+    "699fc78328a614bff412c039": {
+      "id": "699fc78328a614bff412c039",
+      "name": "Pınar Büfe Dana Burger 36'lı 45gr",
+      "barcode": "468521",
+      "originalImagePath": "uploads/products/699fc78328a614bff412c038.webp",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "699fc72728a614bff412c037": {
+      "id": "699fc72728a614bff412c037",
+      "name": "Lezita Piliç Nugget 1kg",
+      "barcode": "468520",
+      "originalImagePath": "uploads/products/699fc72728a614bff412c036.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "699fc6e928a614bff412c035": {
+      "id": "699fc6e928a614bff412c035",
+      "name": "Lezita Piliç Kasap Köfte 300gr",
+      "barcode": "468492",
+      "originalImagePath": "uploads/products/699fc6e928a614bff412c034.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "699fc6b028a614bff412c033": {
+      "id": "699fc6b028a614bff412c033",
+      "name": "Lezita Piliç Yaprak Döner 200gr",
+      "barcode": "468410",
+      "originalImagePath": "uploads/products/699fc6b028a614bff412c032.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "699fc63f28a614bff412c031": {
+      "id": "699fc63f28a614bff412c031",
+      "name": "Lezita Piliç Çıtır Kova 850gr",
+      "barcode": "468399",
+      "originalImagePath": "uploads/products/699fc63f28a614bff412c030.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "699fc5cf28a614bff412c02f": {
+      "id": "699fc5cf28a614bff412c02f",
+      "name": "Lezita Piliç Cordon Bleu 1kg",
+      "barcode": "468392",
+      "originalImagePath": "uploads/products/699fc5cf28a614bff412c02e.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "699e3a3028a614bff412bfac": {
+      "id": "699e3a3028a614bff412bfac",
+      "name": "Ekmek",
+      "barcode": "22222222",
+      "originalImagePath": "uploads/products/699e3a3028a614bff412bfab.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6978128fbe4b7706e9693904": {
+      "id": "6978128fbe4b7706e9693904",
+      "name": "HANIMELLER FINDIKLI RULO",
+      "barcode": "8690504011804",
+      "originalImagePath": "uploads/products/699513b18e66266c8f0a6471.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69781246be4b7706e9693902": {
+      "id": "69781246be4b7706e9693902",
+      "name": "HANIMELLER ÇOKODAMLA RULO",
+      "barcode": "8690504012139",
+      "originalImagePath": "uploads/products/699514278e66266c8f0a6473.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "697811aabe4b7706e9693900": {
+      "id": "697811aabe4b7706e9693900",
+      "name": "BİSKREM %50 DAHA FAZLA",
+      "barcode": "8690504115380",
+      "originalImagePath": "uploads/products/6995149d8e66266c8f0a6475.webp",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69781151be4b7706e96938fe": {
+      "id": "69781151be4b7706e96938fe",
+      "name": "BİSKREM KAKAOLU",
+      "barcode": "8690504020233",
+      "originalImagePath": "uploads/products/6997995d6a5ff435b012a375.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "697810ecbe4b7706e96938fc": {
+      "id": "697810ecbe4b7706e96938fc",
+      "name": "PÖTİBÖR",
+      "barcode": "8690504011408",
+      "originalImagePath": "uploads/products/6997a0866a5ff435b012a3a4.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6978101dbe4b7706e96938fa": {
+      "id": "6978101dbe4b7706e96938fa",
+      "name": "ÜLKER BATON ÇiKOLATA FINDIKLI",
+      "barcode": "8690504156802",
+      "originalImagePath": "uploads/products/69979fef6a5ff435b012a39d.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780fcfbe4b7706e96938f8": {
+      "id": "69780fcfbe4b7706e96938f8",
+      "name": "ÜLKER BATON ÇiKOLATA ANTEP FISTIKI",
+      "barcode": "8690504156833",
+      "originalImagePath": "uploads/products/6997a0106a5ff435b012a39e.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780f8ebe4b7706e96938f6": {
+      "id": "69780f8ebe4b7706e96938f6",
+      "name": "ÜLKER BATON ÇİKOLATA %6O BİTTER",
+      "barcode": "8690504156826",
+      "originalImagePath": "uploads/products/6997a0296a5ff435b012a39f.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780f2dbe4b7706e96938f4": {
+      "id": "69780f2dbe4b7706e96938f4",
+      "name": "ÜLKER BATON ÇiKOLATA SÜTLÜ",
+      "barcode": "8690504156819",
+      "originalImagePath": "uploads/products/6997a03d6a5ff435b012a3a1.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780edfbe4b7706e96938f2": {
+      "id": "69780edfbe4b7706e96938f2",
+      "name": "DANKEK RULO PASTA ÇİLEKLİ",
+      "barcode": "8690504066828",
+      "originalImagePath": "uploads/products/69979ded6a5ff435b012a38e.webp",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780ea7be4b7706e96938f0": {
+      "id": "69780ea7be4b7706e96938f0",
+      "name": "DANKEK RULO PASTA CİKOLATALI",
+      "barcode": "8690504067818",
+      "originalImagePath": "uploads/products/69979e206a5ff435b012a390.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780e6dbe4b7706e96938ee": {
+      "id": "69780e6dbe4b7706e96938ee",
+      "name": "DANKEK RULO PASTA MUZLU",
+      "barcode": "8690504067825",
+      "originalImagePath": "uploads/products/69979e346a5ff435b012a391.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780e0cbe4b7706e96938ec": {
+      "id": "69780e0cbe4b7706e96938ec",
+      "name": "DANKEK MAGMA CIKOLATALI",
+      "barcode": "8690504065647",
+      "originalImagePath": "uploads/products/69979e496a5ff435b012a392.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780dd6be4b7706e96938ea": {
+      "id": "69780dd6be4b7706e96938ea",
+      "name": "DANKEK MAGMA KARAMELLİ",
+      "barcode": "8690504065630",
+      "originalImagePath": "uploads/products/69979e5f6a5ff435b012a393.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780d85be4b7706e96938e8": {
+      "id": "69780d85be4b7706e96938e8",
+      "name": "ÜLKER KARE ÇiKOLATA BEYAZ",
+      "barcode": "8690504142713",
+      "originalImagePath": "uploads/products/69979e906a5ff435b012a395.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780d42be4b7706e96938e6": {
+      "id": "69780d42be4b7706e96938e6",
+      "name": "ÜLKER KARE ÇiKOLATA %80 BiTTER",
+      "barcode": "8690504142980",
+      "originalImagePath": "uploads/products/69979f3a6a5ff435b012a397.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780d06be4b7706e96938e4": {
+      "id": "69780d06be4b7706e96938e4",
+      "name": "ÜLKER KARE ÇiKOLATA FINDIKLI",
+      "barcode": "8690504145066",
+      "originalImagePath": "uploads/products/69979f5a6a5ff435b012a398.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780c58be4b7706e96938e2": {
+      "id": "69780c58be4b7706e96938e2",
+      "name": "ÜLKER KARE ÇiKOLATA %60 BiTTER ANTEP FISTIKLI",
+      "barcode": "8690504157656",
+      "originalImagePath": "uploads/products/69979f766a5ff435b012a399.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780bdfbe4b7706e96938e0": {
+      "id": "69780bdfbe4b7706e96938e0",
+      "name": "ÜLKER KARE ÇİKOLATA",
+      "barcode": "8690504142959",
+      "originalImagePath": "uploads/products/69979f8c6a5ff435b012a39b.webp",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780b7abe4b7706e96938de": {
+      "id": "69780b7abe4b7706e96938de",
+      "name": "O'LALA SUFLE KEK",
+      "barcode": "8690504080893",
+      "originalImagePath": "uploads/products/6997a1026a5ff435b012a3a5.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780b2dbe4b7706e96938dc": {
+      "id": "69780b2dbe4b7706e96938dc",
+      "name": "KEKSTRA KONFETİ",
+      "barcode": "8690504077411",
+      "originalImagePath": "uploads/products/69979d726a5ff435b012a38a.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780aa7be4b7706e96938da": {
+      "id": "69780aa7be4b7706e96938da",
+      "name": "KEKSTRAJÖLEBOL ÇİLEKLİ",
+      "barcode": "8690504067108",
+      "originalImagePath": "uploads/products/69979da26a5ff435b012a38b.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780a68be4b7706e96938d8": {
+      "id": "69780a68be4b7706e96938d8",
+      "name": "KEKSTRAJÖLEBOL PORTAKALLI",
+      "barcode": "8690504067009",
+      "originalImagePath": "uploads/products/69979db76a5ff435b012a38c.webp",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780a14be4b7706e96938d6": {
+      "id": "69780a14be4b7706e96938d6",
+      "name": "8 KEK ORMAN MEYVELi",
+      "barcode": "8690504063476",
+      "originalImagePath": "uploads/products/6997a14f6a5ff435b012a3a7.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "697809cdbe4b7706e96938d4": {
+      "id": "697809cdbe4b7706e96938d4",
+      "name": "8 KEK CiLEKLl",
+      "barcode": "8690504065623",
+      "originalImagePath": "uploads/products/6997a1ed6a5ff435b012a3a9.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780957be4b7706e96938d2": {
+      "id": "69780957be4b7706e96938d2",
+      "name": "8 KEK ÇİKOLATALI",
+      "barcode": "8690504065661",
+      "originalImagePath": "uploads/products/6997a2006a5ff435b012a3aa.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780918be4b7706e96938d0": {
+      "id": "69780918be4b7706e96938d0",
+      "name": "8 KEK MUZLU",
+      "barcode": "8690504063223",
+      "originalImagePath": "uploads/products/6997a2176a5ff435b012a3ac.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780884be4b7706e96938ce": {
+      "id": "69780884be4b7706e96938ce",
+      "name": "SADE ÇUBUK KRAKER",
+      "barcode": "8690504017301",
+      "originalImagePath": "uploads/products/69979d316a5ff435b012a389.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "697807f2be4b7706e96938cc": {
+      "id": "697807f2be4b7706e96938cc",
+      "name": "KRİSPİ ÇUBUK PEYNİRLİ KRAKER",
+      "barcode": "8690504108849",
+      "originalImagePath": "uploads/products/6997a27c6a5ff435b012a3ae.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780793be4b7706e96938ca": {
+      "id": "69780793be4b7706e96938ca",
+      "name": "KRISPI BAHARATLI ÇUBUK KRAKER",
+      "barcode": "8690504108832",
+      "originalImagePath": "uploads/products/69979ce86a5ff435b012a387.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780723be4b7706e96938c8": {
+      "id": "69780723be4b7706e96938c8",
+      "name": "KRISPI ACiLi ÇUBUK KRAKER",
+      "barcode": "8690504108825",
+      "originalImagePath": "uploads/products/69979d016a5ff435b012a388.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "697806e4be4b7706e96938c6": {
+      "id": "697806e4be4b7706e96938c6",
+      "name": "KRİSPİ TIRTIKLI ACILI KRAKER",
+      "barcode": null,
+      "originalImagePath": "uploads/products/6997a31e6a5ff435b012a3b3.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6978068fbe4b7706e96938c4": {
+      "id": "6978068fbe4b7706e96938c4",
+      "name": "KRİSPİ TIRTIKLI BAHARAT ÇEŞNİLİ",
+      "barcode": "8690504108771",
+      "originalImagePath": "uploads/products/6997a33b6a5ff435b012a3b4.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780582be4b7706e96938c2": {
+      "id": "69780582be4b7706e96938c2",
+      "name": "RULOKAT FINDIKLI KREMALI",
+      "barcode": "8690504086444",
+      "originalImagePath": "uploads/products/6997a3786a5ff435b012a3b6.webp",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780427be4b7706e96938c0": {
+      "id": "69780427be4b7706e96938c0",
+      "name": "ÇİZİ PEYNİR&KÖZBİBER  40 G",
+      "barcode": "8690504077275",
+      "originalImagePath": "uploads/products/6997a2916a5ff435b012a3b0.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "697803d1be4b7706e96938be": {
+      "id": "697803d1be4b7706e96938be",
+      "name": "ÇİZİ ÇITIR PEYNiR&SOĞAN 40 G",
+      "barcode": "8690504077268",
+      "originalImagePath": "uploads/products/6997a2a36a5ff435b012a3b1.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6978038abe4b7706e96938bc": {
+      "id": "6978038abe4b7706e96938bc",
+      "name": "ÇİZİVİÇ",
+      "barcode": "8690504009542",
+      "originalImagePath": "uploads/products/6997a2be6a5ff435b012a3b2.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780340be4b7706e96938ba": {
+      "id": "69780340be4b7706e96938ba",
+      "name": "ÇİZİ KRAKER BİSKÜVİ",
+      "barcode": "8690766009205",
+      "originalImagePath": "uploads/products/6997a3c46a5ff435b012a3b8.webp",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "697802d4be4b7706e96938b8": {
+      "id": "697802d4be4b7706e96938b8",
+      "name": "SAKLIKÖY SÜTLÜ KREMALI BİSKÜVİ",
+      "barcode": "8690504082651",
+      "originalImagePath": "uploads/products/69979c6e6a5ff435b012a385.webp",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780250be4b7706e96938b6": {
+      "id": "69780250be4b7706e96938b6",
+      "name": "SAKLIKÖY CİKOLATA VE SÜTLÜ KREMALI",
+      "barcode": "8690504082651",
+      "originalImagePath": "uploads/products/69979c996a5ff435b012a386.webp",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "697801f4be4b7706e96938b4": {
+      "id": "697801f4be4b7706e96938b4",
+      "name": "İKRAM FINDIKLI",
+      "barcode": "8690504010203",
+      "originalImagePath": "uploads/products/6997a3e96a5ff435b012a3b9.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780171be4b7706e96938b2": {
+      "id": "69780171be4b7706e96938b2",
+      "name": "İKRAM ÇİKOLATALI",
+      "barcode": "8690504010104",
+      "originalImagePath": "uploads/products/6997a4096a5ff435b012a3ba.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "697800debe4b7706e96938b0": {
+      "id": "697800debe4b7706e96938b0",
+      "name": "HALLEY ÇiKOLATA",
+      "barcode": "8690504034735",
+      "originalImagePath": "uploads/products/69979bc86a5ff435b012a383.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "69780084be4b7706e96938ae": {
+      "id": "69780084be4b7706e96938ae",
+      "name": "HALLEY KARADUTLU",
+      "barcode": "8690504036210",
+      "originalImagePath": "uploads/products/69979c176a5ff435b012a384.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6977fff3be4b7706e96938ac": {
+      "id": "6977fff3be4b7706e96938ac",
+      "name": "ALBENİ BEYAZ",
+      "barcode": "8690504086642",
+      "originalImagePath": "uploads/products/69979b346a5ff435b012a381.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6977ff76be4b7706e96938aa": {
+      "id": "6977ff76be4b7706e96938aa",
+      "name": "ALBENİ BAR BÜYÜK BOY",
+      "barcode": "8690504034506",
+      "originalImagePath": "uploads/products/69979b146a5ff435b012a380.png",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6977ff0dbe4b7706e96938a8": {
+      "id": "6977ff0dbe4b7706e96938a8",
+      "name": "ALBENİ",
+      "barcode": "8690504033936",
+      "originalImagePath": "uploads/products/69979b636a5ff435b012a382.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6977fe9abe4b7706e96938a6": {
+      "id": "6977fe9abe4b7706e96938a6",
+      "name": "LAVİVA BATON ÇİKOLATA",
+      "barcode": "8690504065395",
+      "originalImagePath": "uploads/products/6997a0536a5ff435b012a3a3.webp",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6977fe11be4b7706e96938a4": {
+      "id": "6977fe11be4b7706e96938a4",
+      "name": "ÇOKONAT",
+      "barcode": "8683508073909",
+      "originalImagePath": "uploads/products/69979ae56a5ff435b012a37f.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6977fdbcbe4b7706e96938a2": {
+      "id": "6977fdbcbe4b7706e96938a2",
+      "name": "COCOSTAR 25G",
+      "barcode": "8690504050056",
+      "originalImagePath": "uploads/products/69979abe6a5ff435b012a37e.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6977fa0abe4b7706e96938a0": {
+      "id": "6977fa0abe4b7706e96938a0",
+      "name": "DIDO KLASİK",
+      "barcode": "8690504130697",
+      "originalImagePath": "uploads/products/699799cb6a5ff435b012a376.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6977f9b6be4b7706e969389e": {
+      "id": "6977f9b6be4b7706e969389e",
+      "name": "DIDO FRAMBUAZLI",
+      "barcode": "8690504130697",
+      "originalImagePath": "uploads/products/69979a0d6a5ff435b012a378.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6977f985be4b7706e969389c": {
+      "id": "6977f985be4b7706e969389c",
+      "name": "DIDO TRIO BEYAZ CIKOLATALI",
+      "barcode": "8690504131458",
+      "originalImagePath": "uploads/products/69979a386a5ff435b012a37a.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6977f933be4b7706e969389a": {
+      "id": "6977f933be4b7706e969389a",
+      "name": "DIDO GOLD",
+      "barcode": "8690504131595",
+      "originalImagePath": "uploads/products/69979a506a5ff435b012a37b.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6977f8ffbe4b7706e9693898": {
+      "id": "6977f8ffbe4b7706e9693898",
+      "name": "DIDO KLASiK KARE",
+      "barcode": "8690504028925",
+      "originalImagePath": "uploads/products/69979a7e6a5ff435b012a37c.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6977f7cabe4b7706e9693894": {
+      "id": "6977f7cabe4b7706e9693894",
+      "name": "ÜLKER ÇİKOLATALI GOFRET BİTTER",
+      "barcode": "8690504085720",
+      "originalImagePath": "uploads/products/6997a4626a5ff435b012a3bc.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6977f788be4b7706e9693892": {
+      "id": "6977f788be4b7706e9693892",
+      "name": "ÜLKER ÇİKOLATALI GOFRET BEYAZ",
+      "barcode": "8690504136521",
+      "originalImagePath": "uploads/products/6997a4816a5ff435b012a3be.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6977f74ebe4b7706e9693890": {
+      "id": "6977f74ebe4b7706e9693890",
+      "name": "ÜLKER ÇİKOLATALI GOFRET",
+      "barcode": "8690504135913",
+      "originalImagePath": "uploads/products/6997987e6a5ff435b012a372.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6977f6fdbe4b7706e969388e": {
+      "id": "6977f6fdbe4b7706e969388e",
+      "name": "CARAMIO KARE",
+      "barcode": "8690504141273",
+      "originalImagePath": "uploads/products/69979fa96a5ff435b012a39c.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "6977f6a7be4b7706e969388c": {
+      "id": "6977f6a7be4b7706e969388c",
+      "name": "ÜLKER NAPOLİTEN ÇİKOLATA",
+      "barcode": "8690504023135",
+      "originalImagePath": "uploads/products/699798196a5ff435b012a371.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695ab57d0a4095ea1f334690": {
+      "id": "695ab57d0a4095ea1f334690",
+      "name": "Acord Grooved Sponge Bulaşık Süngeri",
+      "barcode": "8692730500015",
+      "originalImagePath": "uploads/products/69a4b26a1110462e323f6685.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695ab3740a4095ea1f33468f": {
+      "id": "695ab3740a4095ea1f33468f",
+      "name": "Iznc Type C N55 Kulaklık",
+      "barcode": "6920135200998",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695ab09e0a4095ea1f33468c": {
+      "id": "695ab09e0a4095ea1f33468c",
+      "name": "Iznc Tws B45 Bluetooth Kulaklık ",
+      "barcode": "6920135281232",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aafa40a4095ea1f33468a": {
+      "id": "695aafa40a4095ea1f33468a",
+      "name": "Iznc B22 Bluetooth Sporcu Kulaklığı",
+      "barcode": "6920135260763",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aaf400a4095ea1f334689": {
+      "id": "695aaf400a4095ea1f334689",
+      "name": "Aurıs Super Fast 30w Type C Lightning ",
+      "barcode": "8816581031157",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aae740a4095ea1f334688": {
+      "id": "695aae740a4095ea1f334688",
+      "name": "Aurıs 3.1a Type C Usb Kablo",
+      "barcode": "8816581028492",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aadfe0a4095ea1f334687": {
+      "id": "695aadfe0a4095ea1f334687",
+      "name": "Tiknal 352 Tiknal Şarj Kablosu Fast Charging Data Cable ",
+      "barcode": "1188990800134",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aaaad0a4095ea1f334686": {
+      "id": "695aaaad0a4095ea1f334686",
+      "name": "Iznc 100cm Şarj Kablosu Type-c",
+      "barcode": "6920135259149",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aa9a10a4095ea1f334685": {
+      "id": "695aa9a10a4095ea1f334685",
+      "name": "Tiknal Araç İçi Şarj Aleti",
+      "barcode": "9135330044910",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aa9300a4095ea1f334684": {
+      "id": "695aa9300a4095ea1f334684",
+      "name": "Aurıs 12w - 2.4a 2in1 Type-c Usb Charger ",
+      "barcode": "8816581028942",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aa8fa0a4095ea1f334683": {
+      "id": "695aa8fa0a4095ea1f334683",
+      "name": "Iznc 2.4a Şarj Adaptörü",
+      "barcode": "6920135201001",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aa6d40a4095ea1f334682": {
+      "id": "695aa6d40a4095ea1f334682",
+      "name": "Auris Wireless Stereo Bluetooth Kulaklık",
+      "barcode": "8816581030679",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aa67b0a4095ea1f334681": {
+      "id": "695aa67b0a4095ea1f334681",
+      "name": "Tiknal Earpods Iphone Ipad Ipod ",
+      "barcode": "1188990800127",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aa60d0a4095ea1f334680": {
+      "id": "695aa60d0a4095ea1f334680",
+      "name": "Iznc N38 Extra Bass Head Phone ",
+      "barcode": "6920135259330",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aa4d90a4095ea1f33467f": {
+      "id": "695aa4d90a4095ea1f33467f",
+      "name": "Aurıs 25w Usb-c To Type - C Kablo ",
+      "barcode": "8816581027372",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aa4a90a4095ea1f33467e": {
+      "id": "695aa4a90a4095ea1f33467e",
+      "name": "Tiknal 22.5w Pd20w 10000mah Pawer Bank ",
+      "barcode": "1188995808005",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aa4460a4095ea1f33467d": {
+      "id": "695aa4460a4095ea1f33467d",
+      "name": "Aurıs 20w Usb-c To Lightning Pd Charger ",
+      "barcode": "8816581027617",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aa4140a4095ea1f33467c": {
+      "id": "695aa4140a4095ea1f33467c",
+      "name": "Max 3a 18w Lıght Nıng Şarj Aleti",
+      "barcode": "8696203958624",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aa1de0a4095ea1f33467b": {
+      "id": "695aa1de0a4095ea1f33467b",
+      "name": "Aurıs 35 W Usb-c To Type - C Charger ",
+      "barcode": "8816581031225",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aa1990a4095ea1f33467a": {
+      "id": "695aa1990a4095ea1f33467a",
+      "name": "Aurıs Mini Speaker Ses Bombası ",
+      "barcode": "8816581032574",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aa1360a4095ea1f334679": {
+      "id": "695aa1360a4095ea1f334679",
+      "name": "Aurıs Süper Sessiz Usb Nemlendirici",
+      "barcode": "8816581032215",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695aa0f30a4095ea1f334678": {
+      "id": "695aa0f30a4095ea1f334678",
+      "name": "Aurıs Mıcrophone Hıfı Speaker",
+      "barcode": "8816581031973",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a9fea0a4095ea1f334677": {
+      "id": "695a9fea0a4095ea1f334677",
+      "name": "Auris P47M Kulak Üstü Bluetooth Kulaklık",
+      "barcode": "8683615000089",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a9f760a4095ea1f334676": {
+      "id": "695a9f760a4095ea1f334676",
+      "name": "P47 Kulaklık",
+      "barcode": "8683615000058",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a8a4b0a4095ea1f334674": {
+      "id": "695a8a4b0a4095ea1f334674",
+      "name": "Nestle Salep ",
+      "barcode": "8690632084008",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a8a260a4095ea1f334673": {
+      "id": "695a8a260a4095ea1f334673",
+      "name": "Nescafe Cappuccıno Kadifemsi Köpük ",
+      "barcode": "8690632021478",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a89f10a4095ea1f334672": {
+      "id": "695a89f10a4095ea1f334672",
+      "name": "Nescafe Ice Choco Çikolata Aromalı ",
+      "barcode": "8690632019222",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a89bb0a4095ea1f334671": {
+      "id": "695a89bb0a4095ea1f334671",
+      "name": "Nescafe Ice Toffee Nut Aromalı",
+      "barcode": "8690632042312",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a897f0a4095ea1f334670": {
+      "id": "695a897f0a4095ea1f334670",
+      "name": "Kahve Dünyası Gold Hazır Kahve ",
+      "barcode": "8697447041349",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a89200a4095ea1f33466f": {
+      "id": "695a89200a4095ea1f33466f",
+      "name": "Nescafe Ice Original ",
+      "barcode": "8690632019062",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a88ec0a4095ea1f33466e": {
+      "id": "695a88ec0a4095ea1f33466e",
+      "name": "Jacobs Monarch Gold 25'li",
+      "barcode": "8714599610008",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a86a70a4095ea1f33466d": {
+      "id": "695a86a70a4095ea1f33466d",
+      "name": "Nescafe Fıne Blend Kadifemsi Köpük Ve Yumuşak Kahve Tadı",
+      "barcode": "8690632022222",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a86490a4095ea1f33466c": {
+      "id": "695a86490a4095ea1f33466c",
+      "name": "Jacobs 2 Si 1 Arada ",
+      "barcode": "8711000673195",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a861f0a4095ea1f33466b": {
+      "id": "695a861f0a4095ea1f33466b",
+      "name": "Jacobs 3 Ü 1 Arada ",
+      "barcode": "8690515525123",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a85f90a4095ea1f33466a": {
+      "id": "695a85f90a4095ea1f33466a",
+      "name": "Jacobs Gold 3 Ü 1 Arada Yoğun Lezzet ",
+      "barcode": "8714599610480",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a85ce0a4095ea1f334669": {
+      "id": "695a85ce0a4095ea1f334669",
+      "name": "Jacobs  Gold 3 Ü 1 Arada Yumuşak Lezzet",
+      "barcode": "8714599610558",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a859b0a4095ea1f334668": {
+      "id": "695a859b0a4095ea1f334668",
+      "name": "Nescafe 2 Si 1 Arada",
+      "barcode": "8690632018898",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a85750a4095ea1f334667": {
+      "id": "695a85750a4095ea1f334667",
+      "name": "Nescafe 3 Ü 1 Arada Sütlü Köpüklü ",
+      "barcode": "8690632037134",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a854f0a4095ea1f334666": {
+      "id": "695a854f0a4095ea1f334666",
+      "name": "Nescafe 3 Ü 1 Arada Extra",
+      "barcode": "8690632018935",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a85160a4095ea1f334665": {
+      "id": "695a85160a4095ea1f334665",
+      "name": "Nescafe 3ü1 Arada Original 17,5 Gram ",
+      "barcode": "8690632018799",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a84ea0a4095ea1f334664": {
+      "id": "695a84ea0a4095ea1f334664",
+      "name": "Nescafe 2 Si 1 Arada Sütlü Köpüklü 10 Gram ",
+      "barcode": "8690632041827",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a84b50a4095ea1f334663": {
+      "id": "695a84b50a4095ea1f334663",
+      "name": "Nestle Sıcak Çikolata 18,5 Gram",
+      "barcode": "8690632083995",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a84880a4095ea1f334662": {
+      "id": "695a84880a4095ea1f334662",
+      "name": "Nestle Caffee Mate 100 Gram ",
+      "barcode": "8690632013657",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a84600a4095ea1f334661": {
+      "id": "695a84600a4095ea1f334661",
+      "name": "Nescafe Gold Zengin Aroma Ve Yumuşak Içim 100 Gram ",
+      "barcode": "7610100028502",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a84300a4095ea1f334660": {
+      "id": "695a84300a4095ea1f334660",
+      "name": "Mehmet Efendi Türk Kahvesi 100 Gram ",
+      "barcode": "8690627021209",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a840b0a4095ea1f33465f": {
+      "id": "695a840b0a4095ea1f33465f",
+      "name": "Hisar Türk Kahvesi  100 Gram ",
+      "barcode": "8690663000015",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a83d00a4095ea1f33465e": {
+      "id": "695a83d00a4095ea1f33465e",
+      "name": "Kahve Dünyası Orta Kavrulmuş Türk Kahvesi 100gram ",
+      "barcode": "8697447040236",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a82c20a4095ea1f33465b": {
+      "id": "695a82c20a4095ea1f33465b",
+      "name": "Onno Flower Garden 350 Ml",
+      "barcode": "8699182384828",
+      "originalImagePath": "uploads/products/69a4b3351110462e323f6687.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a82860a4095ea1f33465a": {
+      "id": "695a82860a4095ea1f33465a",
+      "name": "Onno Lavender Breeze Oda Parfümü 350 Ml",
+      "barcode": "8699182382718",
+      "originalImagePath": "uploads/products/69a4b3591110462e323f6688.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a823b0a4095ea1f334659": {
+      "id": "695a823b0a4095ea1f334659",
+      "name": "Onno Ait Freshener Oda Parfümü 350 Ml",
+      "barcode": "8699182382671",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a82070a4095ea1f334658": {
+      "id": "695a82070a4095ea1f334658",
+      "name": "Turco Yüzey Temizlik Havlusu Lavanta Kokulu",
+      "barcode": "8684117000522",
+      "originalImagePath": "uploads/products/69a4b3911110462e323f668a.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a81d50a4095ea1f334657": {
+      "id": "695a81d50a4095ea1f334657",
+      "name": "Sleepy Süper Mutfak Havlusu Doğal Limon Yağlı",
+      "barcode": "8682241220397",
+      "originalImagePath": "uploads/products/69a4b5d51110462e323f668c.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a81570a4095ea1f334656": {
+      "id": "695a81570a4095ea1f334656",
+      "name": "Solo Cam Yüzeylere Özel Temizlik Havlusu",
+      "barcode": "8690530074590",
+      "originalImagePath": "uploads/products/69a4b6051110462e323f668d.webp",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a80f80a4095ea1f334655": {
+      "id": "695a80f80a4095ea1f334655",
+      "name": "Sleepy Süper Mutfak Havlusu Doğal Bergamot Yağlı",
+      "barcode": "8682241220427",
+      "originalImagePath": "uploads/products/69a4b62c1110462e323f668e.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a80c50a4095ea1f334654": {
+      "id": "695a80c50a4095ea1f334654",
+      "name": "Selpak Extra Peçete Napkın",
+      "barcode": "8690530029330",
+      "originalImagePath": "uploads/products/69a4b6501110462e323f668f.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a80830a4095ea1f334653": {
+      "id": "695a80830a4095ea1f334653",
+      "name": "Teno Ekonomik Peçete Yumuşacık Dayanıklı",
+      "barcode": "8690536012312",
+      "originalImagePath": "uploads/products/69a4b6881110462e323f6690.webp",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a80020a4095ea1f334652": {
+      "id": "695a80020a4095ea1f334652",
+      "name": "Duru Safir Işıltısı Güzellik Sabunu",
+      "barcode": "8690506541712",
+      "originalImagePath": "uploads/products/69a4b7211110462e323f6692.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a7fd10a4095ea1f334651": {
+      "id": "695a7fd10a4095ea1f334651",
+      "name": "Duru Çicek Tazeliği Güzellik Sabunu",
+      "barcode": "8690506541712",
+      "originalImagePath": "uploads/products/69a4b7431110462e323f6693.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a7d810a4095ea1f334650": {
+      "id": "695a7d810a4095ea1f334650",
+      "name": "Duru Okyanus Tazeliği Güzellik Sabunu",
+      "barcode": "8690506541712",
+      "originalImagePath": "uploads/products/69a4b8551110462e323f6694.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a7ccf0a4095ea1f33464e": {
+      "id": "695a7ccf0a4095ea1f33464e",
+      "name": "Çamlıca Portakallı Gazoz 1.5 Litre",
+      "barcode": "8697520102066",
+      "originalImagePath": "uploads/products/699f996028a614bff412bfb3.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a7c920a4095ea1f33464d": {
+      "id": "695a7c920a4095ea1f33464d",
+      "name": "Nazlı Su 5 Litre",
+      "barcode": "11111115",
+      "originalImagePath": "uploads/products/699797566a5ff435b012a370.webp",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a7c570a4095ea1f33464c": {
+      "id": "695a7c570a4095ea1f33464c",
+      "name": "Pepsi 1.5 Litre",
+      "barcode": "8690574114498",
+      "originalImagePath": "uploads/products/699f998428a614bff412bfb4.webp",
+      "backedUpAt": "2026-11-30T15:14:02.310Z"
+    },
+    "695a7c250a4095ea1f33464b": {
+      "id": "695a7c250a4095ea1f33464b",
+      "name": "Fruko Gazoz 1.5 Litre",
+      "barcode": "8690574114467",
+      "originalImagePath": "uploads/products/699f99e428a614bff412bfb7.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a7bff0a4095ea1f33464a": {
+      "id": "695a7bff0a4095ea1f33464a",
+      "name": "Sprite Limon Aromalı Gazoz 2.5 Litre",
+      "barcode": "5000112665376",
+      "originalImagePath": "uploads/products/699f99a928a614bff412bfb5.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a7bd20a4095ea1f334649": {
+      "id": "695a7bd20a4095ea1f334649",
+      "name": "Çamlıca Limon Aromalı Gazoz 2.5 Litre",
+      "barcode": "8697520103032",
+      "originalImagePath": "uploads/products/699f99bd28a614bff412bfb6.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a7b8f0a4095ea1f334648": {
+      "id": "695a7b8f0a4095ea1f334648",
+      "name": "Efsane Uludağ Gazoz 2.5 Litre",
+      "barcode": "15000149",
+      "originalImagePath": "uploads/products/699f9a5128a614bff412bfba.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a7b2f0a4095ea1f334647": {
+      "id": "695a7b2f0a4095ea1f334647",
+      "name": "Uludağ Portakallı Gazoz",
+      "barcode": "15000071",
+      "originalImagePath": "uploads/products/699f9a0928a614bff412bfb8.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a7af70a4095ea1f334646": {
+      "id": "695a7af70a4095ea1f334646",
+      "name": "Çamlıca Portakal Aromalı Gazoz 2.5 Litre",
+      "barcode": "8697520102073",
+      "originalImagePath": "uploads/products/699f9a6c28a614bff412bfbb.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a7a910a4095ea1f334645": {
+      "id": "695a7a910a4095ea1f334645",
+      "name": "Pepsi 2.5 litre",
+      "barcode": "8690574114528",
+      "originalImagePath": "uploads/products/699f9a2e28a614bff412bfb9.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a7a600a4095ea1f334644": {
+      "id": "695a7a600a4095ea1f334644",
+      "name": "Cola Turka 2.5 litre",
+      "barcode": "8697520101021",
+      "originalImagePath": "uploads/products/699f9a8828a614bff412bfbc.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a7a2b0a4095ea1f334643": {
+      "id": "695a7a2b0a4095ea1f334643",
+      "name": "Coca Cola 2.5 Litre",
+      "barcode": "5000112670882",
+      "originalImagePath": "uploads/products/699f9a9d28a614bff412bfbd.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a79fb0a4095ea1f334642": {
+      "id": "695a79fb0a4095ea1f334642",
+      "name": "Doğanay Şalgam Acılı Şekersiz 1 Litre",
+      "barcode": "8693354001094",
+      "originalImagePath": "uploads/products/699f9ab728a614bff412bfbe.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a79c20a4095ea1f334641": {
+      "id": "695a79c20a4095ea1f334641",
+      "name": "Doğanay  Acısız Şalgam  1 Litre",
+      "barcode": "8693354001162",
+      "originalImagePath": "uploads/products/699f9b1028a614bff412bfbf.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a799e0a4095ea1f334640": {
+      "id": "695a799e0a4095ea1f334640",
+      "name": "Kızılay Şalgam Acılı 1 Litre",
+      "barcode": "8684698000072",
+      "originalImagePath": "uploads/products/699f9b4a28a614bff412bfc4.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a79760a4095ea1f33463f": {
+      "id": "695a79760a4095ea1f33463f",
+      "name": "Fanta Portakal Aromalı Gazoz C Vitamini 1 Litre",
+      "barcode": "5000112664980",
+      "originalImagePath": "uploads/products/699f9b6628a614bff412bfc6.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a794b0a4095ea1f33463e": {
+      "id": "695a794b0a4095ea1f33463e",
+      "name": "Sprite Limon Aromalı Gazoz 1 Litre",
+      "barcode": "5000112664997",
+      "originalImagePath": "uploads/products/699f9b7928a614bff412bfc8.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a790c0a4095ea1f33463d": {
+      "id": "695a790c0a4095ea1f33463d",
+      "name": "Cola Turka 1 Litre",
+      "barcode": "8697520101014",
+      "originalImagePath": "uploads/products/699f9b9728a614bff412bfc9.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a78cc0a4095ea1f33463c": {
+      "id": "695a78cc0a4095ea1f33463c",
+      "name": "Efsane Uludağ Gazozu 250ml",
+      "barcode": "15000125",
+      "originalImagePath": "uploads/products/699f9baf28a614bff412bfca.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a78a10a4095ea1f33463b": {
+      "id": "695a78a10a4095ea1f33463b",
+      "name": "Çamlıca Li̇mon Aromalı Gazoz 200ml",
+      "barcode": "8697520104053",
+      "originalImagePath": "uploads/products/699f9bc728a614bff412bfcb.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a78500a4095ea1f33463a": {
+      "id": "695a78500a4095ea1f33463a",
+      "name": "Sarıkız Limon Aromalı Gazlı Içecek 6x200 Ml",
+      "barcode": "9691980922577",
+      "originalImagePath": "uploads/products/699f9c1428a614bff412bfcc.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a775b0a4095ea1f334639": {
+      "id": "695a775b0a4095ea1f334639",
+      "name": "Sarıkız Extra Karadut - Frenk Üzümü 200ml",
+      "barcode": "8698980922515",
+      "originalImagePath": "uploads/products/699f9c6528a614bff412bfcd.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a77240a4095ea1f334638": {
+      "id": "695a77240a4095ea1f334638",
+      "name": "Sarıkız Extra Nar  200ml",
+      "barcode": "8698980922485",
+      "originalImagePath": "uploads/products/699f9c8628a614bff412bfce.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a76f70a4095ea1f334637": {
+      "id": "695a76f70a4095ea1f334637",
+      "name": "Sarıkız Karpuz - Çilek Aromalı Gazlı Içecek 6x200ml",
+      "barcode": "8698980922546",
+      "originalImagePath": "uploads/products/699f9d2f28a614bff412bfd0.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a76bb0a4095ea1f334636": {
+      "id": "695a76bb0a4095ea1f334636",
+      "name": "Sarıkız Doğal Maden Suyu 20x200Ml",
+      "barcode": "8698980922331",
+      "originalImagePath": "uploads/products/699f9d9428a614bff412bfd1.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a76120a4095ea1f334635": {
+      "id": "695a76120a4095ea1f334635",
+      "name": "Uludağ Frutti Karadut Frenk Üzümü  6x200ml",
+      "barcode": "86949729",
+      "originalImagePath": "uploads/products/699f9e7d28a614bff412bfd2.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a75b60a4095ea1f334634": {
+      "id": "695a75b60a4095ea1f334634",
+      "name": "Uludağ Frutti Ahududu Aromalı Gazlı Içecek 6x200ml",
+      "barcode": "86949736",
+      "originalImagePath": "uploads/products/699f9e9428a614bff412bfd3.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a756a0a4095ea1f334633": {
+      "id": "695a756a0a4095ea1f334633",
+      "name": "Uludağ Frutti Mango Ananas Aromalı Gazlı Içecek 6x200ml",
+      "barcode": "86949699",
+      "originalImagePath": "uploads/products/699f9ea728a614bff412bfd4.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a74d70a4095ea1f334632": {
+      "id": "695a74d70a4095ea1f334632",
+      "name": "Bingo Aklli Kapsül Pro Max 60lı",
+      "barcode": null,
+      "originalImagePath": "uploads/products/69a4b8851110462e323f6695.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a74a30a4095ea1f334631": {
+      "id": "695a74a30a4095ea1f334631",
+      "name": "Uludağ Frutti Limon Aromalı Gazlı Içecek 6x200ml",
+      "barcode": "15000309",
+      "originalImagePath": "uploads/products/699f9ebc28a614bff412bfd5.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a742f0a4095ea1f33462f": {
+      "id": "695a742f0a4095ea1f33462f",
+      "name": "Porçöz Leke Çıkarıcı",
+      "barcode": "8690802039845",
+      "originalImagePath": "uploads/products/69a4b8e31110462e323f6697.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a73b60a4095ea1f33462e": {
+      "id": "695a73b60a4095ea1f33462e",
+      "name": "Vanish Oxi Action",
+      "barcode": "8690802039845",
+      "originalImagePath": "uploads/products/69a4b9661110462e323f669b.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a72d90a4095ea1f33462c": {
+      "id": "695a72d90a4095ea1f33462c",
+      "name": "Kula Armut Aromalı Gazlı Içecek 200ml",
+      "barcode": "86947220",
+      "originalImagePath": "uploads/products/699f9eea28a614bff412bfd6.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a726d0a4095ea1f33462b": {
+      "id": "695a726d0a4095ea1f33462b",
+      "name": "Abc Parfummia Lotus 60 Yıkama",
+      "barcode": "8690802039845",
+      "originalImagePath": "uploads/products/69a4b9991110462e323f669c.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a72360a4095ea1f33462a": {
+      "id": "695a72360a4095ea1f33462a",
+      "name": "Kula Elma Aromalı Gazlı Içecek 6x200 Ml",
+      "barcode": "86946087",
+      "originalImagePath": "uploads/products/699fa0d928a614bff412bfe3.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a71cb0a4095ea1f334629": {
+      "id": "695a71cb0a4095ea1f334629",
+      "name": "Abc Parfummia Yasemin 60 Yikama",
+      "barcode": "8690511125297",
+      "originalImagePath": "uploads/products/69a4b9c51110462e323f669e.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a71920a4095ea1f334628": {
+      "id": "695a71920a4095ea1f334628",
+      "name": "Kula Karpuz Çilek Gazlı Içecek 6x200ml",
+      "barcode": "86946117",
+      "originalImagePath": "uploads/products/699f9f0c28a614bff412bfd7.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a71580a4095ea1f334627": {
+      "id": "695a71580a4095ea1f334627",
+      "name": "Kula Limon Aromalı Gazlı Içecek 200ml",
+      "barcode": "86946070",
+      "originalImagePath": "uploads/products/699f9f2728a614bff412bfd8.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a71170a4095ea1f334626": {
+      "id": "695a71170a4095ea1f334626",
+      "name": "Bingo Soft Manolya 1440ml",
+      "barcode": "8690536903955",
+      "originalImagePath": "uploads/products/69a4b9e61110462e323f66a0.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a70e90a4095ea1f334625": {
+      "id": "695a70e90a4095ea1f334625",
+      "name": "Kula Orman Meyveli Gazlı Içecek 6x200ml",
+      "barcode": "86946100",
+      "originalImagePath": "uploads/products/699f9f4328a614bff412bfd9.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a70910a4095ea1f334624": {
+      "id": "695a70910a4095ea1f334624",
+      "name": "Persil Jel 2470ml",
+      "barcode": "9000101830620",
+      "originalImagePath": "uploads/products/69a4ba3f1110462e323f66a1.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a70640a4095ea1f334623": {
+      "id": "695a70640a4095ea1f334623",
+      "name": "Bingo Soft Lovely",
+      "barcode": "8690536901722",
+      "originalImagePath": "uploads/products/69a4bb531110462e323f66a2.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a6fed0a4095ea1f334622": {
+      "id": "695a6fed0a4095ea1f334622",
+      "name": "Avoya Elma Ve Tarçın Ve Karanfil Gazlı Içecek 6x200ml",
+      "barcode": "8684458000557",
+      "originalImagePath": "uploads/products/699f9f5728a614bff412bfda.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a6f770a4095ea1f334620": {
+      "id": "695a6f770a4095ea1f334620",
+      "name": "Avoya Çilek Ve Gül Gazlı Içecek 6x200ml",
+      "barcode": "8684458000052",
+      "originalImagePath": "uploads/products/699f9f7228a614bff412bfdc.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a6f4e0a4095ea1f33461f": {
+      "id": "695a6f4e0a4095ea1f33461f",
+      "name": "Avoya Limon Ve Limon Çiçeği 6x200ml",
+      "barcode": "7684459000038",
+      "originalImagePath": "uploads/products/699f9f9428a614bff412bfdd.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a6f250a4095ea1f33461e": {
+      "id": "695a6f250a4095ea1f33461e",
+      "name": "Avoya Elma Ve Ada Çayı 6x200ml",
+      "barcode": "8684458000045",
+      "originalImagePath": "uploads/products/699f9fa628a614bff412bfde.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a6eb00a4095ea1f33461d": {
+      "id": "695a6eb00a4095ea1f33461d",
+      "name": "Fanta Portakal C Vitaminli 2,5 Litre",
+      "barcode": "5000112665154",
+      "originalImagePath": "uploads/products/699f9fec28a614bff412bfdf.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a6e7a0a4095ea1f33461c": {
+      "id": "695a6e7a0a4095ea1f33461c",
+      "name": "Efsane Uludağ Gazozu 1,5 Litre",
+      "barcode": "86949057",
+      "originalImagePath": "uploads/products/699fa00228a614bff412bfe1.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a6e520a4095ea1f33461b": {
+      "id": "695a6e520a4095ea1f33461b",
+      "name": "Uludağ Portakallı Gazoz  1,5 Litre",
+      "barcode": "86948982",
+      "originalImagePath": "uploads/products/699fa0f428a614bff412bfe4.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a6e180a4095ea1f33461a": {
+      "id": "695a6e180a4095ea1f33461a",
+      "name": "Coca Cola 1 Litre",
+      "barcode": "5000112664492",
+      "originalImagePath": "uploads/products/699fa10428a614bff412bfe5.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a6da40a4095ea1f334619": {
+      "id": "695a6da40a4095ea1f334619",
+      "name": "Uludağ Limonata Gazsız Limonlu Içecek 2 Litre",
+      "barcode": "1500144801642",
+      "originalImagePath": "uploads/products/699fa11828a614bff412bfe6.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a6d600a4095ea1f334618": {
+      "id": "695a6d600a4095ea1f334618",
+      "name": "Uludağ Limonata Gazsız 1 Litre",
+      "barcode": "1500144801659",
+      "originalImagePath": "uploads/products/699fa12b28a614bff412bfe7.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a66020a4095ea1f334617": {
+      "id": "695a66020a4095ea1f334617",
+      "name": "Coca Cola Zero Sugar 1 Litre",
+      "barcode": "5000112664881",
+      "originalImagePath": "uploads/products/699fa22b28a614bff412bfe8.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a5a7c0a4095ea1f334616": {
+      "id": "695a5a7c0a4095ea1f334616",
+      "name": "Cola Turka 330 ml",
+      "barcode": "8697520105043",
+      "originalImagePath": "uploads/products/699fa24428a614bff412bfe9.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a5a1c0a4095ea1f334615": {
+      "id": "695a5a1c0a4095ea1f334615",
+      "name": "İçim Vişne Meyveli Içecek 330ml",
+      "barcode": "8697520110399",
+      "originalImagePath": "uploads/products/699fa25328a614bff412bfea.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a59f80a4095ea1f334614": {
+      "id": "695a59f80a4095ea1f334614",
+      "name": "İçim Fit Kakaolu Protein Laktozsuz Yağsız 400ml",
+      "barcode": "8692971435657",
+      "originalImagePath": "uploads/products/699fa26928a614bff412bfeb.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a59620a4095ea1f334613": {
+      "id": "695a59620a4095ea1f334613",
+      "name": "Ice Break Mocha",
+      "barcode": "8692971434308",
+      "originalImagePath": "uploads/products/699fa28928a614bff412bfec.png",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a57be0a4095ea1f334612": {
+      "id": "695a57be0a4095ea1f334612",
+      "name": "Ice Break Latte 375 Ml",
+      "barcode": "8692971434544",
+      "originalImagePath": "uploads/products/699fa29c28a614bff412bfed.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a57240a4095ea1f334611": {
+      "id": "695a57240a4095ea1f334611",
+      "name": "Obsesso Latte 250 Ml",
+      "barcode": "8690558039540",
+      "originalImagePath": "uploads/products/699fa2bb28a614bff412bfee.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a56d30a4095ea1f334610": {
+      "id": "695a56d30a4095ea1f334610",
+      "name": "Obsesso Whıte Chocolate 250 Ml",
+      "barcode": "8690558039601",
+      "originalImagePath": "uploads/products/699fa2d328a614bff412bfef.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a563a0a4095ea1f33460f": {
+      "id": "695a563a0a4095ea1f33460f",
+      "name": "Obsesso Karamel 250ml",
+      "barcode": "8690558039595",
+      "originalImagePath": "uploads/products/699fa2ed28a614bff412bff0.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a55db0a4095ea1f33460e": {
+      "id": "695a55db0a4095ea1f33460e",
+      "name": "Nescafe Express Vanılla  250 Ml",
+      "barcode": "8690632762883",
+      "originalImagePath": "uploads/products/699fa30128a614bff412bff1.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a55b30a4095ea1f33460d": {
+      "id": "695a55b30a4095ea1f33460d",
+      "name": "Nescafe Express Amerıcano 250ml",
+      "barcode": "8690632762906",
+      "originalImagePath": "uploads/products/699fa31528a614bff412bff2.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a55810a4095ea1f33460c": {
+      "id": "695a55810a4095ea1f33460c",
+      "name": "Nescafe Express Orıgınal 250ml",
+      "barcode": "8690632762869",
+      "originalImagePath": "uploads/products/699fa32828a614bff412bff3.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a54570a4095ea1f33460b": {
+      "id": "695a54570a4095ea1f33460b",
+      "name": "Nescafe Express Caramel 250 Ml",
+      "barcode": "8690632762920",
+      "originalImagePath": "uploads/products/699fa34f28a614bff412bff5.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a528e0a4095ea1f33460a": {
+      "id": "695a528e0a4095ea1f33460a",
+      "name": "Nescafe Express Cafe Latte 250ml",
+      "barcode": "8690632762913",
+      "originalImagePath": "uploads/products/699fa3ac28a614bff412bff7.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a52540a4095ea1f334609": {
+      "id": "695a52540a4095ea1f334609",
+      "name": "Nescafe Express Coconatte 250 Ml",
+      "barcode": "8690632248967",
+      "originalImagePath": "uploads/products/699fa3bc28a614bff412bff8.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a51ba0a4095ea1f334608": {
+      "id": "695a51ba0a4095ea1f334608",
+      "name": "Redbull Energy Drink Elma 250 Ml",
+      "barcode": "90486654",
+      "originalImagePath": "uploads/products/699fa3cf28a614bff412bff9.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a51880a4095ea1f334607": {
+      "id": "695a51880a4095ea1f334607",
+      "name": "Redbull Energy Drink Tropikal Meyve Aromalı 250ml",
+      "barcode": "90456077",
+      "originalImagePath": "uploads/products/699fa46d28a614bff412bffa.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a514c0a4095ea1f334606": {
+      "id": "695a514c0a4095ea1f334606",
+      "name": "Redbull Energy Drink Yaban Mersini250ml",
+      "barcode": "90456114",
+      "originalImagePath": "uploads/products/699fa47b28a614bff412bffb.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a48ae0a4095ea1f334605": {
+      "id": "695a48ae0a4095ea1f334605",
+      "name": "Redbull Sugar Free Şekersiz",
+      "barcode": "90456107",
+      "originalImagePath": "uploads/products/699fa49528a614bff412bffc.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a48650a4095ea1f334604": {
+      "id": "695a48650a4095ea1f334604",
+      "name": "Redbull Energy Drink Şeftali Aromalı 250ml",
+      "barcode": "90474675",
+      "originalImagePath": "uploads/products/699fa4a528a614bff412bffd.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a421b0a4095ea1f334603": {
+      "id": "695a421b0a4095ea1f334603",
+      "name": "Redbull Energy Drink Enerji Içeceği 335ml",
+      "barcode": "9002490268312",
+      "originalImagePath": "uploads/products/699fa4b628a614bff412bffe.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a41db0a4095ea1f334602": {
+      "id": "695a41db0a4095ea1f334602",
+      "name": "Hot Lıne Enerji Içeceği 250ml",
+      "barcode": "8691020006213",
+      "originalImagePath": "uploads/products/699fa4d228a614bff412bfff.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a41ab0a4095ea1f334601": {
+      "id": "695a41ab0a4095ea1f334601",
+      "name": "Hot Lıne Enerji Içeceği 500ml",
+      "barcode": "8691020006220",
+      "originalImagePath": "uploads/products/699fa4e428a614bff412c000.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a417d0a4095ea1f334600": {
+      "id": "695a417d0a4095ea1f334600",
+      "name": "Hot Lıne Enerji Içeceği 1 Litre",
+      "barcode": "8691020006237",
+      "originalImagePath": "uploads/products/699fa4f328a614bff412c001.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a41490a4095ea1f3345ff": {
+      "id": "695a41490a4095ea1f3345ff",
+      "name": "Fanta C Vitaminli 330ml",
+      "barcode": "5000112664560",
+      "originalImagePath": "uploads/products/699fa50228a614bff412c002.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a41130a4095ea1f3345fe": {
+      "id": "695a41130a4095ea1f3345fe",
+      "name": "Coca Cola 330ml",
+      "barcode": "5000112664478",
+      "originalImagePath": "uploads/products/699fa51728a614bff412c003.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a40e80a4095ea1f3345fd": {
+      "id": "695a40e80a4095ea1f3345fd",
+      "name": "Pepsi Kola 330ml",
+      "barcode": "8690574114658",
+      "originalImagePath": "uploads/products/699fa52728a614bff412c004.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a40850a4095ea1f3345fb": {
+      "id": "695a40850a4095ea1f3345fb",
+      "name": "Çamlıca Portakal 330 Ml",
+      "barcode": "8697520105050",
+      "originalImagePath": "uploads/products/699fa53e28a614bff412c005.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3ece0a4095ea1f3345fa": {
+      "id": "695a3ece0a4095ea1f3345fa",
+      "name": "Lipton Ice Tea Mango Ve Egzotik Karışık Meyve 330ml",
+      "barcode": "8690574114450",
+      "originalImagePath": "uploads/products/699fa59628a614bff412c006.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3e970a4095ea1f3345f9": {
+      "id": "695a3e970a4095ea1f3345f9",
+      "name": "Lipton Ice Tea Karpuz Ve Nane 330ml",
+      "barcode": "8690574114412",
+      "originalImagePath": "uploads/products/699fa5ad28a614bff412c007.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3e630a4095ea1f3345f8": {
+      "id": "695a3e630a4095ea1f3345f8",
+      "name": "Didi Soğuk Çay Şeftali 500ml",
+      "barcode": "8690105014532",
+      "originalImagePath": "uploads/products/699fa5c228a614bff412c008.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3e280a4095ea1f3345f7": {
+      "id": "695a3e280a4095ea1f3345f7",
+      "name": "Lipton Ice Tea Şeftali  250ml",
+      "barcode": "8690719111870",
+      "originalImagePath": "uploads/products/699fa5d328a614bff412c009.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3de60a4095ea1f3345f6": {
+      "id": "695a3de60a4095ea1f3345f6",
+      "name": "Didi Soğuk Çay Limolu 500ml",
+      "barcode": "8690105014525",
+      "originalImagePath": "uploads/products/699fa5e528a614bff412c00a.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3d8b0a4095ea1f3345f5": {
+      "id": "695a3d8b0a4095ea1f3345f5",
+      "name": "Didi Soğuk Çay Bergamot 500ml",
+      "barcode": "8690105014549",
+      "originalImagePath": "uploads/products/699fa5fe28a614bff412c00b.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3d540a4095ea1f3345f4": {
+      "id": "695a3d540a4095ea1f3345f4",
+      "name": "Fuse Tea Limonlu 330ml",
+      "barcode": "5000112664706",
+      "originalImagePath": "uploads/products/699fa61028a614bff412c00c.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3d130a4095ea1f3345f3": {
+      "id": "695a3d130a4095ea1f3345f3",
+      "name": "Fuse Tea Şeftali Aromalı Içecek 330ml",
+      "barcode": "5000112664713",
+      "originalImagePath": "uploads/products/699fa62028a614bff412c00d.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3ce20a4095ea1f3345f2": {
+      "id": "695a3ce20a4095ea1f3345f2",
+      "name": "Fuse Tea Karpuz Içecek 330ml",
+      "barcode": "5000112664690",
+      "originalImagePath": "uploads/products/699fa67328a614bff412c00f.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3cb10a4095ea1f3345f1": {
+      "id": "695a3cb10a4095ea1f3345f1",
+      "name": "Fuse Tea Kavun Ve Çilek Içecek 330 Ml",
+      "barcode": "5000112670035",
+      "originalImagePath": "uploads/products/699fa65928a614bff412c00e.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3c3e0a4095ea1f3345f0": {
+      "id": "695a3c3e0a4095ea1f3345f0",
+      "name": "İçim Vişne Meyveli Içecek 1 Litre",
+      "barcode": "8680205472394",
+      "originalImagePath": "uploads/products/699fa68328a614bff412c010.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3c160a4095ea1f3345ef": {
+      "id": "695a3c160a4095ea1f3345ef",
+      "name": "İçim Kayısı Içecek 1 Litre",
+      "barcode": "8697520472435",
+      "originalImagePath": "uploads/products/699fa74128a614bff412c017.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3bdd0a4095ea1f3345ee": {
+      "id": "695a3bdd0a4095ea1f3345ee",
+      "name": "Cappy Vişneli Içecek 1 Litre",
+      "barcode": "5449000248541",
+      "originalImagePath": "uploads/products/699fa69528a614bff412c011.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3bbd0a4095ea1f3345ed": {
+      "id": "695a3bbd0a4095ea1f3345ed",
+      "name": "İçim Karışık Meyveli Içecek 1 Litre",
+      "barcode": "8692971071701",
+      "originalImagePath": "uploads/products/699fa6ac28a614bff412c012.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3b820a4095ea1f3345ec": {
+      "id": "695a3b820a4095ea1f3345ec",
+      "name": "Dimes Ekşi Elma 1 Litre",
+      "barcode": "8690558023921",
+      "originalImagePath": "uploads/products/699fa6d428a614bff412c014.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3b650a4095ea1f3345eb": {
+      "id": "695a3b650a4095ea1f3345eb",
+      "name": "Fuse Tea Mango Ve Ananas Içecek 1500ml",
+      "barcode": "5000112666182",
+      "originalImagePath": "uploads/products/699fa6e628a614bff412c015.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3b030a4095ea1f3345e9": {
+      "id": "695a3b030a4095ea1f3345e9",
+      "name": "Fuse Tea Şeftali Aromalı Içecek 1000ml",
+      "barcode": "5000112666076",
+      "originalImagePath": "uploads/products/699fa71528a614bff412c016.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3ac60a4095ea1f3345e8": {
+      "id": "695a3ac60a4095ea1f3345e8",
+      "name": "Fuse Tea Limonlu Içecek 1000ml",
+      "barcode": "5000112664607",
+      "originalImagePath": "uploads/products/699fa76328a614bff412c019.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3a900a4095ea1f3345e7": {
+      "id": "695a3a900a4095ea1f3345e7",
+      "name": "Fuse Tea Karpuzlu Içecek 1000ml",
+      "barcode": "5000112666090",
+      "originalImagePath": "uploads/products/699fa78d28a614bff412c01b.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a3a5c0a4095ea1f3345e6": {
+      "id": "695a3a5c0a4095ea1f3345e6",
+      "name": "Fuse Tea Limonlu Içecek 1500ml",
+      "barcode": "5000112666144",
+      "originalImagePath": "uploads/products/699fca0f28a614bff412c03c.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a39ee0a4095ea1f3345e5": {
+      "id": "695a39ee0a4095ea1f3345e5",
+      "name": "Fuse Tea Karpuzlu Içecek 1500ml",
+      "barcode": "5000112666229",
+      "originalImagePath": "uploads/products/699fc9c328a614bff412c03a.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a399a0a4095ea1f3345e4": {
+      "id": "695a399a0a4095ea1f3345e4",
+      "name": "Lipton Ice Tea Karpuz Ve Nane Içecek 1 Litre",
+      "barcode": "8690574114900",
+      "originalImagePath": "uploads/products/699fa79e28a614bff412c01c.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a39660a4095ea1f3345e3": {
+      "id": "695a39660a4095ea1f3345e3",
+      "name": "Lipton Ice Tea Şeftali Içecek 1,5 Litre",
+      "barcode": "8690574114894",
+      "originalImagePath": "uploads/products/699fa7b328a614bff412c01d.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a38940a4095ea1f3345e2": {
+      "id": "695a38940a4095ea1f3345e2",
+      "name": "Lipton Ice Tea Limon Içecek 1.5 Litre",
+      "barcode": "8690574114955",
+      "originalImagePath": "uploads/products/699fa7f828a614bff412c01e.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a38630a4095ea1f3345e1": {
+      "id": "695a38630a4095ea1f3345e1",
+      "name": "Lipton Ice Tea Mango Ve Egzotik Karışık Meyve Içecek 1.5 Litre",
+      "barcode": "8690574114979",
+      "originalImagePath": "uploads/products/699fa80e28a614bff412c01f.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a37e50a4095ea1f3345e0": {
+      "id": "695a37e50a4095ea1f3345e0",
+      "name": "Lipton Ice Tea Ahududu Içecek 1 Litre",
+      "barcode": "8690574116850",
+      "originalImagePath": "uploads/products/699fa83a28a614bff412c020.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a37b00a4095ea1f3345df": {
+      "id": "695a37b00a4095ea1f3345df",
+      "name": "Lipton Ice Tea Mango Ve Egzotik Karışık Meyve Içecek 1 Litre",
+      "barcode": "8690574114887",
+      "originalImagePath": "uploads/products/699fa85228a614bff412c021.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a37820a4095ea1f3345de": {
+      "id": "695a37820a4095ea1f3345de",
+      "name": "Lipton Ice Tea Şeftali  1 Litre",
+      "barcode": "8690574115150",
+      "originalImagePath": "uploads/products/699fa86b28a614bff412c022.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a37150a4095ea1f3345dd": {
+      "id": "695a37150a4095ea1f3345dd",
+      "name": "Cappy Pulpy Şeftali 1 Litre",
+      "barcode": "5000112666106",
+      "originalImagePath": "uploads/products/699fa88028a614bff412c023.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a36890a4095ea1f3345dc": {
+      "id": "695a36890a4095ea1f3345dc",
+      "name": "Cappy Pulpy Portakal 1 Litre",
+      "barcode": "5000112664522",
+      "originalImagePath": "uploads/products/699fa88f28a614bff412c024.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a365b0a4095ea1f3345db": {
+      "id": "695a365b0a4095ea1f3345db",
+      "name": "Uludağ Frutti Extra Mandilanalı 1 Litre",
+      "barcode": "1500144801819",
+      "originalImagePath": "uploads/products/699fa89d28a614bff412c026.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a36300a4095ea1f3345da": {
+      "id": "695a36300a4095ea1f3345da",
+      "name": "Uludağ Frutti Extra Orman Meyveli",
+      "barcode": "1500144801802",
+      "originalImagePath": "uploads/products/699fa8ac28a614bff412c027.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a36060a4095ea1f3345d9": {
+      "id": "695a36060a4095ea1f3345d9",
+      "name": "Uludağ Frutti Extra Yeşil Limonlu",
+      "barcode": "1500144801796",
+      "originalImagePath": "uploads/products/699fa8c228a614bff412c028.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a35db0a4095ea1f3345d8": {
+      "id": "695a35db0a4095ea1f3345d8",
+      "name": "Dimes Kayısı 1 Litre",
+      "barcode": "8690558010013",
+      "originalImagePath": "uploads/products/699fa8cf28a614bff412c029.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a35b10a4095ea1f3345d7": {
+      "id": "695a35b10a4095ea1f3345d7",
+      "name": "Dimes Karışık 1 Litre",
+      "barcode": "8690558013236",
+      "originalImagePath": "uploads/products/699fa8de28a614bff412c02a.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a35890a4095ea1f3345d6": {
+      "id": "695a35890a4095ea1f3345d6",
+      "name": "Dimes Şeftali 1 Litre",
+      "barcode": "8690558010020",
+      "originalImagePath": "uploads/products/699fa8ed28a614bff412c02b.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695a35400a4095ea1f3345d5": {
+      "id": "695a35400a4095ea1f3345d5",
+      "name": "Dimes Vişne 1 Litre",
+      "barcode": "8690558027554",
+      "originalImagePath": "uploads/products/699fa8ff28a614bff412c02c.jpg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959afee0a4095ea1f3345d3": {
+      "id": "6959afee0a4095ea1f3345d3",
+      "name": "Mare Çift Katlı Kağıt Havlu",
+      "barcode": "8690536901722",
+      "originalImagePath": "uploads/products/69a4bb851110462e323f66a3.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959afc50a4095ea1f3345d2": {
+      "id": "6959afc50a4095ea1f3345d2",
+      "name": "Kloroplast Yüzey Temizlik Havlusu",
+      "barcode": "8690741702848",
+      "originalImagePath": "uploads/products/69a4bc211110462e323f66a4.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959af930a4095ea1f3345d1": {
+      "id": "6959af930a4095ea1f3345d1",
+      "name": "Mare Tuvalet Kağıdı 16'lı",
+      "barcode": "8690741702848",
+      "originalImagePath": "uploads/products/69a4bc4a1110462e323f66a5.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959af6c0a4095ea1f3345d0": {
+      "id": "6959af6c0a4095ea1f3345d0",
+      "name": "Belinno Tuvalet Kağıdı 32'li",
+      "barcode": "8682376710435",
+      "originalImagePath": "uploads/products/69a4bc971110462e323f66a6.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959af430a4095ea1f3345cf": {
+      "id": "6959af430a4095ea1f3345cf",
+      "name": "Komili Kağıt Havlu 12'li",
+      "barcode": "8697404763154",
+      "originalImagePath": "uploads/products/69a4bd2d1110462e323f66a8.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959af100a4095ea1f3345ce": {
+      "id": "6959af100a4095ea1f3345ce",
+      "name": "Solo Tuvalet Kağıdı 32'li",
+      "barcode": "8698996000320",
+      "originalImagePath": "uploads/products/699a249dc9d4616b22ba0e6c.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959aecb0a4095ea1f3345cd": {
+      "id": "6959aecb0a4095ea1f3345cd",
+      "name": "Mavi Beyaz 12li Kağıt Havlu",
+      "barcode": "8697459720973",
+      "originalImagePath": "uploads/products/69a4bd5e1110462e323f66a9.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959ae810a4095ea1f3345cc": {
+      "id": "6959ae810a4095ea1f3345cc",
+      "name": "Senso Kağıt Havlu 12'li",
+      "barcode": "8692382204576",
+      "originalImagePath": "uploads/products/699a3e82a1acc8150368288d.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959ae570a4095ea1f3345cb": {
+      "id": "6959ae570a4095ea1f3345cb",
+      "name": "Domestos Total Hijyen",
+      "barcode": "8690637629259",
+      "originalImagePath": "uploads/products/69a4bdd91110462e323f66aa.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959ae180a4095ea1f3345ca": {
+      "id": "6959ae180a4095ea1f3345ca",
+      "name": "Cindy Aloe Vera Sabun",
+      "barcode": "8690529509614",
+      "originalImagePath": "uploads/products/699a24fcc9d4616b22ba0e6e.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959ad8b0a4095ea1f3345c8": {
+      "id": "6959ad8b0a4095ea1f3345c8",
+      "name": "Clean Bird Klozet Blok",
+      "barcode": "8680157412219",
+      "originalImagePath": "uploads/products/69a4be061110462e323f66ab.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959ad600a4095ea1f3345c7": {
+      "id": "6959ad600a4095ea1f3345c7",
+      "name": "Dalan Sabun Savon De Marseılle Gliserinli Ve Ballı Sabun ",
+      "barcode": "8690529521012",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959ad320a4095ea1f3345c6": {
+      "id": "6959ad320a4095ea1f3345c6",
+      "name": "Dalan Tuvalet  Sabun Multi Care Soap Salatalık Özü Ve Süt ",
+      "barcode": "739835001387",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959ad040a4095ea1f3345c5": {
+      "id": "6959ad040a4095ea1f3345c5",
+      "name": "Nancy Beauty Soap Sabun Aloe Vera Ve Honey",
+      "barcode": "8690529504633",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959acd80a4095ea1f3345c4": {
+      "id": "6959acd80a4095ea1f3345c4",
+      "name": "Dalan Sabun Bal Özü Ve Süt ",
+      "barcode": "739835003046",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959acac0a4095ea1f3345c3": {
+      "id": "6959acac0a4095ea1f3345c3",
+      "name": "Dr. Dent Jasmin Papatya Kokulu Sabun ",
+      "barcode": "739835006696",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959ac750a4095ea1f3345c2": {
+      "id": "6959ac750a4095ea1f3345c2",
+      "name": "Dalan Multi Care Creamy Soap Bademli Sabun ",
+      "barcode": "8690529501960",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959ac4b0a4095ea1f3345c1": {
+      "id": "6959ac4b0a4095ea1f3345c1",
+      "name": "Dalan Wowan Body Soap Sabun ",
+      "barcode": "739835004333",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959abab0a4095ea1f3345c0": {
+      "id": "6959abab0a4095ea1f3345c0",
+      "name": "Diana Sabun 125 G",
+      "barcode": "8690529504855",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959ab5b0a4095ea1f3345bf": {
+      "id": "6959ab5b0a4095ea1f3345bf",
+      "name": "Güven Mum Fener Mumları ",
+      "barcode": "8697432150018",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959aaf00a4095ea1f3345be": {
+      "id": "6959aaf00a4095ea1f3345be",
+      "name": "Roxy Dalan Doğal Matik Toz Sabun ",
+      "barcode": "8690529676910",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959aab70a4095ea1f3345bd": {
+      "id": "6959aab70a4095ea1f3345bd",
+      "name": "Dalan Multı Care Nar Kokulu Sabun ",
+      "barcode": "8690529514984",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959aa840a4095ea1f3345bc": {
+      "id": "6959aa840a4095ea1f3345bc",
+      "name": "Dalan Golden Tropıcs Ananas Kokulu Sabun ",
+      "barcode": "8690529502134",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959aa0e0a4095ea1f3345bb": {
+      "id": "6959aa0e0a4095ea1f3345bb",
+      "name": "TefFresh Askılı Koku Giderici",
+      "barcode": "8682567563468",
+      "originalImagePath": "uploads/products/69a4be3c1110462e323f66ac.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a9d70a4095ea1f3345ba": {
+      "id": "6959a9d70a4095ea1f3345ba",
+      "name": "Cif Krem Ekstra Hızlı Durulama Limon Kokulu 500ml",
+      "barcode": "8690637069864",
+      "originalImagePath": "uploads/products/69a4be5b1110462e323f66ad.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a9a80a4095ea1f3345b9": {
+      "id": "6959a9a80a4095ea1f3345b9",
+      "name": "Cif Krem Altın Işıltısı Amber Kokusu Ekstra Parlaklık",
+      "barcode": "8683130078501",
+      "originalImagePath": "uploads/products/69a4be771110462e323f66ae.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a97c0a4095ea1f3345b8": {
+      "id": "6959a97c0a4095ea1f3345b8",
+      "name": "Cif Krem Amonyak 500ml",
+      "barcode": "8690637068768",
+      "originalImagePath": "uploads/products/69a4be9e1110462e323f66af.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a94f0a4095ea1f3345b7": {
+      "id": "6959a94f0a4095ea1f3345b7",
+      "name": "Vıssmate Jel Çamaşır Suyu Katkılı Çiçek Aşkı",
+      "barcode": "8690966030801",
+      "originalImagePath": "uploads/products/69a4bebf1110462e323f66b0.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a9120a4095ea1f3345b6": {
+      "id": "6959a9120a4095ea1f3345b6",
+      "name": "Vıssmate Jel Lavanta Büyüsü Çamaşır Suyu Katkılı",
+      "barcode": "8690966030818",
+      "originalImagePath": "uploads/products/69a4bee41110462e323f66b1.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a8dd0a4095ea1f3345b5": {
+      "id": "6959a8dd0a4095ea1f3345b5",
+      "name": "Vıssmate Jel Mutfak Çamaşır Suyu Katkılı Yağ Sökücü Formül 750 Ml.",
+      "barcode": "8681221052027",
+      "originalImagePath": "uploads/products/69a4bf731110462e323f66b5.png",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a8720a4095ea1f3345b4": {
+      "id": "6959a8720a4095ea1f3345b4",
+      "name": "Vissmate Hijyenik Yüzey Temizleyeci Dağ Çiçekleri Kokulu 2500ml.",
+      "barcode": "8690966030559",
+      "originalImagePath": "uploads/products/69a4bf041110462e323f66b2.png",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a8380a4095ea1f3345b3": {
+      "id": "6959a8380a4095ea1f3345b3",
+      "name": "Badcat Pasta Fare Ve Sıçanlara Pasta Zehiri",
+      "barcode": "8698940256001",
+      "originalImagePath": "uploads/products/69a4bf2f1110462e323f66b3.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a8130a4095ea1f3345b2": {
+      "id": "6959a8130a4095ea1f3345b2",
+      "name": "Tıb Trap Fare Zehiri 125 Ml.",
+      "barcode": "8690546011008",
+      "originalImagePath": "uploads/products/69b7d5931110462e323f66b8.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a7e00a4095ea1f3345b1": {
+      "id": "6959a7e00a4095ea1f3345b1",
+      "name": "Filit Granül Karınca Granülü 100 Gram",
+      "barcode": "8698940252805",
+      "originalImagePath": "uploads/products/69b7d5c81110462e323f66b9.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a78a0a4095ea1f3345b0": {
+      "id": "6959a78a0a4095ea1f3345b0",
+      "name": "Bion Hamamböceği Ve Karınca Spreyi",
+      "barcode": "8694357340722",
+      "originalImagePath": "uploads/products/69b7d5e81110462e323f66ba.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a7570a4095ea1f3345af": {
+      "id": "6959a7570a4095ea1f3345af",
+      "name": "Cepten Sıvı Yakıtı",
+      "barcode": "8697420421595",
+      "originalImagePath": "uploads/products/69b7d62f1110462e323f66bb.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a71a0a4095ea1f3345ae": {
+      "id": "6959a71a0a4095ea1f3345ae",
+      "name": "Raid Elektro Elektrikli Sivrisinek Kovucu 4 Gram",
+      "barcode": "8690784101103",
+      "originalImagePath": "uploads/products/69b7d6631110462e323f66bc.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a6e00a4095ea1f3345ad": {
+      "id": "6959a6e00a4095ea1f3345ad",
+      "name": "Esem Mat Sivrisineklere Karşı Koruyucu Tablet",
+      "barcode": "8690730000474",
+      "originalImagePath": "uploads/products/69b7d6b01110462e323f66bd.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a6130a4095ea1f3345ac": {
+      "id": "6959a6130a4095ea1f3345ac",
+      "name": "Raid Elektro Mat Sivrisinek Kovucu Tablet 20 Gram",
+      "barcode": "8690784131100",
+      "originalImagePath": "uploads/products/69b7d6d01110462e323f66be.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a5e10a4095ea1f3345ab": {
+      "id": "6959a5e10a4095ea1f3345ab",
+      "name": "Lavabo Açıcı 2KG",
+      "barcode": "8697415640185",
+      "originalImagePath": "uploads/products/69b7d7031110462e323f66c1.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a5730a4095ea1f3345aa": {
+      "id": "6959a5730a4095ea1f3345aa",
+      "name": "Pratix Çözüm Banyo Açar 1KG",
+      "barcode": "8684166932027",
+      "originalImagePath": "uploads/products/69b7d7221110462e323f66c2.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a52b0a4095ea1f3345a9": {
+      "id": "6959a52b0a4095ea1f3345a9",
+      "name": "Cepten Lavabo Acıcı Tıkanık Lavabo Için",
+      "barcode": "8697420420222",
+      "originalImagePath": "uploads/products/69b7d73d1110462e323f66c3.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a4ea0a4095ea1f3345a8": {
+      "id": "6959a4ea0a4095ea1f3345a8",
+      "name": "Çok Amaçlı Koruyucu Tablet Pisuvar Tableti 60 G",
+      "barcode": "8697420420598",
+      "originalImagePath": "uploads/products/69b7d75c1110462e323f66c4.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a46f0a4095ea1f3345a6": {
+      "id": "6959a46f0a4095ea1f3345a6",
+      "name": "Abc Çamaşır Sodası",
+      "barcode": "8690511104841",
+      "originalImagePath": "uploads/products/69b7d7dc1110462e323f66c5.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a4420a4095ea1f3345a5": {
+      "id": "6959a4420a4095ea1f3345a5",
+      "name": "Ace Çamaşır Suyu Klasik 1litre",
+      "barcode": "8001480719750",
+      "originalImagePath": "uploads/products/69b7d8041110462e323f66c6.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a4120a4095ea1f3345a4": {
+      "id": "6959a4120a4095ea1f3345a4",
+      "name": "Klorak Çamaşır Suyu 940 Ml",
+      "barcode": "8697464090009",
+      "originalImagePath": "uploads/products/69b7d8231110462e323f66c8.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a3d00a4095ea1f3345a3": {
+      "id": "6959a3d00a4095ea1f3345a3",
+      "name": "Klorak Çamaşır Suyu 2 Litre",
+      "barcode": "8697464093192",
+      "originalImagePath": "uploads/products/69b7d83f1110462e323f66c9.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a3a10a4095ea1f3345a2": {
+      "id": "6959a3a10a4095ea1f3345a2",
+      "name": "Viking Bulaşık Makinesi Temizleyeci",
+      "barcode": "8692900119030",
+      "originalImagePath": "uploads/products/69b7d85e1110462e323f66ca.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a3550a4095ea1f3345a1": {
+      "id": "6959a3550a4095ea1f3345a1",
+      "name": "Klorak Yüzey Temizleyeci Beyaz Sabun Göz Alıcı Parlaklık Ve Kalıcı Koku",
+      "barcode": "8697464095288",
+      "originalImagePath": "uploads/products/69b7d89d1110462e323f66cb.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a3190a4095ea1f3345a0": {
+      "id": "6959a3190a4095ea1f3345a0",
+      "name": "Klorak Yüzey Temizleyeci Orkide Göz Alıcı Parlaklık Ve Kalıcı Koku",
+      "barcode": "8697464095240",
+      "originalImagePath": "uploads/products/69b7d8e41110462e323f66cd.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a2dc0a4095ea1f33459f": {
+      "id": "6959a2dc0a4095ea1f33459f",
+      "name": "Vıssmate Hijyenik Yüzey Temizleyeci Çiçek Tazeliği",
+      "barcode": "8690966030542",
+      "originalImagePath": "uploads/products/69b7d90d1110462e323f66ce.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a24d0a4095ea1f33459e": {
+      "id": "6959a24d0a4095ea1f33459e",
+      "name": "Billur Eko Tüylü Yer Fırçası",
+      "barcode": "8697801415502",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a2210a4095ea1f33459d": {
+      "id": "6959a2210a4095ea1f33459d",
+      "name": "Billur Oto Yıkama Fırçası",
+      "barcode": "8697801402007",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a1e40a4095ea1f33459c": {
+      "id": "6959a1e40a4095ea1f33459c",
+      "name": "Detos Matik Soda Optik Etkili Çamaşır Sodası",
+      "barcode": "8684877620749",
+      "originalImagePath": "uploads/products/69b7d9341110462e323f66cf.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a0930a4095ea1f334599": {
+      "id": "6959a0930a4095ea1f334599",
+      "name": "Acord Ovma Teli",
+      "barcode": "8692730500190",
+      "originalImagePath": "uploads/products/69b7d96e1110462e323f66d0.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a0530a4095ea1f334598": {
+      "id": "6959a0530a4095ea1f334598",
+      "name": "Evima Pratik Ve Etkili Temizlik Bulaşık Süngeri",
+      "barcode": "8680445156245",
+      "originalImagePath": "uploads/products/69b7d9c31110462e323f66d1.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959a01b0a4095ea1f334597": {
+      "id": "6959a01b0a4095ea1f334597",
+      "name": "Yumoş Extra Sakura Yumuşatıcı",
+      "barcode": "8683130064931",
+      "originalImagePath": "uploads/products/69b7d9dd1110462e323f66d2.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69599fbe0a4095ea1f334596": {
+      "id": "69599fbe0a4095ea1f334596",
+      "name": "Ecco Kağıt Havlu 6'lı",
+      "barcode": "8697429729029",
+      "originalImagePath": "uploads/products/69b7da5a1110462e323f66d4.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695977e0aa703b8f28b8f7b4": {
+      "id": "695977e0aa703b8f28b8f7b4",
+      "name": "Yumoş Extra Lilyum Yumuşatıcı",
+      "barcode": "8690637712111",
+      "originalImagePath": "uploads/products/69b7da8c1110462e323f66d5.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69597698aa703b8f28b8f7b3": {
+      "id": "69597698aa703b8f28b8f7b3",
+      "name": "Sarmaşık Arap Sabunu Gliserinli Doğal Ve Bitkisel",
+      "barcode": "8699495260031",
+      "originalImagePath": "uploads/products/69b7d9fc1110462e323f66d3.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69597658aa703b8f28b8f7b2": {
+      "id": "69597658aa703b8f28b8f7b2",
+      "name": "Yumoş Extra Hanım Eli Yumuşatıcı",
+      "barcode": "8690637712302",
+      "originalImagePath": "uploads/products/69b7daa81110462e323f66d6.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695975f5aa703b8f28b8f7b1": {
+      "id": "695975f5aa703b8f28b8f7b1",
+      "name": "Domestos Dağ Etkisi Çamaşır Suyu",
+      "barcode": "8690637895166",
+      "originalImagePath": "uploads/products/69b7dace1110462e323f66d7.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69597546aa703b8f28b8f7b0": {
+      "id": "69597546aa703b8f28b8f7b0",
+      "name": "Domestos Limon Ferahlığı Çamaşır Suyu",
+      "barcode": "8690637895180",
+      "originalImagePath": "uploads/products/69b7dafc1110462e323f66d8.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69597507aa703b8f28b8f7af": {
+      "id": "69597507aa703b8f28b8f7af",
+      "name": "Nerox Silikon Mandal ",
+      "barcode": "8681689904623",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959748baa703b8f28b8f7ae": {
+      "id": "6959748baa703b8f28b8f7ae",
+      "name": "Domestos Kar Beyazı Çamaşır Suyu",
+      "barcode": "8690637895838",
+      "originalImagePath": "uploads/products/69b7db231110462e323f66d9.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959741baa703b8f28b8f7ad": {
+      "id": "6959741baa703b8f28b8f7ad",
+      "name": " Ahşap Çamaşır Mandalı ",
+      "barcode": "8697417880053",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959736caa703b8f28b8f7ab": {
+      "id": "6959736caa703b8f28b8f7ab",
+      "name": "Viking Premium Banyo Sprey Oda Kokusu",
+      "barcode": "8692900441018",
+      "originalImagePath": "uploads/products/69b7db601110462e323f66db.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959721daa703b8f28b8f7aa": {
+      "id": "6959721daa703b8f28b8f7aa",
+      "name": "Acord Cleanıng Cloth Temizlik Bezi",
+      "barcode": "8692730500039",
+      "originalImagePath": "uploads/products/69b7db7b1110462e323f66dc.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695971e9aa703b8f28b8f7a9": {
+      "id": "695971e9aa703b8f28b8f7a9",
+      "name": "Domestos Hijyenik  Köpük 450Ml",
+      "barcode": "8690637951886",
+      "originalImagePath": "uploads/products/69b7db971110462e323f66dd.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69597195aa703b8f28b8f7a8": {
+      "id": "69597195aa703b8f28b8f7a8",
+      "name": "Viking Premium Mutfak Sprey Oda Kokusu",
+      "barcode": "8692900440011",
+      "originalImagePath": "uploads/products/69b7dbb31110462e323f66de.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69597154aa703b8f28b8f7a7": {
+      "id": "69597154aa703b8f28b8f7a7",
+      "name": "Yumoş Extra Orkide Yumuşatıcı",
+      "barcode": "8690637712135",
+      "originalImagePath": "uploads/products/69b7dbdb1110462e323f66df.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959706caa703b8f28b8f7a6": {
+      "id": "6959706caa703b8f28b8f7a6",
+      "name": "Yumoş Açık Hava Etkisi Yumuşatıcı",
+      "barcode": "8683130115947",
+      "originalImagePath": "uploads/products/69b7dc011110462e323f66e0.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959702daa703b8f28b8f7a5": {
+      "id": "6959702daa703b8f28b8f7a5",
+      "name": "İdeal Orta Boy Çöp Torbası",
+      "barcode": "8690741700455",
+      "originalImagePath": "uploads/products/69b7dc241110462e323f66e2.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596f9daa703b8f28b8f7a4": {
+      "id": "69596f9daa703b8f28b8f7a4",
+      "name": "Yumoş Extra Lotus Yumuşatıcı",
+      "barcode": "8683130095447",
+      "originalImagePath": "uploads/products/69b7dc6b1110462e323f66e5.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596ef0aa703b8f28b8f7a3": {
+      "id": "69596ef0aa703b8f28b8f7a3",
+      "name": "İdeal Küçük Boy Çöp Torbası",
+      "barcode": "8690741700424",
+      "originalImagePath": "uploads/products/69b7dc8c1110462e323f66e7.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596e5eaa703b8f28b8f7a2": {
+      "id": "69596e5eaa703b8f28b8f7a2",
+      "name": "Klorak Cam Temizleyici Sprey",
+      "barcode": "8697464094304",
+      "originalImagePath": "uploads/products/69b7dcad1110462e323f66e9.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596e13aa703b8f28b8f7a1": {
+      "id": "69596e13aa703b8f28b8f7a1",
+      "name": "Klorak Asprin Çok Amaçlı Temizleyici Sprey",
+      "barcode": "8697464092805",
+      "originalImagePath": "uploads/products/69b7dccf1110462e323f66eb.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596d89aa703b8f28b8f79f": {
+      "id": "69596d89aa703b8f28b8f79f",
+      "name": "Cif Ultra Anında Etki Kir ve Yağ Çözücü",
+      "barcode": "8683130104392",
+      "originalImagePath": "uploads/products/69b7dd4e1110462e323f66ed.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596d1daa703b8f28b8f79e": {
+      "id": "69596d1daa703b8f28b8f79e",
+      "name": "Nispak Standart Orta Boy Çöp Torbası",
+      "barcode": "8681267009917",
+      "originalImagePath": "uploads/products/69b7dd6e1110462e323f66ee.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596ce7aa703b8f28b8f79d": {
+      "id": "69596ce7aa703b8f28b8f79d",
+      "name": "Klorak Yağ Çözücü",
+      "barcode": "8697464093475",
+      "originalImagePath": "uploads/products/69b7dd8c1110462e323f66f0.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596c2eaa703b8f28b8f79b": {
+      "id": "69596c2eaa703b8f28b8f79b",
+      "name": "Asperox Mavi Güç",
+      "barcode": "8697713837195",
+      "originalImagePath": "uploads/products/69b7ddb61110462e323f66f3.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596bc0aa703b8f28b8f79a": {
+      "id": "69596bc0aa703b8f28b8f79a",
+      "name": "Star Plus Orta Boy Çilek Kokulu Büzgülü Çöp Torbası",
+      "barcode": "8697530158527",
+      "originalImagePath": "uploads/products/69b7ddd81110462e323f66f4.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596b6faa703b8f28b8f799": {
+      "id": "69596b6faa703b8f28b8f799",
+      "name": "Pril Ultra Güç Bulaşık Detarjanı",
+      "barcode": "86900652",
+      "originalImagePath": "uploads/products/69b7ddfb1110462e323f66f5.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596b0daa703b8f28b8f798": {
+      "id": "69596b0daa703b8f28b8f798",
+      "name": "Star Plus Büyük Boy Limon Kokulu Büzgülü Çöp Torbası",
+      "barcode": "8697530158510",
+      "originalImagePath": "uploads/products/69b7de401110462e323f66f7.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596ad0aa703b8f28b8f797": {
+      "id": "69596ad0aa703b8f28b8f797",
+      "name": "Star Plus Ortaboy Lavanta Kokulu Büzgülü Çöp Torbası",
+      "barcode": "8697530158565",
+      "originalImagePath": "uploads/products/69b7de7f1110462e323f66f9.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596a9caa703b8f28b8f796": {
+      "id": "69596a9caa703b8f28b8f796",
+      "name": "Bingo Bulaşık Deterjanı Sensitive",
+      "barcode": "8690536924257",
+      "originalImagePath": "uploads/products/69b7dea31110462e323f66fb.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596a1baa703b8f28b8f795": {
+      "id": "69596a1baa703b8f28b8f795",
+      "name": "Bingo Bulaşık Detarjanı Limon Aromalı",
+      "barcode": "8690536924219",
+      "originalImagePath": "uploads/products/69b7e2491110462e323f671a.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959690baa703b8f28b8f794": {
+      "id": "6959690baa703b8f28b8f794",
+      "name": "Star Plus Endüstriyel Battal Boy Çöp Torbası",
+      "barcode": "8697530154376",
+      "originalImagePath": "uploads/products/69b7decb1110462e323f66fd.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959667baa703b8f28b8f793": {
+      "id": "6959667baa703b8f28b8f793",
+      "name": "Fairy Limon Kokulu Bulaşık Detarjanı",
+      "barcode": "5413149798854",
+      "originalImagePath": "uploads/products/69b7dee91110462e323f66fe.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596484aa703b8f28b8f792": {
+      "id": "69596484aa703b8f28b8f792",
+      "name": "Asperox Sarı Güç",
+      "barcode": "8697713836068",
+      "originalImagePath": "uploads/products/69b7df1e1110462e323f6702.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695963afaa703b8f28b8f791": {
+      "id": "695963afaa703b8f28b8f791",
+      "name": " Pişirme Kağıdı",
+      "barcode": "8684877460031",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596364aa703b8f28b8f790": {
+      "id": "69596364aa703b8f28b8f790",
+      "name": "Süt Süzgeci 5 Nolu",
+      "barcode": "8680648240802",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596321aa703b8f28b8f78f": {
+      "id": "69596321aa703b8f28b8f78f",
+      "name": "Alüminyum Folyo",
+      "barcode": "8699982374357",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695962eaaa703b8f28b8f78e": {
+      "id": "695962eaaa703b8f28b8f78e",
+      "name": "Un Eleği Lale Plastik L-025",
+      "barcode": "8680648240260",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959629daa703b8f28b8f78d": {
+      "id": "6959629daa703b8f28b8f78d",
+      "name": " Streç Film ",
+      "barcode": "8869006069921",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695961adaa703b8f28b8f78c": {
+      "id": "695961adaa703b8f28b8f78c",
+      "name": "Sleepy Zeytin Yağlı Islak Mendil 90 Adet",
+      "barcode": "8681212063520",
+      "originalImagePath": "uploads/products/69b7df411110462e323f6704.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596159aa703b8f28b8f78b": {
+      "id": "69596159aa703b8f28b8f78b",
+      "name": "Sleepy Bebek Sensvite",
+      "barcode": "8681212061922",
+      "originalImagePath": "uploads/products/69b7df861110462e323f6705.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596117aa703b8f28b8f78a": {
+      "id": "69596117aa703b8f28b8f78a",
+      "name": "İdil Islak Mendil 90 adet",
+      "barcode": "8691762411238",
+      "originalImagePath": "uploads/products/69b7e01c1110462e323f6709.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695960d1aa703b8f28b8f789": {
+      "id": "695960d1aa703b8f28b8f789",
+      "name": "Limon Ferahlığı Islak Mendil 90 Adet",
+      "barcode": "8680985004822",
+      "originalImagePath": "uploads/products/69b7e03b1110462e323f670b.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959609baa703b8f28b8f788": {
+      "id": "6959609baa703b8f28b8f788",
+      "name": "Sümbül Bahçesi Islak Mendil ",
+      "barcode": "8680985004358",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69596047aa703b8f28b8f787": {
+      "id": "69596047aa703b8f28b8f787",
+      "name": "Güllü Islak Mendil Büyük Boy",
+      "barcode": "8680985004914",
+      "originalImagePath": "uploads/products/69b7e0591110462e323f670c.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69595ff2aa703b8f28b8f786": {
+      "id": "69595ff2aa703b8f28b8f786",
+      "name": "Selpak Klasik Mendil",
+      "barcode": "8690530151338",
+      "originalImagePath": "uploads/products/69b7e0801110462e323f670e.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69595f72aa703b8f28b8f784": {
+      "id": "69595f72aa703b8f28b8f784",
+      "name": " Smart Doğum Günü Mumu",
+      "barcode": "8698605681094",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69595f2eaa703b8f28b8f783": {
+      "id": "69595f2eaa703b8f28b8f783",
+      "name": "Pamuk",
+      "barcode": "8691297100409",
+      "originalImagePath": "uploads/products/69b7e0bf1110462e323f6710.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69595ef7aa703b8f28b8f782": {
+      "id": "69595ef7aa703b8f28b8f782",
+      "name": "Alo Baby Islak Cep Mendili",
+      "barcode": "8680985004181",
+      "originalImagePath": "uploads/products/69b7e0e11110462e323f6711.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69595ebbaa703b8f28b8f781": {
+      "id": "69595ebbaa703b8f28b8f781",
+      "name": "Fırın Poşeti",
+      "barcode": "8690741307210",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69595dfeaa703b8f28b8f77f": {
+      "id": "69595dfeaa703b8f28b8f77f",
+      "name": "Lapiden Modern Tüy Dökücü Krem ",
+      "barcode": "8691787000011",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69595b22aa703b8f28b8f77e": {
+      "id": "69595b22aa703b8f28b8f77e",
+      "name": "Viora Temizlik Eldiveni",
+      "barcode": "8681689986421",
+      "originalImagePath": "uploads/products/69b7e0fa1110462e323f6712.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594dffaa703b8f28b8f77b": {
+      "id": "69594dffaa703b8f28b8f77b",
+      "name": "Koko Mutfak Çakmağı",
+      "barcode": "8682835877563",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594d34aa703b8f28b8f779": {
+      "id": "69594d34aa703b8f28b8f779",
+      "name": "Elise Kulak Pamuğu Küçük Boy",
+      "barcode": "8693025001002",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594cdbaa703b8f28b8f778": {
+      "id": "69594cdbaa703b8f28b8f778",
+      "name": "Clise Kulak Pamuğu ",
+      "barcode": "8693025002030",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594c96aa703b8f28b8f777": {
+      "id": "69594c96aa703b8f28b8f777",
+      "name": "Çamsakızı Süper Ağda",
+      "barcode": "8690625010014",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594c44aa703b8f28b8f776": {
+      "id": "69594c44aa703b8f28b8f776",
+      "name": "Arko Yağlı Krem ",
+      "barcode": "86900058",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594c0baa703b8f28b8f775": {
+      "id": "69594c0baa703b8f28b8f775",
+      "name": "Blenior Ağda Bezi",
+      "barcode": "8698605060011",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594aa5aa703b8f28b8f774": {
+      "id": "69594aa5aa703b8f28b8f774",
+      "name": "Colgate Üçlü Etki",
+      "barcode": "6920354835742",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594a78aa703b8f28b8f773": {
+      "id": "69594a78aa703b8f28b8f773",
+      "name": "Signal Çürüklere Karşı ",
+      "barcode": "6221155147738",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594a4aaa703b8f28b8f772": {
+      "id": "69594a4aaa703b8f28b8f772",
+      "name": "Signal White System",
+      "barcode": "6221155141620",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594a1faa703b8f28b8f771": {
+      "id": "69594a1faa703b8f28b8f771",
+      "name": "Banat Compact",
+      "barcode": "8690555510011",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695949f8aa703b8f28b8f770": {
+      "id": "695949f8aa703b8f28b8f770",
+      "name": "Signal Beyaz Diş, Diş Fırçası",
+      "barcode": "8690637612428",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695949bbaa703b8f28b8f76f": {
+      "id": "695949bbaa703b8f28b8f76f",
+      "name": "Gibbs Face System Tıraş Köpüğü",
+      "barcode": "8690506409869",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594987aa703b8f28b8f76e": {
+      "id": "69594987aa703b8f28b8f76e",
+      "name": "Banat Dynamic",
+      "barcode": "8690555513906",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959491aaa703b8f28b8f76d": {
+      "id": "6959491aaa703b8f28b8f76d",
+      "name": "Banat Pikolo Diş Firçasi",
+      "barcode": "8690555511704",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695948e6aa703b8f28b8f76c": {
+      "id": "695948e6aa703b8f28b8f76c",
+      "name": "Nerox Tırnak Makası",
+      "barcode": "8681689988067",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695948b2aa703b8f28b8f76b": {
+      "id": "695948b2aa703b8f28b8f76b",
+      "name": "Bion Sinek Kovucu",
+      "barcode": "8694357340128",
+      "originalImagePath": "uploads/products/69b7e1321110462e323f6713.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594887aa703b8f28b8f76a": {
+      "id": "69594887aa703b8f28b8f76a",
+      "name": "Defans Sinek Kovucu",
+      "barcode": "8690530048737",
+      "originalImagePath": "uploads/products/69b7e1531110462e323f6714.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594857aa703b8f28b8f769": {
+      "id": "69594857aa703b8f28b8f769",
+      "name": "Kotex Ultra Gece Yoğun Dönemlerde Hızlı Emicilik",
+      "barcode": "8691900171505",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594808aa703b8f28b8f768": {
+      "id": "69594808aa703b8f28b8f768",
+      "name": "Molped Püre Ve Soft",
+      "barcode": "8690536842247",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695947ceaa703b8f28b8f767": {
+      "id": "695947ceaa703b8f28b8f767",
+      "name": "Alvina Altın Damla Kolonyası",
+      "barcode": "8699868710712",
+      "originalImagePath": "uploads/products/69b7e16e1110462e323f6715.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594794aa703b8f28b8f766": {
+      "id": "69594794aa703b8f28b8f766",
+      "name": "Alvina Gül Suyu",
+      "barcode": "8699868710200",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594707aa703b8f28b8f765": {
+      "id": "69594707aa703b8f28b8f765",
+      "name": "Feride Talk Pudrası",
+      "barcode": "8695357010202",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594649aa703b8f28b8f764": {
+      "id": "69594649aa703b8f28b8f764",
+      "name": "Çağla Beyaz Zambak Kolonyası",
+      "barcode": "8699156120117",
+      "originalImagePath": "uploads/products/69b7e1911110462e323f6717.webp",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695945dbaa703b8f28b8f763": {
+      "id": "695945dbaa703b8f28b8f763",
+      "name": "Crazy Sport Saç Jölesi",
+      "barcode": "8690937010665",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594590aa703b8f28b8f762": {
+      "id": "69594590aa703b8f28b8f762",
+      "name": "Crazy Saç Jölesi",
+      "barcode": "8690937010689",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594545aa703b8f28b8f761": {
+      "id": "69594545aa703b8f28b8f761",
+      "name": "Gold Secret Süper Max ",
+      "barcode": "8699952310033",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959450eaa703b8f28b8f760": {
+      "id": "6959450eaa703b8f28b8f760",
+      "name": "Bonhair Saç Jölesi",
+      "barcode": "8690021208091",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959443faa703b8f28b8f75f": {
+      "id": "6959443faa703b8f28b8f75f",
+      "name": "Derby Tek Bıçak 13'lü Paket",
+      "barcode": "8690885230627",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695943cfaa703b8f28b8f75e": {
+      "id": "695943cfaa703b8f28b8f75e",
+      "name": "Hair Spray Morfose",
+      "barcode": "8698655380046",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594344aa703b8f28b8f75d": {
+      "id": "69594344aa703b8f28b8f75d",
+      "name": "Duru Kolonya Bodrum Mandalinası",
+      "barcode": "8690506549831",
+      "originalImagePath": "uploads/products/69b7e1ae1110462e323f6718.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959430caa703b8f28b8f75c": {
+      "id": "6959430caa703b8f28b8f75c",
+      "name": "Idil Baby Care",
+      "barcode": "8691762111985",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695942b6aa703b8f28b8f75b": {
+      "id": "695942b6aa703b8f28b8f75b",
+      "name": "Limon Kolonyası",
+      "barcode": "8697463247824",
+      "originalImagePath": "uploads/products/69b7e1ca1110462e323f6719.jpeg",
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594267aa703b8f28b8f75a": {
+      "id": "69594267aa703b8f28b8f75a",
+      "name": "Dalin Bebek Şampuanı  200 Ml",
+      "barcode": "8690605061050",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959422faa703b8f28b8f759": {
+      "id": "6959422faa703b8f28b8f759",
+      "name": "Ipek Men Formula",
+      "barcode": "3600551159904",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695941f4aa703b8f28b8f758": {
+      "id": "695941f4aa703b8f28b8f758",
+      "name": "Ipek Yağ Hazinesi",
+      "barcode": "3600551152455",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695941c2aa703b8f28b8f757": {
+      "id": "695941c2aa703b8f28b8f757",
+      "name": "Ipek Mentol",
+      "barcode": "3600551152400",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959413aaa703b8f28b8f756": {
+      "id": "6959413aaa703b8f28b8f756",
+      "name": "Orkid Ultra Kanatlı Ultra Gece Ve Gündüz",
+      "barcode": "4015400041504",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695940d7aa703b8f28b8f755": {
+      "id": "695940d7aa703b8f28b8f755",
+      "name": "Ipek Menekşe ",
+      "barcode": "3600551152448",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "6959405faa703b8f28b8f754": {
+      "id": "6959405faa703b8f28b8f754",
+      "name": "Ipek Saç Kremi",
+      "barcode": "3600551152486",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69594022aa703b8f28b8f753": {
+      "id": "69594022aa703b8f28b8f753",
+      "name": "Orkid Ultra Gündüz",
+      "barcode": "8001841114767",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69593f93aa703b8f28b8f752": {
+      "id": "69593f93aa703b8f28b8f752",
+      "name": "Ipek Kepeğe Karşı",
+      "barcode": "3600551057965",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69593eebaa703b8f28b8f751": {
+      "id": "69593eebaa703b8f28b8f751",
+      "name": "Saf Ipek Özü",
+      "barcode": "3600551126029",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69593e7faa703b8f28b8f750": {
+      "id": "69593e7faa703b8f28b8f750",
+      "name": "Pantene Güç Ve Parlaklık",
+      "barcode": "8006540476154",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69593e46aa703b8f28b8f74f": {
+      "id": "69593e46aa703b8f28b8f74f",
+      "name": "Pantene Nem Terapisi",
+      "barcode": "8700216557016",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69593e17aa703b8f28b8f74e": {
+      "id": "69593e17aa703b8f28b8f74e",
+      "name": "Pantene Dökülme Karşıtı 3ü 1 Arada",
+      "barcode": "8700216557146",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69593dd2aa703b8f28b8f74d": {
+      "id": "69593dd2aa703b8f28b8f74d",
+      "name": "Pantene Onarıcı Ve Koruyucu Pro-v ",
+      "barcode": "8700216084352",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69593d82aa703b8f28b8f74c": {
+      "id": "69593d82aa703b8f28b8f74c",
+      "name": "Pantene Onarici Ve Koruyucu",
+      "barcode": "8700216422284",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69593d07aa703b8f28b8f74b": {
+      "id": "69593d07aa703b8f28b8f74b",
+      "name": "Heald Shoulders Ekstra Hacim ",
+      "barcode": "8700216259903",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69593bf2aa703b8f28b8f74a": {
+      "id": "69593bf2aa703b8f28b8f74a",
+      "name": " Elidor Kepeğe Karşı Etkili",
+      "barcode": "8683130049402",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69593b88aa703b8f28b8f749": {
+      "id": "69593b88aa703b8f28b8f749",
+      "name": "Heald Shoulders Supreme Arındırıcı Ve Besleyeci",
+      "barcode": "8700216260251",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69593b50aa703b8f28b8f748": {
+      "id": "69593b50aa703b8f28b8f748",
+      "name": "Elidor Güçlü Ve Parlak Saçlar",
+      "barcode": "8683130108604",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69593b0baa703b8f28b8f747": {
+      "id": "69593b0baa703b8f28b8f747",
+      "name": "Elidor Sac Dökülme Karşı",
+      "barcode": "8683130108826",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69593acfaa703b8f28b8f746": {
+      "id": "69593acfaa703b8f28b8f746",
+      "name": "Heald Shoulders Arındırma Ve Parlaklık",
+      "barcode": "8700216661751",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69593a88aa703b8f28b8f745": {
+      "id": "69593a88aa703b8f28b8f745",
+      "name": "Clear Women Nem Terapisi",
+      "barcode": "8683130040799",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "695939d1aa703b8f28b8f743": {
+      "id": "695939d1aa703b8f28b8f743",
+      "name": "Heald Shoulders  Kepeksiz",
+      "barcode": "8700216260213",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69593973aa703b8f28b8f742": {
+      "id": "69593973aa703b8f28b8f742",
+      "name": "Clear Women Komple Bakım",
+      "barcode": "8683130082690",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "69593919aa703b8f28b8f741": {
+      "id": "69593919aa703b8f28b8f741",
+      "name": "Clear Men Yoğun Arındırıcı",
+      "barcode": "8683130040850",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "694d46da76235cb975d65de5": {
+      "id": "694d46da76235cb975d65de5",
+      "name": "Kaşar Peyniri 400g",
+      "barcode": "8690767671029",
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    },
+    "694b1b406c0744ee54c57936": {
+      "id": "694b1b406c0744ee54c57936",
+      "name": "Bebek Bezi",
+      "barcode": null,
+      "originalImagePath": null,
+      "backedUpAt": "2026-11-30T15:14:02.311Z"
+    }
+  }
+}

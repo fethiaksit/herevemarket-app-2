@@ -11,6 +11,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { ProductImage } from "../../components/product/ProductImage";
 import { Button } from "../../components/ui/Button";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { PriceText } from "../../components/ui/PriceText";
@@ -71,11 +72,12 @@ export const CartTabScreen: React.FC = () => {
         style={[styles.itemCard, SHADOWS.xs]}
       >
         <View style={styles.itemImageBox}>
-          {item.image ? (
-            <Image source={{ uri: item.image }} style={styles.itemImage} resizeMode="contain" />
-          ) : (
-            <Image source={fallbackLogo} style={styles.placeholderLogo} resizeMode="contain" />
-          )}
+          <ProductImage
+            imagePath={liveProduct?.imagePath}
+            imageUrl={item.image || liveProduct?.image}
+            productName={item.title}
+            variant="thumb"
+          />
         </View>
 
         <View style={styles.itemBody}>

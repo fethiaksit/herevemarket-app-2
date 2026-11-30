@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { ProductCard } from "../components/product/ProductCard";
+import { ProductImage } from "../components/product/ProductImage";
 import { Button } from "../components/ui/Button";
 import { PriceText } from "../components/ui/PriceText";
 import { QuantitySelector } from "../components/ui/QuantitySelector";
@@ -105,13 +106,12 @@ export const ProductDetailScreen: React.FC<Props> = ({ navigation, route }) => {
       >
         {/* Hero Image Showcase */}
         <View style={styles.heroImageCard}>
-          {resolvedImage ? (
-            <Image source={{ uri: resolvedImage }} style={styles.heroImage} resizeMode="contain" />
-          ) : (
-            <View style={styles.placeholderWrap}>
-              <Image source={fallbackLogo} style={styles.placeholderLogo} resizeMode="contain" />
-            </View>
-          )}
+          <ProductImage
+            imagePath={product.imagePath}
+            imageUrl={product.image || product.imageUrl}
+            productName={product.name}
+            variant="detail"
+          />
 
           {hasPriceDiscount && discountPercent > 0 ? (
             <View style={styles.discountBannerPill}>
