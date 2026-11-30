@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.borderLight,
   },
   outOfStockOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(255,255,255,0.65)",
     alignItems: "center",
     justifyContent: "center",

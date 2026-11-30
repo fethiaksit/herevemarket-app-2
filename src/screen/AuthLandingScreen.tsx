@@ -1,39 +1,60 @@
 import React from "react";
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Button } from "../components/ui/Button";
 import { useAuth } from "../context/AuthContext";
-import { AuthStackParamList } from "../navigation/types";
 import { ROUTES } from "../navigation/routes";
-import AppHeader from "../components/AppHeader";
+import { MainStackParamList } from "../navigation/types";
+import { COLORS, RADIUS, SHADOWS, SPACING } from "../theme";
 
-export type AuthLandingProps = NativeStackScreenProps<AuthStackParamList, "AuthLanding">;
+const logoImg = require("../../assets/newlogo1.png");
 
-export default function AuthLandingScreen({ navigation }: AuthLandingProps) {
-  const { continueAsGuest, loading } = useAuth();
+type Props = NativeStackScreenProps<MainStackParamList, typeof ROUTES.AUTH_LANDING>;
+
+export default function AuthLandingScreen({ navigation }: Props) {
+  const { continueAsGuest } = useAuth();
 
   const handleGuest = async () => {
     await continueAsGuest();
+    navigation.reset({ index: 0, routes: [{ name: ROUTES.HOME }] });
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["bottom"]}>
-      <AppHeader title="Hereve Market" showBack={false} />
+    <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <Text style={styles.title}>Hereve Market</Text>
-        <Text style={styles.subtitle}>Hemen giriş yapın veya üye olmadan devam edin.</Text>
+        <View style={[styles.logoBox, SHADOWS.md]}>
+          <Image source={logoImg} style={styles.logo} resizeMode="contain" />
+        </View>
+        <Text style={styles.title}>Her Eve Market</Text>
+        <Text style={styles.subtitle}>
+          Taze market ürünleri, gerçek kampanyalar ve kapıda ödeme kolaylığıyla dakikalar içinde kapınızda.
+        </Text>
 
-        <TouchableOpacity style={styles.primaryButton} onPress={() => navigation.navigate(ROUTES.LOGIN)}>
-          <Text style={styles.primaryButtonText}>Giriş Yap</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.secondaryButton} onPress={() => navigation.navigate(ROUTES.REGISTER)}>
-          <Text style={styles.secondaryButtonText}>Üye Ol</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.ghostButton} onPress={handleGuest}>
-          <Text style={styles.ghostButtonText}>Üye Olmadan Devam Et</Text>
-        </TouchableOpacity>
-
-        {loading ? <ActivityIndicator style={styles.spinner} /> : null}
+        <View style={[styles.card, SHADOWS.sm]}>
+          <Button
+            title="Giriş Yap"
+            icon="log-in-outline"
+            size="lg"
+            onPress={() => navigation.navigate(ROUTES.LOGIN)}
+          />
+          <Button
+            title="Yeni Hesap Oluştur"
+            icon="person-add-outline"
+            variant="secondary"
+            size="lg"
+            onPress={() => navigation.navigate(ROUTES.REGISTER)}
+            style={{ marginTop: 12 }}
+          />
+          <Button
+            title="Misafir Olarak Devam Et"
+            icon="storefront-outline"
+            variant="outline"
+            size="md"
+            onPress={handleGuest}
+            style={{ marginTop: 12 }}
+          />
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -42,58 +63,48 @@ export default function AuthLandingScreen({ navigation }: AuthLandingProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f6f7fb",
+    backgroundColor: COLORS.background,
   },
   content: {
     flex: 1,
-    paddingHorizontal: 24,
     alignItems: "center",
     justifyContent: "center",
+    paddingHorizontal: SPACING.lg,
+  },
+  logoBox: {
+    width: 132,
+    height: 72,
+    borderRadius: RADIUS.xl,
+    backgroundColor: COLORS.primary,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 14,
+    marginBottom: SPACING.md,
+  },
+  logo: {
+    width: "100%",
+    height: "75%",
   },
   title: {
-    fontSize: 28,
-    fontWeight: "700",
-    marginBottom: 8,
-    color: "#1F2937",
+    fontSize: 26,
+    fontWeight: "800",
+    color: COLORS.text,
   },
   subtitle: {
     fontSize: 14,
-    color: "#6B7280",
+    color: COLORS.textSecondary,
     textAlign: "center",
-    marginBottom: 32,
+    lineHeight: 20,
+    marginTop: 8,
+    marginBottom: SPACING.xl,
+    maxWidth: 310,
   },
-  primaryButton: {
-    backgroundColor: "#004AAD",
-    paddingVertical: 14,
-    borderRadius: 10,
+  card: {
     width: "100%",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  primaryButtonText: {
-    color: "#fff",
-    fontWeight: "600",
-  },
-  secondaryButton: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.xl,
+    padding: SPACING.lg,
     borderWidth: 1,
-    borderColor: "#004AAD",
-    paddingVertical: 14,
-    borderRadius: 10,
-    width: "100%",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  secondaryButtonText: {
-    color: "#004AAD",
-    fontWeight: "600",
-  },
-  ghostButton: {
-    paddingVertical: 12,
-  },
-  ghostButtonText: {
-    color: "#6B7280",
-  },
-  spinner: {
-    marginTop: 16,
+    borderColor: COLORS.borderLight,
   },
 });

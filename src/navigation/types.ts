@@ -15,3 +15,11 @@ export type MainStackParamList = {
   Login: { prefillEmail?: string } | undefined;
   Register: undefined;
 };
+
+export type RootStackParamList = MainStackParamList & {
+  CategoryProducts: {
+    categoryId: string;
+    categoryName: string;
+    products: ProductDto[];
+  };
+};

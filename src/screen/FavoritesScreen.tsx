@@ -1,89 +1,111 @@
-import React, { useCallback } from "react";
-import { ActivityIndicator, Alert, FlatList, Image, Text, TouchableOpacity, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import React from "react";
+import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useCart } from "../hooks/useCart";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { ProductCard } from "../components/product/ProductCard";
+import { EmptyState } from "../components/ui/EmptyState";
+import { ScreenHeader } from "../components/ui/ScreenHeader";
+import { ProductGridSkeleton } from "../components/ui/Skeleton";
+import { useAuth } from "../context/AuthContext";
 import { useFavorites } from "../context/FavoritesContext";
-import { styles } from "../screens/styles";
-import AppHeader from "../components/AppHeader";
-import { THEME } from "../constants/theme";
-import { MainStackParamList } from "../navigation/types";
 import { ROUTES } from "../navigation/routes";
-import { formatPrice } from "../utils/cartPrice";
-import { buildImageUrl } from "../utils/buildImageUrl";
-import { getEffectivePrice } from "../utils/getEffectivePrice";
-import { ProductDto } from "../services/api/products";
+import { MainStackParamList } from "../navigation/types";
+import { useCatalog } from "../store/CatalogStore";
+import { COLORS, SPACING } from "../theme";
 
-type Navigation = NativeStackNavigationProp<MainStackParamList>;
+type Nav = NativeStackNavigationProp<MainStackParamList>;
 
 export default function FavoritesScreen() {
-  const navigation = useNavigation<Navigation>();
-  const { favorites, loading, toggleFavorite } = useFavorites();
-  const { increase, decrease, getQuantity } = useCart();
+  const navigation = useNavigation<Nav>();
+  const { token } = useAuth();
+  const { favorites, loading, refreshFavorites } = useFavorites();
+  const { setActiveTab } = useCatalog();
 
-  const handleToggle = useCallback(async (product: ProductDto) => {
-    const result = await toggleFavorite(product);
-    if (result.error) {
-      Alert.alert("Favoriler", result.error);
-    }
-  }, [toggleFavorite]);
+  if (!token) {
+    return (
+      <View style={styles.container}>
+        <ScreenHeader title="Favorilerim" showBack variant="primary" />
+        <View style={styles.centerWrap}>
+          <EmptyState
+            icon="heart-outline"
+            title="Favoriler İçin Giriş Yapın"
+            description="Sevdiğiniz ürünleri favorilerinize eklemek ve her zaman hızlıca ulaşmak için giriş yapın."
+            actionTitle="Giriş Yap"
+            onAction={() => navigation.navigate(ROUTES.LOGIN)}
+          />
+        </View>
+      </View>
+    );
+  }
 
   return (
-    <SafeAreaView style={styles.container} edges={["bottom"]}>
-      <AppHeader title="Favoriler" />
-
-      {loading ? <ActivityIndicator size="small" color={THEME.primary} style={{ marginTop: 20 }} /> : null}
-
-      {!loading && favorites.length === 0 ? (
-        <View style={styles.emptyStateContainer}>
-          <Text style={styles.emptyStateTitle}>Henüz favorin yok</Text>
-          <TouchableOpacity style={[styles.primaryButton, { marginTop: 16, paddingHorizontal: 20 }]} onPress={() => navigation.navigate(ROUTES.HOME)}>
-            <Text style={styles.primaryButtonText}>Ana Sayfaya Dön</Text>
-          </TouchableOpacity>
-        </View>
-      ) : null}
-
-      <FlatList
-        data={favorites}
-        numColumns={2}
-        columnWrapperStyle={favorites.length > 1 ? styles.gridContainer : undefined}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 100 }}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => {
-          const qty = getQuantity(item.id);
-          const imageUrl = item.imagePath ? buildImageUrl(item.imagePath) : item.image ?? "";
-
-          return (
-            <View style={styles.productCard}>
-              <View style={styles.productImageContainer}>
-                <TouchableOpacity onPress={() => handleToggle(item)} style={styles.favoriteButton}>
-                  <Ionicons name="heart" size={20} color={THEME.danger} />
-                </TouchableOpacity>
-                {imageUrl ? <Image source={{ uri: imageUrl }} style={styles.productImage} /> : null}
-              </View>
-              <View style={styles.productInfoContainer}>
-                <Text style={styles.productName} numberOfLines={2}>{item.name}</Text>
-                <View style={styles.productBottomRow}>
-                  <Text style={styles.productPrice}>{formatPrice(getEffectivePrice(item))}</Text>
-                  {qty === 0 ? (
-                    <TouchableOpacity style={styles.addButton} onPress={() => increase({ productId: item.id, title: item.name, unitPrice: getEffectivePrice(item) })}>
-                      <Text style={styles.addButtonText}>EKLE</Text>
-                    </TouchableOpacity>
-                  ) : (
-                    <View style={styles.counterContainer}>
-                      <TouchableOpacity onPress={() => decrease(item.id)} style={styles.counterBtn}><Text style={styles.counterBtnText}>-</Text></TouchableOpacity>
-                      <Text style={styles.counterValue}>{qty}</Text>
-                      <TouchableOpacity onPress={() => increase({ productId: item.id, title: item.name, unitPrice: getEffectivePrice(item) })} style={styles.counterBtn}><Text style={styles.counterBtnText}>+</Text></TouchableOpacity>
-                    </View>
-                  )}
-                </View>
-              </View>
-            </View>
-          );
-        }}
+    <View style={styles.container}>
+      <ScreenHeader
+        title="Favorilerim"
+        subtitle={favorites.length > 0 ? `${favorites.length} kayıtlı ürün` : undefined}
+        showBack
+        variant="primary"
       />
-    </SafeAreaView>
+
+      {loading && favorites.length === 0 ? (
+        <View style={{ paddingTop: SPACING.md }}>
+          <ProductGridSkeleton count={4} />
+        </View>
+      ) : (
+        <FlatList
+          data={favorites}
+          numColumns={2}
+          keyExtractor={(item) => item.id}
+          columnWrapperStyle={styles.gridRow}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={loading}
+              onRefresh={refreshFavorites}
+              tintColor={COLORS.primary}
+            />
+          }
+          renderItem={({ item }) => (
+            <ProductCard
+              product={item}
+              onPress={(p) => navigation.navigate(ROUTES.PRODUCT_DETAIL, { product: p })}
+              onAuthRequired={() => navigation.navigate(ROUTES.LOGIN)}
+            />
+          )}
+          ListEmptyComponent={
+            <EmptyState
+              icon="heart-outline"
+              title="Henüz Favori Ürününüz Yok"
+              description="Ürün kartlarının sağ üst köşesindeki kalp ikonuna dokunarak sevdiğiniz ürünleri buraya ekleyebilirsiniz."
+              actionTitle="Ürünleri Keşfet"
+              onAction={() => {
+                setActiveTab("home");
+                navigation.navigate(ROUTES.HOME);
+              }}
+            />
+          }
+        />
+      )}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  centerWrap: {
+    flex: 1,
+    justifyContent: "center",
+  },
+  gridRow: {
+    justifyContent: "space-between",
+    paddingHorizontal: SPACING.md,
+  },
+  listContent: {
+    paddingTop: SPACING.md,
+    paddingBottom: 40,
+  },
+});

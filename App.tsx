@@ -1,8 +1,10 @@
 import React, { useEffect } from "react";
-import RootNavigator from "./src/navigation/RootNavigator";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider } from "./src/context/AuthContext";
 import { FavoritesProvider } from "./src/context/FavoritesContext";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import RootNavigator from "./src/navigation/RootNavigator";
+import { CartProvider } from "./src/store/CartStore";
+import { CatalogProvider } from "./src/store/CatalogStore";
 import { sanitizeCardStorage } from "./src/utils/sanitizeStorage";
 
 export default function App() {
@@ -15,9 +17,13 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <FavoritesProvider>
-          <RootNavigator />
-        </FavoritesProvider>
+        <CartProvider>
+          <FavoritesProvider>
+            <CatalogProvider>
+              <RootNavigator />
+            </CatalogProvider>
+          </FavoritesProvider>
+        </CartProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );

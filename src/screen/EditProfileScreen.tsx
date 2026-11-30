@@ -1,19 +1,21 @@
-import React, { useCallback, useMemo, useState } from "react";
-import { Alert, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import AppHeader from "../components/AppHeader";
-import { useAuth } from "../context/AuthContext";
-import { styles as sharedStyles } from "../screens/styles";
-import { THEME } from "../constants/theme";
-import { updateCurrentUserProfile } from "../services/api/auth";
+import React, { useCallback, useState } from "react";
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useNavigation } from "@react-navigation/native";
-
-type FormErrors = {
-  name?: string;
-  phone?: string;
-};
-
-const EMAIL_EDITABLE = false;
+import { Button } from "../components/ui/Button";
+import { Input } from "../components/ui/Input";
+import { ScreenHeader } from "../components/ui/ScreenHeader";
+import { useAuth } from "../context/AuthContext";
+import { updateCurrentUserProfile } from "../services/api/auth";
+import { normalizeApiError } from "../services/api/client";
+import { COLORS, RADIUS, SHADOWS, SPACING } from "../theme";
 
 function normalizePhone(input: string) {
   return input.replace(/\D+/g, "");
@@ -21,119 +23,122 @@ function normalizePhone(input: string) {
 
 export default function EditProfileScreen() {
   const navigation = useNavigation();
-  const { user, token, isGuest, refreshUser } = useAuth();
+  const { user, token, refreshUser } = useAuth();
   const [name, setName] = useState(user?.name ?? "");
   const [phone, setPhone] = useState(user?.phone ?? "");
   const [email] = useState(user?.email ?? "");
-  const [errors, setErrors] = useState<FormErrors>({});
+  const [errors, setErrors] = useState<{ name?: string; phone?: string }>({});
   const [saving, setSaving] = useState(false);
 
-  const shouldBlock = useMemo(() => !token || isGuest, [token, isGuest]);
-
   const validate = useCallback(() => {
-    const nextErrors: FormErrors = {};
-    const trimmedName = name.trim();
-    const normalizedPhone = normalizePhone(phone);
-
-    if (!trimmedName) {
-      nextErrors.name = "Ad Soyad boş olamaz.";
+    const next: { name?: string; phone?: string } = {};
+    if (!name.trim()) {
+      next.name = "Ad Soyad boş bırakılamaz.";
     }
-
-    if (normalizedPhone.length < 10) {
-      nextErrors.phone = "Telefon en az 10 haneli olmalıdır.";
+    const digits = normalizePhone(phone);
+    if (digits.length < 10) {
+      next.phone = "Telefon numarası en az 10 haneli olmalıdır.";
     }
-
-    setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
+    setErrors(next);
+    return Object.keys(next).length === 0;
   }, [name, phone]);
 
-  const handleSave = useCallback(async () => {
-    if (shouldBlock) {
-      Alert.alert("Giriş Gerekli", "Profil düzenlemek için giriş yapmalısınız.");
-      navigation.goBack();
-      return;
-    }
-
-    if (!validate()) {
-      return;
-    }
-
+  const handleSave = async () => {
+    if (!token || !validate()) return;
     setSaving(true);
     try {
-      const payload: { name: string; phone: string; email?: string } = {
-        name: name.trim(),
-        phone: normalizePhone(phone),
-      };
-
-      if (EMAIL_EDITABLE) {
-        payload.email = email.trim();
-      }
-
-      await updateCurrentUserProfile(payload, token);
+      await updateCurrentUserProfile(
+        {
+          name: name.trim(),
+          phone: normalizePhone(phone),
+        },
+        token
+      );
       await refreshUser();
-      Alert.alert("Başarılı", "Profil güncellendi");
+      Alert.alert("Başarılı", "Profil bilgileriniz güncellendi.");
       navigation.goBack();
-    } catch (error) {
-      Alert.alert("Hata", "Güncelleme başarısız. Lütfen tekrar deneyin.");
+    } catch (err) {
+      const normalized = normalizeApiError(err);
+      Alert.alert("Hata", normalized.message || "Profil güncellenemedi.");
     } finally {
       setSaving(false);
     }
-  }, [shouldBlock, validate, name, phone, email, token, refreshUser, navigation]);
-
-  React.useEffect(() => {
-    if (shouldBlock) {
-      Alert.alert("Giriş Gerekli", "Profil düzenlemek için giriş yapmalısınız.", [{ text: "Tamam", onPress: () => navigation.goBack() }]);
-    }
-  }, [shouldBlock, navigation]);
+  };
 
   return (
-    <SafeAreaView style={sharedStyles.container} edges={["bottom"]}>
-      <AppHeader title="Profil Düzenle" showBack />
-      <ScrollView contentContainerStyle={sharedStyles.scrollContent}>
-        <View style={sharedStyles.summaryCard}>
-          <Text style={sharedStyles.summarySectionTitle}>Hesap Bilgileri</Text>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <ScreenHeader title="Profili Düzenle" showBack variant="primary" />
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={[styles.card, SHADOWS.xs]}>
+          <Text style={styles.sectionTitle}>Kişisel Bilgiler</Text>
 
-          <Text style={sharedStyles.inputLabel}>Ad Soyad</Text>
-          <TextInput
+          <Input
+            label="Ad Soyad"
+            leftIcon="person-outline"
             value={name}
             onChangeText={setName}
-            style={sharedStyles.input}
-            placeholder="Ad Soyad"
+            error={errors.name}
             editable={!saving}
           />
-          {errors.name ? <Text style={sharedStyles.errorText}>{errors.name}</Text> : null}
 
-          <Text style={sharedStyles.inputLabel}>Telefon</Text>
-          <TextInput
-            value={phone}
-            onChangeText={(text) => setPhone(normalizePhone(text))}
-            style={sharedStyles.input}
-            placeholder="Telefon"
+          <Input
+            label="Cep Telefonu"
+            leftIcon="call-outline"
             keyboardType="phone-pad"
             maxLength={11}
+            value={phone}
+            onChangeText={(t) => setPhone(normalizePhone(t))}
+            error={errors.phone}
             editable={!saving}
           />
-          {errors.phone ? <Text style={sharedStyles.errorText}>{errors.phone}</Text> : null}
 
-          <Text style={sharedStyles.inputLabel}>E-posta</Text>
-          <TextInput
+          <Input
+            label="E-posta Adresi"
+            leftIcon="mail-outline"
             value={email}
-            style={[sharedStyles.input, !EMAIL_EDITABLE ? { backgroundColor: THEME.background } : null]}
-            placeholder="E-posta"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            editable={EMAIL_EDITABLE && !saving}
+            editable={false}
+            helperText="Güvenliğiniz için kayıtlı e-posta adresi değiştirilemez."
+          />
+
+          <Button
+            title="Değişiklikleri Kaydet"
+            icon="checkmark-circle-outline"
+            loading={saving}
+            onPress={handleSave}
+            size="lg"
+            style={{ marginTop: 8 }}
           />
         </View>
-
-        <TouchableOpacity
-          style={[sharedStyles.primaryButton, (saving || shouldBlock) ? sharedStyles.disabledButton : null]}
-          onPress={handleSave}
-          disabled={saving || shouldBlock}
-        >
-          <Text style={sharedStyles.primaryButtonText}>{saving ? "Kaydediliyor..." : "Kaydet"}</Text>
-        </TouchableOpacity>
       </ScrollView>
-    </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  scrollContent: {
+    padding: SPACING.md,
+  },
+  card: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.lg,
+    padding: SPACING.lg,
+    borderWidth: 1,
+    borderColor: COLORS.borderLight,
+  },
+  sectionTitle: {
+    fontSize: 17,
+    fontWeight: "800",
+    color: COLORS.text,
+    marginBottom: SPACING.md,
+  },
+});

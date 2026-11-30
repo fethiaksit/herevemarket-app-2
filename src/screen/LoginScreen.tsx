@@ -1,192 +1,311 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Button } from "../components/ui/Button";
+import { Input } from "../components/ui/Input";
+import { ScreenHeader } from "../components/ui/ScreenHeader";
 import { useAuth } from "../context/AuthContext";
-import { MainStackParamList } from "../navigation/types";
 import { ROUTES } from "../navigation/routes";
-import AppHeader from "../components/AppHeader";
+import { MainStackParamList } from "../navigation/types";
+import { COLORS, RADIUS, SHADOWS, SPACING } from "../theme";
 
-export type LoginScreenProps = NativeStackScreenProps<MainStackParamList, typeof ROUTES.LOGIN>;
+const logoImg = require("../../assets/newlogo1.png");
+
+export type LoginScreenProps = NativeStackScreenProps<
+  MainStackParamList,
+  typeof ROUTES.LOGIN
+>;
 
 export default function LoginScreen({ navigation, route }: LoginScreenProps) {
-  const { login, loading, token, authChecked } = useAuth();
+  const { login, continueAsGuest, loading, token, authChecked } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [emailError, setEmailError] = useState<string | undefined>();
+  const [passwordError, setPasswordError] = useState<string | undefined>();
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [prefillNotice, setPrefillNotice] = useState("");
-  const handledInitialAuthRedirect = useRef(false);
-
-  const isSubmitDisabled = useMemo(() => loading, [loading]);
-
-  const handleBackHome = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-      return;
-    }
-
-    (navigation as any).navigate(ROUTES.HOME);
-  };
-
-  const handleSubmit = async () => {
-    if (!email.trim() || !password.trim()) {
-      Alert.alert("Eksik bilgi", "Lütfen e-posta ve şifre alanlarını doldurun.");
-      return;
-    }
-
-    const result = await login(email.trim(), password);
-
-    if (result.ok) {
-      navigation.reset({
-        index: 0,
-        routes: [{ name: ROUTES.HOME }],
-      });
-      return;
-    }
-
-    const normalized = result.message.toLowerCase();
-    const isInvalidCredentials =
-      result.status === 401 ||
-      result.status === 403 ||
-      normalized.includes("invalid credentials") ||
-      normalized.includes("wrong password");
-
-    if (isInvalidCredentials) {
-      Alert.alert("Giriş başarısız", "E-posta veya şifre hatalı.");
-      return;
-    }
-
-    Alert.alert("Giriş başarısız", result.message || "Giriş sırasında bir hata oluştu.");
-  };
+  const handledInitialRedirect = useRef(false);
 
   useEffect(() => {
-    if (!authChecked || handledInitialAuthRedirect.current) {
-      return;
-    }
-
-    handledInitialAuthRedirect.current = true;
+    if (!authChecked || handledInitialRedirect.current) return;
+    handledInitialRedirect.current = true;
     if (token) {
-      navigation.reset({
-        index: 0,
-        routes: [{ name: ROUTES.HOME }],
-      });
+      navigation.reset({ index: 0, routes: [{ name: ROUTES.HOME }] });
     }
   }, [authChecked, navigation, token]);
 
   useEffect(() => {
     const prefillEmail = route.params?.prefillEmail?.trim();
-
-    if (!prefillEmail) {
+    if (prefillEmail) {
+      setEmail(prefillEmail);
+      setPrefillNotice("Hesabınız oluşturuldu. Şifrenizle giriş yapabilirsiniz.");
+    } else {
       setPrefillNotice("");
+    }
+  }, [route.params?.prefillEmail]);
+
+  const validate = () => {
+    let valid = true;
+    setEmailError(undefined);
+    setPasswordError(undefined);
+    setSubmitError(null);
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setEmailError("E-posta adresinizi girin.");
+      valid = false;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setEmailError("Geçerli bir e-posta adresi girin.");
+      valid = false;
+    }
+
+    if (!password) {
+      setPasswordError("Şifrenizi girin.");
+      valid = false;
+    }
+
+    return valid;
+  };
+
+  const handleSubmit = async () => {
+    if (!validate()) return;
+
+    const result = await login(email.trim(), password);
+    if (result.ok) {
+      navigation.reset({ index: 0, routes: [{ name: ROUTES.HOME }] });
       return;
     }
 
-    setEmail(prefillEmail);
-    setPrefillNotice("Şimdi giriş yap");
-  }, [route.params?.prefillEmail]);
+    const lower = (result.message || "").toLowerCase();
+    if (
+      result.status === 401 ||
+      result.status === 403 ||
+      lower.includes("invalid credentials") ||
+      lower.includes("wrong password")
+    ) {
+      setSubmitError("E-posta adresi veya şifre hatalı. Lütfen kontrol edip tekrar deneyin.");
+      return;
+    }
+
+    setSubmitError(result.message || "Giriş yapılırken bir hata oluştu.");
+  };
+
+  const handleContinueAsGuest = async () => {
+    await continueAsGuest();
+    navigation.reset({ index: 0, routes: [{ name: ROUTES.HOME }] });
+  };
 
   return (
-    <SafeAreaView style={styles.container} edges={["bottom"]}>
-      <AppHeader title="Giriş Yap" />
-      <View style={styles.content}>
-        <View style={styles.card}>
-          <Text style={styles.title}>Giriş Yap</Text>
-          {prefillNotice ? <Text style={styles.prefillNotice}>{prefillNotice}</Text> : null}
-          <TextInput
-            style={styles.input}
-            placeholder="Email"
-            autoCapitalize="none"
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <ScreenHeader title="Giriş Yap" showBack variant="primary" />
+
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.brandHero}>
+          <View style={styles.logoBadge}>
+            <Image source={logoImg} style={styles.logo} resizeMode="contain" />
+          </View>
+          <Text style={styles.heroTitle}>Her Eve Market’e Hoş Geldiniz</Text>
+          <Text style={styles.heroSubtitle}>
+            Siparişlerinizi takip etmek, favorilerinizi kaydetmek ve hızlı adres seçimi için giriş yapın.
+          </Text>
+        </View>
+
+        <View style={[styles.formCard, SHADOWS.sm]}>
+          {prefillNotice ? (
+            <View style={styles.noticeBanner}>
+              <Text style={styles.noticeText}>{prefillNotice}</Text>
+            </View>
+          ) : null}
+
+          {submitError ? (
+            <View style={styles.errorBanner}>
+              <Text style={styles.errorBannerText}>{submitError}</Text>
+            </View>
+          ) : null}
+
+          <Input
+            label="E-posta Adresi"
+            placeholder="ornek@eposta.com"
+            leftIcon="mail-outline"
             keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
             value={email}
-            onChangeText={setEmail}
+            onChangeText={(t) => {
+              setEmail(t);
+              if (emailError) setEmailError(undefined);
+            }}
+            error={emailError}
             editable={!loading}
           />
-          <TextInput
-            style={styles.input}
-            placeholder="Şifre"
-            secureTextEntry
+
+          <Input
+            label="Şifre"
+            placeholder="Şifrenizi girin"
+            leftIcon="lock-closed-outline"
+            isPassword
             value={password}
-            onChangeText={setPassword}
+            onChangeText={(t) => {
+              setPassword(t);
+              if (passwordError) setPasswordError(undefined);
+            }}
+            error={passwordError}
             editable={!loading}
           />
-          <TouchableOpacity style={[styles.primaryButton, isSubmitDisabled && styles.primaryButtonDisabled]} onPress={handleSubmit} disabled={isSubmitDisabled}>
-            {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryButtonText}>Giriş Yap</Text>}
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.backButton} onPress={handleBackHome}>
-            <Text style={styles.backButtonText}>Ana Sayfaya Dön</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => navigation.navigate("Register")}>
-            <Text style={styles.footerText}>Hesabın yok mu? Üye ol</Text>
+
+          <Button
+            title="Giriş Yap"
+            icon="log-in-outline"
+            loading={loading}
+            onPress={handleSubmit}
+            size="lg"
+            style={{ marginTop: 4 }}
+          />
+
+          <View style={styles.orDividerRow}>
+            <View style={styles.orLine} />
+            <Text style={styles.orText}>veya</Text>
+            <View style={styles.orLine} />
+          </View>
+
+          <Button
+            title="Misafir Olarak Devam Et"
+            icon="storefront-outline"
+            variant="outline"
+            onPress={handleContinueAsGuest}
+            size="md"
+          />
+
+          <TouchableOpacity
+            onPress={() => navigation.navigate(ROUTES.REGISTER)}
+            style={styles.registerLinkWrap}
+          >
+            <Text style={styles.registerPrompt}>
+              Henüz hesabınız yok mu?{" "}
+              <Text style={styles.registerLinkBold}>Hemen Üye Olun</Text>
+            </Text>
           </TouchableOpacity>
         </View>
-      </View>
-    </SafeAreaView>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f6f7fb",
+    backgroundColor: COLORS.background,
   },
-  content: {
-    flex: 1,
+  scrollContent: {
+    padding: SPACING.md,
+    paddingBottom: 40,
+  },
+  brandHero: {
+    alignItems: "center",
+    paddingVertical: SPACING.lg,
+  },
+  logoBadge: {
+    width: 112,
+    height: 60,
+    borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.primary,
+    alignItems: "center",
     justifyContent: "center",
-  },
-  card: {
-    marginHorizontal: 20,
-    padding: 20,
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 2,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: "700",
-    marginBottom: 16,
-    color: "#1F2937",
-  },
-  prefillNotice: {
-    color: "#004AAD",
-    marginBottom: 12,
-    fontWeight: "600",
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    borderRadius: 10,
     paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginBottom: 12,
+    marginBottom: SPACING.md,
   },
-  primaryButton: {
-    backgroundColor: "#004AAD",
-    paddingVertical: 14,
-    borderRadius: 10,
-    alignItems: "center",
-    marginTop: 6,
+  logo: {
+    width: "100%",
+    height: "75%",
   },
-  primaryButtonDisabled: {
-    opacity: 0.6,
-  },
-  primaryButtonText: {
-    color: "#fff",
-    fontWeight: "600",
-  },
-  backButton: {
-    marginTop: 10,
-    paddingVertical: 10,
-    alignItems: "center",
-  },
-  backButtonText: {
-    color: "#004AAD",
-    fontWeight: "600",
-  },
-  footerText: {
+  heroTitle: {
+    fontSize: 21,
+    fontWeight: "800",
+    color: COLORS.text,
     textAlign: "center",
-    color: "#6B7280",
-    marginTop: 16,
+  },
+  heroSubtitle: {
+    fontSize: 13.5,
+    color: COLORS.textSecondary,
+    textAlign: "center",
+    lineHeight: 19,
+    marginTop: 6,
+    maxWidth: 310,
+  },
+  formCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.xl,
+    padding: SPACING.lg,
+    borderWidth: 1,
+    borderColor: COLORS.borderLight,
+  },
+  noticeBanner: {
+    backgroundColor: COLORS.primaryLight,
+    borderRadius: RADIUS.sm,
+    padding: 12,
+    marginBottom: SPACING.md,
+  },
+  noticeText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: COLORS.primary,
+  },
+  errorBanner: {
+    backgroundColor: COLORS.campaignSoft,
+    borderRadius: RADIUS.sm,
+    padding: 12,
+    marginBottom: SPACING.md,
+    borderWidth: 1,
+    borderColor: COLORS.campaignBorder,
+  },
+  errorBannerText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: COLORS.campaign,
+    lineHeight: 18,
+  },
+  orDividerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginVertical: SPACING.md,
+  },
+  orLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: COLORS.borderLight,
+  },
+  orText: {
+    marginHorizontal: 12,
+    fontSize: 12,
+    color: COLORS.textMuted,
+    fontWeight: "600",
+  },
+  registerLinkWrap: {
+    marginTop: SPACING.lg,
+    alignItems: "center",
+  },
+  registerPrompt: {
+    fontSize: 14,
+    color: COLORS.textSecondary,
+  },
+  registerLinkBold: {
+    color: COLORS.primary,
+    fontWeight: "800",
   },
 });
