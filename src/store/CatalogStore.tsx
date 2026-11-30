@@ -176,6 +176,7 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
     } catch (err) {
       const message = err instanceof Error ? err.message : "Veriler yüklenirken bir hata oluştu.";
       setError(message);
+      setCanFetchMore(false);
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
