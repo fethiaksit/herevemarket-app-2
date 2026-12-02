@@ -12,18 +12,17 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import MapView, { PROVIDER_DEFAULT, PROVIDER_GOOGLE, Region } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import { AddressMapRef, AddressMapRegion, AddressMapView } from "./AddressMapView";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { AddressPayload, getDeliveryZones } from "../../services/api/addresses";
 import {
   acquireCurrentGpsPosition,
-  isNativeGoogleMapsConfigured,
+  forwardGeocodeLocally,
   PlaceSuggestion,
   ResolvedLocationAddress,
-  resolvePlaceDetails,
   reverseGeocodeLocation,
   searchAddressSuggestions,
 } from "../../services/location/mapsService";
@@ -47,7 +46,7 @@ import {
   matchProvinceByName,
 } from "../../utils/addressHelpers";
 
-const DEFAULT_TURKEY_REGION: Region = {
+const DEFAULT_TURKEY_REGION: AddressMapRegion = {
   latitude: 41.0082,
   longitude: 28.9784,
   latitudeDelta: 0.04,
@@ -80,14 +79,13 @@ export const AddressFormModal: React.FC<Props> = ({
   onSubmit,
 }) => {
   const insets = useSafeAreaInsets();
-  const mapRef = useRef<MapView | null>(null);
+  const mapRef = useRef<AddressMapRef | null>(null);
   const reverseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const suppressNextRegionGeocodeRef = useRef(false);
   const detailManuallyEditedRef = useRef(false);
 
   const provinces = useMemo(() => getAllProvinces(), []);
-  const useGoogleProvider = useMemo(() => isNativeGoogleMapsConfigured(), []);
 
   // Structured Turkey address fields
   const [selectedProvince, setSelectedProvince] = useState<TurkeyProvince | null>(null);
@@ -103,7 +101,7 @@ export const AddressFormModal: React.FC<Props> = ({
   const [isDefault, setIsDefault] = useState(defaultIsDefault);
 
   // Map & GPS coordinates
-  const [mapRegion, setMapRegion] = useState<Region>(DEFAULT_TURKEY_REGION);
+  const [mapRegion, setMapRegion] = useState<AddressMapRegion>(DEFAULT_TURKEY_REGION);
   const [pinnedCoords, setPinnedCoords] = useState<{
     latitude: number;
     longitude: number;
@@ -335,7 +333,7 @@ export const AddressFormModal: React.FC<Props> = ({
   );
 
   const focusMapOn = useCallback((latitude: number, longitude: number, delta = 0.005) => {
-    const nextRegion: Region = {
+    const nextRegion: AddressMapRegion = {
       latitude,
       longitude,
       latitudeDelta: delta,
@@ -383,7 +381,7 @@ export const AddressFormModal: React.FC<Props> = ({
     await runReverseGeocode(mapRegion.latitude, mapRegion.longitude);
   };
 
-  const handleRegionChangeComplete = (region: Region) => {
+  const handleRegionChangeComplete = (region: AddressMapRegion) => {
     setMapRegion(region);
     if (suppressNextRegionGeocodeRef.current) {
       suppressNextRegionGeocodeRef.current = false;
@@ -404,7 +402,7 @@ export const AddressFormModal: React.FC<Props> = ({
   const handleZoom = (factor: number) => {
     const nextLatDelta = Math.max(0.001, Math.min(8, mapRegion.latitudeDelta * factor));
     const nextLngDelta = Math.max(0.001, Math.min(8, mapRegion.longitudeDelta * factor));
-    const nextRegion: Region = {
+    const nextRegion: AddressMapRegion = {
       ...mapRegion,
       latitudeDelta: nextLatDelta,
       longitudeDelta: nextLngDelta,
@@ -426,27 +424,16 @@ export const AddressFormModal: React.FC<Props> = ({
 
     setSearchingPlaces(true);
     searchTimerRef.current = setTimeout(async () => {
-      const results = await searchAddressSuggestions(text, pinnedCoords ?? mapRegion);
+      const results = await searchAddressSuggestions(text);
       setSuggestions(results);
       setSearchingPlaces(false);
-    }, 420);
+    }, 450);
   };
 
   const handleSelectSuggestion = async (item: PlaceSuggestion) => {
     setSuggestions([]);
     setSearchQuery(item.title);
     setLocationError(null);
-
-    if (item.provider === "google" && item.placeId && !isValidCoordinatePair(item.latitude, item.longitude)) {
-      setResolvingAddress(true);
-      const details = await resolvePlaceDetails(item.placeId);
-      setResolvingAddress(false);
-      if (details) {
-        focusMapOn(details.latitude, details.longitude, 0.0045);
-        applyResolvedAddress(details);
-        return;
-      }
-    }
 
     if (isValidCoordinatePair(item.latitude, item.longitude)) {
       const lat = item.latitude as number;
@@ -461,8 +448,26 @@ export const AddressFormModal: React.FC<Props> = ({
         street: item.street,
         buildingNo: item.buildingNo,
         formattedAddress: [item.title, item.subtitle].filter(Boolean).join(", "),
-        provider: item.provider,
+        provider: "native",
       });
+      return;
+    }
+
+    // Local Turkish province/district match: update pickers and optionally center map via native geocoder
+    const matchedProv = matchProvinceByName(provinces, item.city);
+    if (matchedProv) {
+      setSelectedProvince(matchedProv);
+      const provDistricts = getDistrictsForProvince(matchedProv.id);
+      const matchedDist = matchDistrictByName(provDistricts, item.district);
+      setSelectedDistrict(matchedDist ?? null);
+      setNeighborhood("");
+      detailManuallyEditedRef.current = false;
+    }
+
+    const coords = await forwardGeocodeLocally(item.title);
+    if (coords) {
+      focusMapOn(coords.latitude, coords.longitude, item.district ? 0.025 : 0.12);
+      setPinnedCoords(coords);
     }
   };
 
@@ -637,21 +642,24 @@ export const AddressFormModal: React.FC<Props> = ({
                     </View>
                   </TouchableOpacity>
                 ))}
+                {suggestions.some((s) => s.provider === "osm") ? (
+                  <View style={styles.osmAttrRow}>
+                    <Text style={styles.osmAttrText}>
+                      Arama sonuçları: © OpenStreetMap contributors
+                    </Text>
+                  </View>
+                ) : null}
               </View>
             ) : null}
           </View>
 
-          {/* Interactive Map Card */}
+          {/* Interactive Map Card (Apple Maps on iOS, OpenStreetMap on Android) */}
           <View style={[styles.mapCard, SHADOWS.sm]}>
-            <MapView
+            <AddressMapView
               ref={mapRef}
               style={styles.map}
-              provider={useGoogleProvider ? PROVIDER_GOOGLE : PROVIDER_DEFAULT}
               initialRegion={mapRegion}
               onRegionChangeComplete={handleRegionChangeComplete}
-              showsUserLocation
-              showsMyLocationButton={false}
-              rotateEnabled={false}
             />
 
             {/* Fixed Center Pin */}
@@ -709,7 +717,7 @@ export const AddressFormModal: React.FC<Props> = ({
                 <Ionicons name="locate" size={17} color={COLORS.white} />
               )}
               <Text style={styles.gpsBtnText}>
-                {locatingGps ? "Konum Alınıyor..." : "Mevcut Konumumu Kullan"}
+                {locatingGps ? "Konum Alınıyor..." : "Konumu İşaretle (GPS)"}
               </Text>
             </TouchableOpacity>
 
@@ -719,18 +727,9 @@ export const AddressFormModal: React.FC<Props> = ({
               style={[styles.pinBtn, SHADOWS.xs]}
             >
               <Ionicons name="pin" size={16} color={COLORS.primary} />
-              <Text style={styles.pinBtnText}>Konumu İşaretle</Text>
+              <Text style={styles.pinBtnText}>Pini Çözümle</Text>
             </TouchableOpacity>
           </View>
-
-          {!useGoogleProvider ? (
-            <View style={styles.infoNoteBanner}>
-              <Ionicons name="information-circle-outline" size={16} color={COLORS.primary} />
-              <Text style={styles.infoNoteText}>
-                Google Maps API anahtarı henüz tanımlanmadığı için cihazın yerleşik harita motoru kullanılıyor.
-              </Text>
-            </View>
-          ) : null}
 
           {locationNotice ? (
             <View style={styles.successBanner}>
@@ -1163,6 +1162,16 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: COLORS.textSecondary,
     marginTop: 1,
+  },
+  osmAttrRow: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: COLORS.surfaceMuted,
+  },
+  osmAttrText: {
+    fontSize: 10.5,
+    color: COLORS.textSecondary,
+    textAlign: "right",
   },
   mapCard: {
     height: 220,

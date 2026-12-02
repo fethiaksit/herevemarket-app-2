@@ -1,8 +1,6 @@
 import * as Location from "expo-location";
-import Constants from "expo-constants";
-import { Platform } from "react-native";
-import { API_BASE_URL } from "../../config/env";
-import { isGpsFixReliable, isValidCoordinatePair } from "../../utils/addressHelpers";
+import { isGpsFixReliable, isValidCoordinatePair, normalizeTurkishText } from "../../utils/addressHelpers";
+import { getAllProvinces } from "./turkeyAddressData";
 
 export type PlaceSuggestion = {
   id: string;
@@ -10,13 +8,12 @@ export type PlaceSuggestion = {
   subtitle: string;
   latitude?: number;
   longitude?: number;
-  placeId?: string;
   city?: string;
   district?: string;
   neighborhood?: string;
   street?: string;
   buildingNo?: string;
-  provider: "google" | "osm";
+  provider: "local" | "osm";
 };
 
 export type ResolvedLocationAddress = {
@@ -28,7 +25,7 @@ export type ResolvedLocationAddress = {
   street?: string;
   buildingNo?: string;
   formattedAddress?: string;
-  provider: "google" | "native" | "osm";
+  provider: "native";
 };
 
 export type GpsLocationResult =
@@ -45,22 +42,15 @@ export type GpsLocationResult =
       message: string;
     };
 
-export function isNativeGoogleMapsConfigured(): boolean {
-  const extra = Constants.expoConfig?.extra as
-    | {
-        googleMapsIosConfigured?: boolean;
-        googleMapsAndroidConfigured?: boolean;
-      }
-    | undefined;
-  if (Platform.OS === "ios") {
-    return Boolean(extra?.googleMapsIosConfigured);
-  }
-  return Boolean(extra?.googleMapsAndroidConfigured);
-}
+// In-memory caches and rate guards to avoid redundant geocoding or OSM requests
+const reverseGeocodeCache = new Map<string, ResolvedLocationAddress | null>();
+const osmSearchCache = new Map<string, PlaceSuggestion[]>();
+let lastOsmRequestAt = 0;
+const OSM_MIN_INTERVAL_MS = 1100; // Respect OpenStreetMap Nominatim 1 req/sec policy
 
 /**
  * Foreground-only GPS acquisition for address selection (never tracks in background).
- * Handles permission checks, disabled GPS services, stale/low-accuracy fixes gracefully.
+ * Handles permission checks, disabled GPS services, and stale/low-accuracy fixes gracefully.
  */
 export async function acquireCurrentGpsPosition(): Promise<GpsLocationResult> {
   try {
@@ -136,9 +126,9 @@ export async function acquireCurrentGpsPosition(): Promise<GpsLocationResult> {
 }
 
 /**
- * Reverse geocoding:
- * 1) Tries Go backend Google Geocoding proxy (`/maps/reverse-geocode`) so API keys stay server-side.
- * 2) Falls back to native iOS/Android geocoder (`Location.reverseGeocodeAsync`).
+ * Privacy-preserving native on-device reverse geocoding via Expo Location
+ * (Apple CLGeocoder on iOS / Android Geocoder on Android).
+ * Does not require any Google API key or send coordinates to unnecessary third parties.
  */
 export async function reverseGeocodeLocation(
   latitude: number,
@@ -146,129 +136,110 @@ export async function reverseGeocodeLocation(
 ): Promise<ResolvedLocationAddress | null> {
   if (!isValidCoordinatePair(latitude, longitude)) return null;
 
-  // 1) Backend Google Geocoding API proxy (server-side GOOGLE_MAPS_API_KEY)
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 5000);
-  try {
-    const res = await fetch(
-      `${API_BASE_URL}/maps/reverse-geocode?lat=${encodeURIComponent(
-        String(latitude)
-      )}&lng=${encodeURIComponent(String(longitude))}`,
-      { signal: controller.signal }
-    );
-    if (res.ok) {
-      const data = await res.json();
-      if (data && (data.city || data.district || data.formattedAddress)) {
-        return {
-          latitude,
-          longitude,
-          city: data.city || undefined,
-          district: data.district || undefined,
-          neighborhood: data.neighborhood || undefined,
-          street: data.street || undefined,
-          buildingNo: data.buildingNo || undefined,
-          formattedAddress: data.formattedAddress || undefined,
-          provider: "google",
-        };
-      }
-    }
-  } catch {
-    // Fallback to native on-device reverse geocoder
-  } finally {
-    clearTimeout(timeoutId);
+  const cacheKey = `${latitude.toFixed(4)},${longitude.toFixed(4)}`;
+  if (reverseGeocodeCache.has(cacheKey)) {
+    return reverseGeocodeCache.get(cacheKey) ?? null;
   }
 
-  // 2) Native on-device reverse geocoder (Apple CLGeocoder on iOS / Android Geocoder)
   try {
     const places = await Location.reverseGeocodeAsync({ latitude, longitude });
     const top = places?.[0];
-    if (top) {
-      const city = top.region || top.city || undefined;
-      const district = top.subregion || top.city || undefined;
-      const neighborhood = top.district || undefined;
-      const street = top.street || undefined;
-      const buildingNo =
-        top.streetNumber && /^\d+[a-zA-Z0-9/-]*$/.test(top.streetNumber.trim())
-          ? top.streetNumber.trim()
-          : undefined;
-
-      const formattedParts = [
-        neighborhood,
-        street ? `${street}${buildingNo ? ` No: ${buildingNo}` : ""}` : undefined,
-        district,
-        city,
-      ].filter(Boolean);
-
-      return {
-        latitude,
-        longitude,
-        city,
-        district: district !== city ? district : top.subregion || undefined,
-        neighborhood,
-        street,
-        buildingNo,
-        formattedAddress: top.formattedAddress || formattedParts.join(", ") || undefined,
-        provider: "native",
-      };
+    if (!top) {
+      reverseGeocodeCache.set(cacheKey, null);
+      return null;
     }
-  } catch {
-    // Ignore native geocoder errors
-  }
 
-  return null;
+    const city = top.region || top.city || undefined;
+    const rawDistrict = top.subregion || top.city || undefined;
+    const district = rawDistrict && rawDistrict !== city ? rawDistrict : top.subregion || undefined;
+    const neighborhood = top.district || undefined;
+    const street = top.street || undefined;
+    const buildingNo =
+      top.streetNumber && /^\d+[a-zA-Z0-9/-]*$/.test(top.streetNumber.trim())
+        ? top.streetNumber.trim()
+        : undefined;
+
+    const formattedParts = [
+      neighborhood,
+      street ? `${street}${buildingNo ? ` No: ${buildingNo}` : ""}` : undefined,
+      district,
+      city,
+    ].filter(Boolean);
+
+    const resolved: ResolvedLocationAddress = {
+      latitude,
+      longitude,
+      city,
+      district,
+      neighborhood,
+      street,
+      buildingNo,
+      formattedAddress: top.formattedAddress || formattedParts.join(", ") || undefined,
+      provider: "native",
+    };
+
+    reverseGeocodeCache.set(cacheKey, resolved);
+    return resolved;
+  } catch {
+    return null;
+  }
 }
 
 /**
- * Address search / Places Autocomplete:
- * 1) Tries Go backend Google Places Autocomplete proxy (`/maps/autocomplete`).
- * 2) Falls back to OpenStreetMap Nominatim Turkey search when Google Places API key is not configured.
+ * Local instant search across official 81 Turkish provinces & 973 districts (zero external traffic),
+ * combined with rate-limited, cached OpenStreetMap Nominatim lookup for street/neighborhood queries.
  */
-export async function searchAddressSuggestions(
-  query: string,
-  biasCoords?: { latitude: number; longitude: number } | null
-): Promise<PlaceSuggestion[]> {
+export async function searchAddressSuggestions(query: string): Promise<PlaceSuggestion[]> {
   const trimmed = query.trim();
   if (trimmed.length < 3) return [];
 
-  // 1) Backend Google Places proxy
-  const proxyCtrl = new AbortController();
-  const proxyTimer = setTimeout(() => proxyCtrl.abort(), 5000);
-  try {
-    const params = new URLSearchParams({ q: trimmed });
-    if (biasCoords && isValidCoordinatePair(biasCoords.latitude, biasCoords.longitude)) {
-      params.set("lat", String(biasCoords.latitude));
-      params.set("lng", String(biasCoords.longitude));
+  const normQuery = normalizeTurkishText(trimmed);
+
+  // 1) Local matches from bundled official Turkey 81 provinces & 973 districts (instant, offline)
+  const localMatches: PlaceSuggestion[] = [];
+  for (const prov of getAllProvinces()) {
+    if (normalizeTurkishText(prov.name).includes(normQuery)) {
+      localMatches.push({
+        id: `local-prov-${prov.id}`,
+        title: prov.name,
+        subtitle: "İl (Türkiye)",
+        city: prov.name,
+        provider: "local",
+      });
     }
-    const res = await fetch(`${API_BASE_URL}/maps/autocomplete?${params.toString()}`, {
-      signal: proxyCtrl.signal,
-    });
-    if (res.ok) {
-      const json = await res.json();
-      const items = Array.isArray(json?.predictions) ? json.predictions : [];
-      if (items.length > 0) {
-        return items.map((p: any, idx: number) => ({
-          id: String(p.placeId || p.id || idx),
-          placeId: p.placeId,
-          title: String(p.mainText || p.description || ""),
-          subtitle: String(p.secondaryText || p.description || ""),
-          latitude: typeof p.latitude === "number" ? p.latitude : undefined,
-          longitude: typeof p.longitude === "number" ? p.longitude : undefined,
-          city: p.city || undefined,
-          district: p.district || undefined,
-          neighborhood: p.neighborhood || undefined,
-          street: p.street || undefined,
-          buildingNo: p.buildingNo || undefined,
-          provider: "google" as const,
-        }));
+    for (const dist of prov.districts) {
+      if (normalizeTurkishText(dist.name).includes(normQuery)) {
+        localMatches.push({
+          id: `local-dist-${dist.id}`,
+          title: `${dist.name}, ${prov.name}`,
+          subtitle: `${prov.name} İlçesi`,
+          city: prov.name,
+          district: dist.name,
+          provider: "local",
+        });
       }
+      if (localMatches.length >= 4) break;
     }
-  } catch {
-    // Fall through to Nominatim Turkey search
-  } finally {
-    clearTimeout(proxyTimer);
+    if (localMatches.length >= 4) break;
   }
 
-  // 2) OpenStreetMap Nominatim Turkey structured address search
+  // Return cached OSM results if already queried
+  if (osmSearchCache.has(normQuery)) {
+    const cachedOsm = osmSearchCache.get(normQuery) ?? [];
+    return [...cachedOsm, ...localMatches].slice(0, 6);
+  }
+
+  // Only query OSM Nominatim for sufficiently specific queries (>= 4 chars) and respect 1 req/sec rate limit
+  if (trimmed.length < 4) {
+    return localMatches;
+  }
+
+  const now = Date.now();
+  if (now - lastOsmRequestAt < OSM_MIN_INTERVAL_MS) {
+    return localMatches;
+  }
+  lastOsmRequestAt = now;
+
   const osmCtrl = new AbortController();
   const osmTimer = setTimeout(() => osmCtrl.abort(), 6500);
   try {
@@ -277,7 +248,7 @@ export async function searchAddressSuggestions(
       format: "jsonv2",
       addressdetails: "1",
       countrycodes: "tr",
-      limit: "6",
+      limit: "5",
       "accept-language": "tr",
     });
     const res = await fetch(
@@ -289,11 +260,11 @@ export async function searchAddressSuggestions(
         signal: osmCtrl.signal,
       }
     );
-    if (!res.ok) return [];
+    if (!res.ok) return localMatches;
     const data = await res.json();
-    if (!Array.isArray(data)) return [];
+    if (!Array.isArray(data)) return localMatches;
 
-    return data
+    const osmResults: PlaceSuggestion[] = data
       .map((item: any, idx: number) => {
         const lat = Number(item.lat);
         const lng = Number(item.lon);
@@ -306,12 +277,14 @@ export async function searchAddressSuggestions(
         const street = addr.road || addr.pedestrian || addr.residential || undefined;
         const buildingNo = addr.house_number || undefined;
 
-        const parts = String(item.display_name || "").split(",").map((s: string) => s.trim());
+        const parts = String(item.display_name || "")
+          .split(",")
+          .map((s: string) => s.trim());
         const title = item.name || parts[0] || trimmed;
         const subtitle = parts.slice(1, 4).join(", ");
 
         return {
-          id: String(item.place_id || idx),
+          id: `osm-${item.place_id || idx}`,
           title,
           subtitle,
           latitude: Number.isFinite(lat) ? lat : undefined,
@@ -325,44 +298,33 @@ export async function searchAddressSuggestions(
         };
       })
       .filter((item) => isValidCoordinatePair(item.latitude, item.longitude));
+
+    osmSearchCache.set(normQuery, osmResults);
+    return [...osmResults, ...localMatches].slice(0, 6);
   } catch {
-    return [];
+    return localMatches;
   } finally {
     clearTimeout(osmTimer);
   }
 }
 
 /**
- * Resolves place details (coordinates + address components) for a Google Place ID via backend proxy.
+ * Forward-geocodes a province/district/address text using native on-device Expo Location
+ * so selecting a local Turkish province/district can center the map cleanly without Google APIs.
  */
-export async function resolvePlaceDetails(
-  placeId: string
-): Promise<ResolvedLocationAddress | null> {
-  if (!placeId) return null;
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 5000);
+export async function forwardGeocodeLocally(
+  query: string
+): Promise<{ latitude: number; longitude: number } | null> {
+  const trimmed = query.trim();
+  if (!trimmed) return null;
   try {
-    const res = await fetch(
-      `${API_BASE_URL}/maps/place-details?placeId=${encodeURIComponent(placeId)}`,
-      { signal: controller.signal }
-    );
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (!isValidCoordinatePair(data?.latitude, data?.longitude)) return null;
-    return {
-      latitude: data.latitude,
-      longitude: data.longitude,
-      city: data.city || undefined,
-      district: data.district || undefined,
-      neighborhood: data.neighborhood || undefined,
-      street: data.street || undefined,
-      buildingNo: data.buildingNo || undefined,
-      formattedAddress: data.formattedAddress || undefined,
-      provider: "google",
-    };
+    const results = await Location.geocodeAsync(`${trimmed}, Türkiye`);
+    const top = results?.[0];
+    if (top && isValidCoordinatePair(top.latitude, top.longitude)) {
+      return { latitude: top.latitude, longitude: top.longitude };
+    }
   } catch {
-    return null;
-  } finally {
-    clearTimeout(timeoutId);
+    // Ignore native geocode errors
   }
+  return null;
 }
