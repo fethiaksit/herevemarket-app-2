@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import {
+  Alert,
   FlatList,
   Image,
   RefreshControl,
@@ -14,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { AddressFormModal } from "../../components/address/AddressFormModal";
 import { FloatingCartBar } from "../../components/cart/FloatingCartBar";
 import { CampaignBanner } from "../../components/home/CampaignBanner";
 import { CategoryCard } from "../../components/home/CategoryCard";
@@ -27,6 +29,8 @@ import { markalar } from "../../constants/mockData";
 import { useAuth } from "../../context/AuthContext";
 import { ROUTES } from "../../navigation/routes";
 import { MainStackParamList } from "../../navigation/types";
+import { AddressPayload, createAddress } from "../../services/api/addresses";
+import { normalizeApiError } from "../../services/api/client";
 import { ProductDto } from "../../services/api/products";
 import { useCartStore } from "../../store/CartStore";
 import { useCatalog } from "../../store/CatalogStore";
@@ -50,6 +54,7 @@ export const HomeTabScreen: React.FC = () => {
     addresses,
     selectedAddress,
     setSelectedAddressId,
+    refreshAddresses,
     setActiveTab,
     navigateToCategory,
     isLoading,
@@ -61,7 +66,25 @@ export const HomeTabScreen: React.FC = () => {
   } = useCatalog();
 
   const [addressModalVisible, setAddressModalVisible] = useState(false);
+  const [addAddressFormVisible, setAddAddressFormVisible] = useState(false);
+  const [savingNewAddress, setSavingNewAddress] = useState(false);
   const [notifModalVisible, setNotifModalVisible] = useState(false);
+
+  const handleSaveNewAddressFromHome = async (payload: AddressPayload) => {
+    if (!token) return;
+    setSavingNewAddress(true);
+    try {
+      const created = await createAddress(token, payload);
+      await refreshAddresses();
+      setSelectedAddressId(created.id);
+      setAddAddressFormVisible(false);
+    } catch (err) {
+      const { message } = normalizeApiError(err);
+      Alert.alert("Hata", message || "Adres kaydedilemedi.");
+    } finally {
+      setSavingNewAddress(false);
+    }
+  };
 
   const categoryCounts = useMemo(() => {
     const map: Record<string, number> = {};
@@ -392,12 +415,25 @@ export const HomeTabScreen: React.FC = () => {
             <TouchableOpacity
               onPress={() => {
                 setAddressModalVisible(false);
+                setAddAddressFormVisible(true);
+              }}
+              style={[styles.manageAddressBtn, { backgroundColor: COLORS.primary, marginBottom: 8 }]}
+            >
+              <Ionicons name="add-circle-outline" size={20} color={COLORS.white} />
+              <Text style={[styles.manageAddressText, { color: COLORS.white }]}>
+                Yeni Adres Ekle (Haritalı)
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => {
+                setAddressModalVisible(false);
                 navigation.navigate(ROUTES.ADDRESS_LIST);
               }}
               style={styles.manageAddressBtn}
             >
-              <Ionicons name="add-circle-outline" size={20} color={COLORS.primary} />
-              <Text style={styles.manageAddressText}>Adresleri Yönet / Yeni Adres Ekle</Text>
+              <Ionicons name="location-outline" size={20} color={COLORS.primary} />
+              <Text style={styles.manageAddressText}>Tüm Adresleri Yönet</Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -418,6 +454,15 @@ export const HomeTabScreen: React.FC = () => {
           </View>
         )}
       </Modal>
+
+      {/* Full Smart Address Form Modal launched directly from Home */}
+      <AddressFormModal
+        visible={addAddressFormVisible}
+        defaultIsDefault={addresses.length === 0}
+        isSubmitting={savingNewAddress}
+        onClose={() => setAddAddressFormVisible(false)}
+        onSubmit={handleSaveNewAddressFromHome}
+      />
 
       {/* Notifications Sheet */}
       <Modal

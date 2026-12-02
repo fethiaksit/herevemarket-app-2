@@ -10,16 +10,16 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { AddressFormModal } from "../components/address/AddressFormModal";
 import { Button } from "../components/ui/Button";
 import { EmptyState } from "../components/ui/EmptyState";
-import { Input } from "../components/ui/Input";
-import { Modal } from "../components/ui/Modal";
 import { ScreenHeader } from "../components/ui/ScreenHeader";
 import { Skeleton } from "../components/ui/Skeleton";
 import { useAuth } from "../context/AuthContext";
 import { ROUTES } from "../navigation/routes";
 import { MainStackParamList } from "../navigation/types";
 import {
+  AddressPayload,
   createAddress,
   deleteAddress,
   getAddresses,
@@ -29,17 +29,12 @@ import { normalizeApiError } from "../services/api/client";
 import { useCatalog } from "../store/CatalogStore";
 import { COLORS, HIT_SLOP, RADIUS, SHADOWS, SPACING } from "../theme";
 import { Address } from "../types";
+import { isValidCoordinatePair } from "../utils/addressHelpers";
 
 export type AddressListProps = NativeStackScreenProps<
   MainStackParamList,
   typeof ROUTES.ADDRESS_LIST
 >;
-
-const TAG_PRESETS = [
-  { label: "Ev", icon: "home-outline" as const },
-  { label: "İş", icon: "briefcase-outline" as const },
-  { label: "Diğer", icon: "location-outline" as const },
-];
 
 export function getAddressIcon(title: string): keyof typeof Ionicons.glyphMap {
   const lower = (title || "").toLowerCase();
@@ -57,10 +52,6 @@ export default function AddressListScreen({ navigation }: AddressListProps) {
 
   const [modalVisible, setModalVisible] = useState(false);
   const [editing, setEditing] = useState<Address | null>(null);
-  const [title, setTitle] = useState("Ev");
-  const [detail, setDetail] = useState("");
-  const [note, setNote] = useState("");
-  const [isDefault, setIsDefault] = useState(false);
 
   const loadAddresses = useCallback(async () => {
     if (!token) {
@@ -87,40 +78,23 @@ export default function AddressListScreen({ navigation }: AddressListProps) {
 
   const openAddModal = () => {
     setEditing(null);
-    setTitle("Ev");
-    setDetail("");
-    setNote("");
-    setIsDefault(addresses.length === 0);
     setModalVisible(true);
   };
 
   const openEditModal = (addr: Address) => {
     setEditing(addr);
-    setTitle(addr.title || "Ev");
-    setDetail(addr.detail || "");
-    setNote(addr.note || "");
-    setIsDefault(Boolean(addr.isDefault));
     setModalVisible(true);
   };
 
-  const handleSave = async () => {
+  const handleSave = async (payload: AddressPayload) => {
     if (!token) return;
-    if (!title.trim() || !detail.trim()) {
-      Alert.alert("Eksik Bilgi", "Adres başlığı ve açık adres detayı zorunludur.");
-      return;
-    }
-
     setIsSubmitting(true);
     try {
-      const payload = {
-        title: title.trim(),
-        detail: detail.trim(),
-        note: note.trim(),
-        isDefault,
-      };
-
       if (editing) {
-        await updateAddress(token, editing.id, payload);
+        const updated = await updateAddress(token, editing.id, payload);
+        if (updated.isDefault) {
+          setSelectedAddressId(updated.id);
+        }
       } else {
         const created = await createAddress(token, payload);
         setSelectedAddressId(created.id);
@@ -140,21 +114,27 @@ export default function AddressListScreen({ navigation }: AddressListProps) {
     if (!token || address.isDefault) return;
     setIsSubmitting(true);
     try {
+      const toPayload = (a: Address, isDefault: boolean): AddressPayload => ({
+        title: a.title,
+        detail: a.detail,
+        note: a.note,
+        isDefault,
+        city: a.city,
+        district: a.district,
+        neighborhood: a.neighborhood,
+        street: a.street,
+        buildingNo: a.buildingNo,
+        floor: a.floor,
+        apartmentNo: a.apartmentNo,
+        latitude: a.latitude,
+        longitude: a.longitude,
+      });
+
       const currentDefault = addresses.find((a) => a.isDefault);
       if (currentDefault && currentDefault.id !== address.id) {
-        await updateAddress(token, currentDefault.id, {
-          title: currentDefault.title,
-          detail: currentDefault.detail,
-          note: currentDefault.note,
-          isDefault: false,
-        });
+        await updateAddress(token, currentDefault.id, toPayload(currentDefault, false));
       }
-      await updateAddress(token, address.id, {
-        title: address.title,
-        detail: address.detail,
-        note: address.note,
-        isDefault: true,
-      });
+      await updateAddress(token, address.id, toPayload(address, true));
       setSelectedAddressId(address.id);
       await loadAddresses();
     } catch (error) {
@@ -237,80 +217,101 @@ export default function AddressListScreen({ navigation }: AddressListProps) {
               tintColor={COLORS.primary}
             />
           }
-          renderItem={({ item }) => (
-            <View
-              style={[
-                styles.card,
-                SHADOWS.xs,
-                item.isDefault && styles.cardDefault,
-              ]}
-            >
-              <View style={styles.cardTopRow}>
-                <View style={styles.titleRow}>
-                  <View
-                    style={[
-                      styles.iconCircle,
-                      item.isDefault && styles.iconCircleDefault,
-                    ]}
+          renderItem={({ item }) => {
+            const hasCoords = isValidCoordinatePair(item.latitude, item.longitude);
+            const locationTag = [item.district, item.city].filter(Boolean).join(" / ");
+            return (
+              <View
+                style={[
+                  styles.card,
+                  SHADOWS.xs,
+                  item.isDefault && styles.cardDefault,
+                ]}
+              >
+                <View style={styles.cardTopRow}>
+                  <View style={styles.titleRow}>
+                    <View
+                      style={[
+                        styles.iconCircle,
+                        item.isDefault && styles.iconCircleDefault,
+                      ]}
+                    >
+                      <Ionicons
+                        name={getAddressIcon(item.title)}
+                        size={18}
+                        color={item.isDefault ? COLORS.white : COLORS.primary}
+                      />
+                    </View>
+                    <Text style={styles.cardTitle}>{item.title}</Text>
+                    {item.isDefault ? (
+                      <View style={styles.defaultBadge}>
+                        <Text style={styles.defaultBadgeText}>Varsayılan</Text>
+                      </View>
+                    ) : null}
+                  </View>
+
+                  <View style={styles.actionIconsRow}>
+                    <TouchableOpacity
+                      onPress={() => openEditModal(item)}
+                      hitSlop={HIT_SLOP.sm}
+                      style={styles.iconBtn}
+                    >
+                      <Ionicons name="create-outline" size={18} color={COLORS.primary} />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => handleDelete(item)}
+                      hitSlop={HIT_SLOP.sm}
+                      style={styles.iconBtn}
+                    >
+                      <Ionicons name="trash-outline" size={18} color={COLORS.campaign} />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+
+                {locationTag || hasCoords ? (
+                  <View style={styles.metaBadgesRow}>
+                    {locationTag ? (
+                      <View style={styles.metaChip}>
+                        <Ionicons name="map-outline" size={12} color={COLORS.primary} />
+                        <Text style={styles.metaChipText}>{locationTag}</Text>
+                      </View>
+                    ) : null}
+                    {hasCoords ? (
+                      <View style={styles.metaChip}>
+                        <Ionicons name="pin-outline" size={12} color={COLORS.primary} />
+                        <Text style={styles.metaChipText}>Haritada İşaretli</Text>
+                      </View>
+                    ) : null}
+                  </View>
+                ) : null}
+
+                <Text style={styles.detailText}>{item.detail}</Text>
+                {item.note ? (
+                  <Text style={styles.noteText}>Tarif / Not: {item.note}</Text>
+                ) : null}
+
+                {!item.isDefault ? (
+                  <TouchableOpacity
+                    onPress={() => handleSetDefault(item)}
+                    disabled={isSubmitting}
+                    style={styles.setDefaultBtn}
                   >
                     <Ionicons
-                      name={getAddressIcon(item.title)}
-                      size={18}
-                      color={item.isDefault ? COLORS.white : COLORS.primary}
+                      name="checkmark-circle-outline"
+                      size={16}
+                      color={COLORS.primary}
                     />
-                  </View>
-                  <Text style={styles.cardTitle}>{item.title}</Text>
-                  {item.isDefault ? (
-                    <View style={styles.defaultBadge}>
-                      <Text style={styles.defaultBadgeText}>Varsayılan</Text>
-                    </View>
-                  ) : null}
-                </View>
-
-                <View style={styles.actionIconsRow}>
-                  <TouchableOpacity
-                    onPress={() => openEditModal(item)}
-                    hitSlop={HIT_SLOP.sm}
-                    style={styles.iconBtn}
-                  >
-                    <Ionicons name="create-outline" size={18} color={COLORS.primary} />
+                    <Text style={styles.setDefaultText}>Varsayılan Adres Yap</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => handleDelete(item)}
-                    hitSlop={HIT_SLOP.sm}
-                    style={styles.iconBtn}
-                  >
-                    <Ionicons name="trash-outline" size={18} color={COLORS.campaign} />
-                  </TouchableOpacity>
-                </View>
+                ) : null}
               </View>
-
-              <Text style={styles.detailText}>{item.detail}</Text>
-              {item.note ? (
-                <Text style={styles.noteText}>Tarif / Not: {item.note}</Text>
-              ) : null}
-
-              {!item.isDefault ? (
-                <TouchableOpacity
-                  onPress={() => handleSetDefault(item)}
-                  disabled={isSubmitting}
-                  style={styles.setDefaultBtn}
-                >
-                  <Ionicons
-                    name="checkmark-circle-outline"
-                    size={16}
-                    color={COLORS.primary}
-                  />
-                  <Text style={styles.setDefaultText}>Varsayılan Adres Yap</Text>
-                </TouchableOpacity>
-              ) : null}
-            </View>
-          )}
+            );
+          }}
           ListEmptyComponent={
             <EmptyState
               icon="location-outline"
               title="Kayıtlı Adresiniz Yok"
-              description="Hızlı sipariş verebilmek için ev veya iş adresinizi hemen ekleyin."
+              description="Haritadan konum seçerek veya il/ilçe/mahalle belirleyerek teslimat adresinizi hemen ekleyin."
               actionTitle="Yeni Adres Ekle"
               onAction={openAddModal}
             />
@@ -328,80 +329,14 @@ export default function AddressListScreen({ navigation }: AddressListProps) {
         />
       )}
 
-      <Modal
+      <AddressFormModal
         visible={modalVisible}
+        editingAddress={editing}
+        defaultIsDefault={addresses.length === 0}
+        isSubmitting={isSubmitting}
         onClose={() => setModalVisible(false)}
-        title={editing ? "Adresi Düzenle" : "Yeni Adres Ekle"}
-      >
-        <View>
-          <Text style={styles.presetLabel}>Adres Etiketi</Text>
-          <View style={styles.presetRow}>
-            {TAG_PRESETS.map((preset) => {
-              const active = title.toLowerCase() === preset.label.toLowerCase();
-              return (
-                <TouchableOpacity
-                  key={preset.label}
-                  onPress={() => setTitle(preset.label)}
-                  style={[styles.presetChip, active && styles.presetChipActive]}
-                >
-                  <Ionicons
-                    name={preset.icon}
-                    size={15}
-                    color={active ? COLORS.white : COLORS.text}
-                  />
-                  <Text
-                    style={[
-                      styles.presetChipText,
-                      active && styles.presetChipTextActive,
-                    ]}
-                  >
-                    {preset.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-
-          <Input
-            label="Adres Başlığı *"
-            placeholder="Ev, İş, Yazlık..."
-            value={title}
-            onChangeText={setTitle}
-          />
-          <Input
-            label="Açık Adres *"
-            placeholder="Mahalle, cadde, sokak, bina no, kat ve daire..."
-            multiline
-            value={detail}
-            onChangeText={setDetail}
-          />
-          <Input
-            label="Kurye Notu (İsteğe Bağlı)"
-            placeholder="Örn: Zile basmayın / güvenliğe bırakın"
-            value={note}
-            onChangeText={setNote}
-          />
-
-          <TouchableOpacity
-            onPress={() => setIsDefault((v) => !v)}
-            style={styles.checkboxRow}
-          >
-            <Ionicons
-              name={isDefault ? "checkbox" : "square-outline"}
-              size={22}
-              color={isDefault ? COLORS.primary : COLORS.textSecondary}
-            />
-            <Text style={styles.checkboxLabel}>Varsayılan teslimat adresi olarak ayarla</Text>
-          </TouchableOpacity>
-
-          <Button
-            title={editing ? "Değişiklikleri Kaydet" : "Adresi Kaydet"}
-            loading={isSubmitting}
-            onPress={handleSave}
-            size="lg"
-          />
-        </View>
-      </Modal>
+        onSubmit={handleSave}
+      />
     </View>
   );
 }
@@ -439,7 +374,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 10,
+    marginBottom: 8,
   },
   titleRow: {
     flexDirection: "row",
@@ -485,6 +420,26 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  metaBadgesRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    marginBottom: 8,
+  },
+  metaChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: COLORS.primarySoft,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: RADIUS.pill,
+  },
+  metaChipText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: COLORS.primary,
+  },
   detailText: {
     fontSize: 14,
     color: COLORS.text,
@@ -509,50 +464,5 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "700",
     color: COLORS.primary,
-  },
-  presetLabel: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: COLORS.text,
-    marginBottom: 8,
-  },
-  presetRow: {
-    flexDirection: "row",
-    gap: 8,
-    marginBottom: SPACING.md,
-  },
-  presetChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: RADIUS.pill,
-    backgroundColor: COLORS.surfaceMuted,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    gap: 6,
-  },
-  presetChipActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
-  },
-  presetChipText: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: COLORS.text,
-  },
-  presetChipTextActive: {
-    color: COLORS.white,
-  },
-  checkboxRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: SPACING.md,
-    gap: 8,
-  },
-  checkboxLabel: {
-    fontSize: 13.5,
-    fontWeight: "600",
-    color: COLORS.text,
   },
 });

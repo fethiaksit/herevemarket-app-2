@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { AddressFormModal } from "../components/address/AddressFormModal";
 import { ProductImage } from "../components/product/ProductImage";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
@@ -23,7 +24,7 @@ import { initialPaymentMethods } from "../constants/mockData";
 import { useAuth } from "../context/AuthContext";
 import { ROUTES } from "../navigation/routes";
 import { MainStackParamList } from "../navigation/types";
-import { createAddress } from "../services/api/addresses";
+import { AddressPayload, createAddress } from "../services/api/addresses";
 import { normalizeApiError } from "../services/api/client";
 import { submitOrder } from "../services/api/orders";
 import { tokenStorage } from "../services/auth/tokenStorage";
@@ -152,25 +153,14 @@ export default function CheckoutScreen({ navigation }: Props) {
     return Object.keys(errors).length === 0;
   }, [token, selectedAddress, guestFullName, guestPhone, guestDetail]);
 
-  const handleCreateQuickAddress = async () => {
+  const handleCreateSmartAddress = async (payload: AddressPayload) => {
     if (!token) return;
-    if (!newAddrTitle.trim() || !newAddrDetail.trim()) {
-      Alert.alert("Eksik Bilgi", "Adres başlığı ve açık adres zorunludur.");
-      return;
-    }
     setSavingAddress(true);
     try {
-      const created = await createAddress(token, {
-        title: newAddrTitle.trim(),
-        detail: newAddrDetail.trim(),
-        note: newAddrNote.trim(),
-        isDefault: addresses.length === 0,
-      });
+      const created = await createAddress(token, payload);
       await refreshAddresses();
       setSelectedAddressId(created.id);
       setAddAddressModalVisible(false);
-      setNewAddrDetail("");
-      setNewAddrNote("");
     } catch (err) {
       const normalized = normalizeApiError(err);
       Alert.alert("Hata", normalized.message || "Adres eklenemedi.");
@@ -197,6 +187,15 @@ export default function CheckoutScreen({ navigation }: Props) {
         note: `${deliveryNotePrefix}${selectedAddress.note || ""}${extraNote}`.trim(),
         fullName: user?.name || selectedAddress.title,
         phone: user?.phone || undefined,
+        ...(selectedAddress.city ? { city: selectedAddress.city } : {}),
+        ...(selectedAddress.district ? { district: selectedAddress.district } : {}),
+        ...(selectedAddress.neighborhood ? { neighborhood: selectedAddress.neighborhood } : {}),
+        ...(selectedAddress.street ? { street: selectedAddress.street } : {}),
+        ...(selectedAddress.buildingNo ? { buildingNo: selectedAddress.buildingNo } : {}),
+        ...(selectedAddress.floor ? { floor: selectedAddress.floor } : {}),
+        ...(selectedAddress.apartmentNo ? { apartmentNo: selectedAddress.apartmentNo } : {}),
+        ...(typeof selectedAddress.latitude === "number" ? { latitude: selectedAddress.latitude } : {}),
+        ...(typeof selectedAddress.longitude === "number" ? { longitude: selectedAddress.longitude } : {}),
       };
     } else {
       customerPayload = {
@@ -770,59 +769,13 @@ export default function CheckoutScreen({ navigation }: Props) {
       </View>
 
       {/* Add Address Modal for Authenticated Users */}
-      <Modal
+      <AddressFormModal
         visible={addAddressModalVisible}
+        defaultIsDefault={addresses.length === 0}
+        isSubmitting={savingAddress}
         onClose={() => setAddAddressModalVisible(false)}
-        title="Yeni Teslimat Adresi"
-      >
-        <View>
-          <View style={styles.tagPresetRow}>
-            {["Ev", "İş", "Diğer"].map((preset) => (
-              <TouchableOpacity
-                key={preset}
-                onPress={() => setNewAddrTitle(preset)}
-                style={[
-                  styles.presetChip,
-                  newAddrTitle === preset && styles.presetChipActive,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.presetChipText,
-                    newAddrTitle === preset && styles.presetChipTextActive,
-                  ]}
-                >
-                  {preset}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-          <Input
-            label="Adres Başlığı"
-            value={newAddrTitle}
-            onChangeText={setNewAddrTitle}
-            placeholder="Ev, İş..."
-          />
-          <Input
-            label="Açık Adres *"
-            value={newAddrDetail}
-            onChangeText={setNewAddrDetail}
-            placeholder="Mahalle, sokak, bina ve daire no..."
-            multiline
-          />
-          <Input
-            label="Adres Tarifi / Not"
-            value={newAddrNote}
-            onChangeText={setNewAddrNote}
-            placeholder="İsteğe bağlı kurye notu"
-          />
-          <Button
-            title="Adresi Kaydet"
-            loading={savingAddress}
-            onPress={handleCreateQuickAddress}
-          />
-        </View>
-      </Modal>
+        onSubmit={handleCreateSmartAddress}
+      />
     </KeyboardAvoidingView>
   );
 }

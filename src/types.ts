@@ -41,6 +41,15 @@ export type Address = {
   detail: string;
   note?: string;
   isDefault?: boolean;
+  city?: string;
+  district?: string;
+  neighborhood?: string;
+  street?: string;
+  buildingNo?: string;
+  floor?: string;
+  apartmentNo?: string;
+  latitude?: number | null;
+  longitude?: number | null;
 };
 
 export type OrderItemPayload = {
@@ -62,6 +71,15 @@ export type OrderCustomerPayload = {
   fullName?: string;
   phone?: string;
   email?: string;
+  city?: string;
+  district?: string;
+  neighborhood?: string;
+  street?: string;
+  buildingNo?: string;
+  floor?: string;
+  apartmentNo?: string;
+  latitude?: number | null;
+  longitude?: number | null;
 };
 
 export type OrderPayload = {

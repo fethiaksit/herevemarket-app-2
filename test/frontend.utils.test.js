@@ -11,6 +11,16 @@ import {
   validateNameForRegister,
   validatePasswordForRegister,
 } from "../src/utils/authValidation.ts";
+import {
+  buildFormattedAddressLine,
+  checkDeliveryZone,
+  isGpsFixReliable,
+  isValidCoordinatePair,
+  matchDistrictByName,
+  matchProvinceByName,
+  normalizeTurkishText,
+} from "../src/utils/addressHelpers.ts";
+import fs from "node:fs";
 
 test("FRONTEND UTILS: getEffectivePrice selects salePrice only when valid and lower", () => {
   assert.equal(getEffectivePrice({ price: 100, saleEnabled: false, salePrice: 80 }), 100);
@@ -196,5 +206,68 @@ test("AUTH VALIDATION: Email, name, and backend error message priority with deta
     "Hesabınız aktif değil."
   );
 });
+
+test("ADDRESS SYSTEM: Official 81 Turkish provinces dataset, search matching, coordinates, GPS reliability & delivery zones", () => {
+  const provinces = JSON.parse(
+    fs.readFileSync(new URL("../src/data/turkeyProvinces.json", import.meta.url), "utf8")
+  );
+  assert.equal(provinces.length, 81, "Must include all 81 Turkish provinces");
+
+  const istanbul = matchProvinceByName(provinces, "İstanbul İli");
+  assert.ok(istanbul);
+  assert.equal(istanbul.name, "İstanbul");
+  assert.ok(istanbul.districts.length >= 39);
+
+  const kadikoy = matchDistrictByName(istanbul.districts, "kadikoy ilcesi");
+  assert.ok(kadikoy);
+  assert.equal(kadikoy.name, "Kadıköy");
+
+  assert.equal(normalizeTurkishText("Şanlıurfa / İSTANBUL"), "sanliurfa / istanbul");
+
+  // Coordinate bounds & GPS fix reliability
+  assert.equal(isValidCoordinatePair(41.0082, 28.9784), true);
+  assert.equal(isValidCoordinatePair(0, 0), false);
+  assert.equal(isValidCoordinatePair(95, 28), false);
+  assert.equal(isValidCoordinatePair(null, undefined), false);
+
+  const now = 1_700_000_000_000;
+  assert.equal(isGpsFixReliable({ accuracy: 18, timestamp: now - 5000 }, now).reliable, true);
+  assert.equal(isGpsFixReliable({ accuracy: 250, timestamp: now - 5000 }, now).reliable, false);
+  assert.equal(isGpsFixReliable({ accuracy: 15, timestamp: now - 300_000 }, now).reliable, false);
+
+  // Formatted Turkish address line composition
+  const line = buildFormattedAddressLine({
+    city: "İstanbul",
+    district: "Kadıköy",
+    neighborhood: "Caferağa",
+    street: "Moda Cad.",
+    buildingNo: "12",
+    floor: "3",
+    apartmentNo: "5",
+  });
+  assert.equal(line, "Caferağa Mah., Moda Cad., No: 12, Kat: 3, Daire: 5, Kadıköy / İstanbul");
+
+  // Delivery zone validation
+  assert.equal(
+    checkDeliveryZone("Ankara", "Çankaya", { restricted: false, allowedCities: [], allowedDistricts: [] }).allowed,
+    true
+  );
+  const restrictedRes = checkDeliveryZone("Ankara", "Çankaya", {
+    restricted: true,
+    allowedCities: ["İstanbul"],
+    allowedDistricts: [],
+  });
+  assert.equal(restrictedRes.allowed, false);
+  assert.match(restrictedRes.warning || "", /teslimat bölgemiz dışındadır/i);
+  assert.equal(
+    checkDeliveryZone("İstanbul", "Kadıköy", {
+      restricted: true,
+      allowedCities: ["İstanbul"],
+      allowedDistricts: [],
+    }).allowed,
+    true
+  );
+});
+
 
 
