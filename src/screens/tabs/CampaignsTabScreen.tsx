@@ -98,6 +98,8 @@ export const CampaignsTabScreen: React.FC = () => {
               <ProductImage
                 imagePath={heroCampaign.imagePath}
                 imageUrl={heroCampaign.image || heroCampaign.imageUrl}
+                productId={heroCampaign.id}
+                barcode={heroCampaign.barcode}
                 productName={heroCampaign.name}
                 variant="list"
               />

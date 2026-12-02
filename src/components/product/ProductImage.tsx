@@ -16,6 +16,50 @@ import { Skeleton } from "../ui/Skeleton";
 
 const fallbackLogo = require("../../../assets/newlogo1.png");
 
+// Lightweight staging-only pilot WebP previews (only 3 staging test products, ~42 KB total)
+// Used strictly when the server does not yet return an imagePath for these exact staging pilot items.
+const STAGING_PILOT_IMAGES: Record<
+  string,
+  { list: ImageSourcePropType; detail: ImageSourcePropType }
+> = {
+  "6b0a0d64e87d768604a9633c": {
+    list: require("../../../assets/staging-preview/8690000000001_6b0a0d64e87d768604a9633c_400.webp"),
+    detail: require("../../../assets/staging-preview/8690000000001_6b0a0d64e87d768604a9633c_800.webp"),
+  },
+  "8690000000001": {
+    list: require("../../../assets/staging-preview/8690000000001_6b0a0d64e87d768604a9633c_400.webp"),
+    detail: require("../../../assets/staging-preview/8690000000001_6b0a0d64e87d768604a9633c_800.webp"),
+  },
+  "6b0a0d64e87d768604a9633e": {
+    list: require("../../../assets/staging-preview/8690000000002_6b0a0d64e87d768604a9633e_400.webp"),
+    detail: require("../../../assets/staging-preview/8690000000002_6b0a0d64e87d768604a9633e_800.webp"),
+  },
+  "8690000000002": {
+    list: require("../../../assets/staging-preview/8690000000002_6b0a0d64e87d768604a9633e_400.webp"),
+    detail: require("../../../assets/staging-preview/8690000000002_6b0a0d64e87d768604a9633e_800.webp"),
+  },
+  "6b0a0d64e87d768604a96340": {
+    list: require("../../../assets/staging-preview/8690000000003_6b0a0d64e87d768604a96340_400.webp"),
+    detail: require("../../../assets/staging-preview/8690000000003_6b0a0d64e87d768604a96340_800.webp"),
+  },
+  "8690000000003": {
+    list: require("../../../assets/staging-preview/8690000000003_6b0a0d64e87d768604a96340_400.webp"),
+    detail: require("../../../assets/staging-preview/8690000000003_6b0a0d64e87d768604a96340_800.webp"),
+  },
+};
+
+function resolveStagingPilotAsset(
+  productId?: string,
+  barcode?: string,
+  variant: ProductImageVariant = "list"
+): ImageSourcePropType | undefined {
+  const entry =
+    (productId ? STAGING_PILOT_IMAGES[productId] : undefined) ||
+    (barcode ? STAGING_PILOT_IMAGES[barcode] : undefined);
+  if (!entry) return undefined;
+  return variant === "detail" ? entry.detail : entry.list;
+}
+
 // In-memory cache of verified loaded URIs for instant screen transitions without re-flashing skeletons
 const loadedUriCache = new Set<string>();
 const failedUriCache = new Set<string>();
@@ -25,6 +69,8 @@ export type ProductImageVariant = "list" | "detail" | "category" | "thumb";
 type Props = {
   imagePath?: string;
   imageUrl?: string;
+  productId?: string;
+  barcode?: string;
   fallbackSource?: ImageSourcePropType;
   productName?: string;
   categoryName?: string;
@@ -38,6 +84,8 @@ export const ProductImage: React.FC<Props> = memo(
   ({
     imagePath,
     imageUrl,
+    productId,
+    barcode,
     fallbackSource,
     productName,
     variant = "list",
@@ -45,6 +93,8 @@ export const ProductImage: React.FC<Props> = memo(
     borderRadius = RADIUS.sm,
     style,
   }) => {
+    const effectiveFallback =
+      fallbackSource ?? resolveStagingPilotAsset(productId, barcode, variant);
     const resolvedUri = React.useMemo(() => {
       if (imagePath && imagePath.trim().length > 0) {
         return buildImageUrl(imagePath.trim());
@@ -112,13 +162,16 @@ export const ProductImage: React.FC<Props> = memo(
       ? { width: size, height: size, borderRadius }
       : { width: "100%", height: "100%", borderRadius };
 
-    // Local require() asset source (e.g. AI category WebP assets)
-    if (!resolvedUri && fallbackSource) {
+    // Local require() asset source (e.g. AI category WebP assets or staging pilot product WebP)
+    if (!resolvedUri && effectiveFallback) {
       return (
         <View style={[styles.container, containerDimensions, style]}>
           <Image
-            source={fallbackSource}
-            style={styles.image}
+            source={effectiveFallback}
+            style={[
+              styles.image,
+              variant === "detail" && styles.detailImagePadding,
+            ]}
             resizeMode="contain"
           />
         </View>
@@ -129,10 +182,13 @@ export const ProductImage: React.FC<Props> = memo(
     if (!resolvedUri || hasError) {
       return (
         <View style={[styles.container, styles.fallbackContainer, containerDimensions, style]}>
-          {fallbackSource ? (
+          {effectiveFallback ? (
             <Image
-              source={fallbackSource}
-              style={styles.image}
+              source={effectiveFallback}
+              style={[
+                styles.image,
+                variant === "detail" && styles.detailImagePadding,
+              ]}
               resizeMode="contain"
             />
           ) : (

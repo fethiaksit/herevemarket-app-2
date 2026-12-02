@@ -1,6 +1,5 @@
 import React, { memo } from "react";
 import {
-  Image,
   StyleProp,
   StyleSheet,
   Text,
@@ -13,7 +12,6 @@ import { useFavorites } from "../../context/FavoritesContext";
 import { ProductDto } from "../../services/api/products";
 import { useCartStore } from "../../store/CartStore";
 import { COLORS, HIT_SLOP, RADIUS, SHADOWS, SPACING } from "../../theme";
-import { buildImageUrl } from "../../utils/buildImageUrl";
 import { extractUnitFromName, getProductPricingMeta, triggerHaptic } from "../../utils/productHelpers";
 import { PriceText } from "../ui/PriceText";
 import { QuantitySelector } from "../ui/QuantitySelector";
@@ -40,9 +38,6 @@ export const ProductCard: React.FC<Props> = memo(
       getProductPricingMeta(product);
 
     const unitLabel = extractUnitFromName(product.name);
-    const resolvedImage = product.imagePath
-      ? buildImageUrl(product.imagePath)
-      : product.image || product.imageUrl || "";
 
     const handleFavoritePress = () => {
       triggerHaptic("light");
@@ -68,6 +63,8 @@ export const ProductCard: React.FC<Props> = memo(
           <ProductImage
             imagePath={product.imagePath}
             imageUrl={product.image || product.imageUrl}
+            productId={product.id}
+            barcode={product.barcode}
             productName={product.name}
             variant="list"
           />

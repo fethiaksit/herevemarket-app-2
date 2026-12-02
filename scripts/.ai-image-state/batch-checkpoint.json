@@ -1,0 +1,36 @@
+{
+  "completed": {
+    "6b0a0d64e87d768604a9633c": {
+      "completedAt": "2026-12-02T06:31:00.000Z",
+      "name": "Test Süt 1L",
+      "barcode": "8690000000001",
+      "slug": "8690000000001_6b0a0d64e87d768604a9633c",
+      "mode": "representative_review",
+      "listWebp": "scripts/.ai-image-state/optimized-webp/8690000000001_6b0a0d64e87d768604a9633c_400.webp",
+      "detailWebp": "scripts/.ai-image-state/optimized-webp/8690000000001_6b0a0d64e87d768604a9633c_800.webp",
+      "costUSD": 0
+    },
+    "6b0a0d64e87d768604a9633e": {
+      "completedAt": "2026-12-02T06:31:00.000Z",
+      "name": "Test Zeytinyağı 1L",
+      "barcode": "8690000000002",
+      "slug": "8690000000002_6b0a0d64e87d768604a9633e",
+      "mode": "representative_review",
+      "listWebp": "scripts/.ai-image-state/optimized-webp/8690000000002_6b0a0d64e87d768604a9633e_400.webp",
+      "detailWebp": "scripts/.ai-image-state/optimized-webp/8690000000002_6b0a0d64e87d768604a9633e_800.webp",
+      "costUSD": 0
+    },
+    "6b0a0d64e87d768604a96340": {
+      "completedAt": "2026-12-02T06:31:00.000Z",
+      "name": "Test Su 1.5L",
+      "barcode": "8690000000003",
+      "slug": "8690000000003_6b0a0d64e87d768604a96340",
+      "mode": "representative_review",
+      "listWebp": "scripts/.ai-image-state/optimized-webp/8690000000003_6b0a0d64e87d768604a96340_400.webp",
+      "detailWebp": "scripts/.ai-image-state/optimized-webp/8690000000003_6b0a0d64e87d768604a96340_800.webp",
+      "costUSD": 0
+    }
+  },
+  "failed": {},
+  "totalCostUSD": 0
+}

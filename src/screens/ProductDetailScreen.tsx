@@ -109,6 +109,8 @@ export const ProductDetailScreen: React.FC<Props> = ({ navigation, route }) => {
           <ProductImage
             imagePath={product.imagePath}
             imageUrl={product.image || product.imageUrl}
+            productId={product.id}
+            barcode={product.barcode}
             productName={product.name}
             variant="detail"
           />

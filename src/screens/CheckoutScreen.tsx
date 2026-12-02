@@ -686,6 +686,7 @@ export default function CheckoutScreen({ navigation }: Props) {
                   <View style={styles.lineItemThumb}>
                     <ProductImage
                       imageUrl={item.image}
+                      productId={item.productId}
                       productName={item.title}
                       variant="thumb"
                       size={36}

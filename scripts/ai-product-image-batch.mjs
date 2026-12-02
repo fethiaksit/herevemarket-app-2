@@ -18,6 +18,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 
 const API_BASE = (process.env.EXPO_PUBLIC_API_BASE_URL || "https://api.herevemarket.com/staging").replace(/\/+$/, "");
@@ -136,6 +137,35 @@ function optimizeToWebP(sourcePath, fileSlug) {
   };
 }
 
+function detectDuplicateImages(products) {
+  const pathMap = new Map();
+  for (const p of products) {
+    const imgPath = (p.imagePath || "").trim();
+    if (!imgPath) continue;
+    if (!pathMap.has(imgPath)) pathMap.set(imgPath, []);
+    pathMap.get(imgPath).push({ id: p.id, name: p.name });
+  }
+  const duplicatePaths = [...pathMap.entries()]
+    .filter(([, list]) => list.length > 1)
+    .map(([imagePath, list]) => ({ imagePath, count: list.length, products: list }));
+
+  const hashMap = new Map();
+  if (fs.existsSync(OUTPUT_DIR)) {
+    for (const file of fs.readdirSync(OUTPUT_DIR)) {
+      if (!file.endsWith("_400.webp")) continue;
+      const fullPath = path.join(OUTPUT_DIR, file);
+      const hash = crypto.createHash("sha256").update(fs.readFileSync(fullPath)).digest("hex");
+      if (!hashMap.has(hash)) hashMap.set(hash, []);
+      hashMap.get(hash).push(file);
+    }
+  }
+  const duplicateGeneratedFiles = [...hashMap.entries()]
+    .filter(([, files]) => files.length > 1)
+    .map(([sha256, files]) => ({ sha256, files }));
+
+  return { duplicatePaths, duplicateGeneratedFiles };
+}
+
 async function main() {
   fs.mkdirSync(STATE_DIR, { recursive: true });
   console.log(`[AI-Batch] Target API: ${API_BASE}`);
@@ -181,11 +211,14 @@ async function main() {
   const reviewCount = pendingToProcess.length - verifiedCount;
   const estimatedCost = (pendingToProcess.length * COST_PER_IMAGE_USD).toFixed(2);
   const estimatedDiskMB = ((pendingToProcess.length * 85) / 1024).toFixed(2);
+  const { duplicatePaths, duplicateGeneratedFiles } = detectDuplicateImages(products);
 
   console.log("=== HER EVE MARKET AI GÖRSEL DENETİM & MALİYET RAPORU ===");
   console.log(`Toplam Ürün Sayısı           : ${products.length}`);
   console.log(`Mevcut Geçerli Görselli Ürün : ${products.length - missingOrBroken.length}`);
   console.log(`Görseli Eksik / Bozuk Ürün   : ${missingOrBroken.length}`);
+  console.log(`Tekrarlanan API Görsel Yolu  : ${duplicatePaths.length}`);
+  console.log(`Tekrarlanan Yerel WebP Dosya : ${duplicateGeneratedFiles.length}`);
   console.log(`Daha Önce Tamamlanan (Atlanan): ${Object.keys(checkpoint.completed).length}`);
   console.log(`Kalan İşlenecek Ürün         : ${pendingToProcess.length}`);
   console.log(`  - Doğrulanmış Marka        : ${verifiedCount}`);

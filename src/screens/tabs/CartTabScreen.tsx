@@ -75,6 +75,8 @@ export const CartTabScreen: React.FC = () => {
           <ProductImage
             imagePath={liveProduct?.imagePath}
             imageUrl={item.image || liveProduct?.image}
+            productId={item.productId}
+            barcode={liveProduct?.barcode}
             productName={item.title}
             variant="thumb"
           />

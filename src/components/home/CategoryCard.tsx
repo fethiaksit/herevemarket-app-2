@@ -28,6 +28,15 @@ const CATEGORY_AI_IMAGES: Record<string, ImageSourcePropType> = {
   dondurulmus_gida: require("../../../assets/categories/cat_dondurulmus_gida.webp"),
   temizlik: require("../../../assets/categories/cat_temizlik.webp"),
   kisisel_bakim: require("../../../assets/categories/cat_kisisel_bakim.webp"),
+  kagit_urunleri: require("../../../assets/categories/cat_kagit_urunleri.webp"),
+  ev_mutfak: require("../../../assets/categories/cat_ev_mutfak.webp"),
+  tup: require("../../../assets/categories/cat_tup.webp"),
+  bebek: require("../../../assets/categories/cat_bebek.webp"),
+  kasa_onu: require("../../../assets/categories/cat_kasa_onu.webp"),
+  hirdavat_zuccaciye: require("../../../assets/categories/cat_hirdavat_zuccaciye.webp"),
+  caylar_kahveler: require("../../../assets/categories/cat_caylar_kahveler.webp"),
+  teknoloji: require("../../../assets/categories/cat_teknoloji.webp"),
+  et_tavuk_balik: require("../../../assets/categories/cat_et_tavuk_balik.webp"),
 };
 
 export function getCategoryVisual(name: string): {
@@ -37,6 +46,33 @@ export function getCategoryVisual(name: string): {
   aiImage?: ImageSourcePropType;
 } {
   const lower = (name || "").toLowerCase();
+  if (lower.includes("kağıt") || lower.includes("peçete") || lower.includes("tuvalet")) {
+    return { icon: "layers-outline", tint: "#0F766E", bg: "#CCFBF1", aiImage: CATEGORY_AI_IMAGES.kagit_urunleri };
+  }
+  if (lower.includes("tüp") || lower.includes("lpg")) {
+    return { icon: "flame-outline", tint: "#0369A1", bg: "#E0F2FE", aiImage: CATEGORY_AI_IMAGES.tup };
+  }
+  if (lower.includes("bebek") || lower.includes("bez")) {
+    return { icon: "happy-outline", tint: "#DB2777", bg: "#FCE7F3", aiImage: CATEGORY_AI_IMAGES.bebek };
+  }
+  if (lower.includes("kasa önü") || lower.includes("sakız")) {
+    return { icon: "cart-outline", tint: "#B45309", bg: "#FEF3C7", aiImage: CATEGORY_AI_IMAGES.kasa_onu };
+  }
+  if (lower.includes("hırdavat") || lower.includes("züccaciye")) {
+    return { icon: "hammer-outline", tint: "#475569", bg: "#F1F5F9", aiImage: CATEGORY_AI_IMAGES.hirdavat_zuccaciye };
+  }
+  if (lower.includes("ev") || lower.includes("mutfak")) {
+    return { icon: "home-outline", tint: "#0F766E", bg: "#CCFBF1", aiImage: CATEGORY_AI_IMAGES.ev_mutfak };
+  }
+  if (lower.includes("çay") || lower.includes("kahve")) {
+    return { icon: "cafe-outline", tint: "#92400E", bg: "#FEF3C7", aiImage: CATEGORY_AI_IMAGES.caylar_kahveler };
+  }
+  if (lower.includes("teknoloji") || lower.includes("elektronik") || lower.includes("aksesuar")) {
+    return { icon: "headset-outline", tint: "#1D4ED8", bg: "#DBEAFE", aiImage: CATEGORY_AI_IMAGES.teknoloji };
+  }
+  if (lower.includes("et") || lower.includes("tavuk") || lower.includes("balık")) {
+    return { icon: "restaurant-outline", tint: "#DC2626", bg: "#FEE2E2", aiImage: CATEGORY_AI_IMAGES.et_tavuk_balik };
+  }
   if (lower.includes("süt") || lower.includes("peynir") || lower.includes("yoğurt")) {
     return { icon: "nutrition-outline", tint: "#0284C7", bg: "#E0F2FE", aiImage: CATEGORY_AI_IMAGES.sut_urunleri };
   }
@@ -67,13 +103,10 @@ export function getCategoryVisual(name: string): {
   if (lower.includes("atıştırmalık") || lower.includes("çikolata") || lower.includes("bisküvi")) {
     return { icon: "ice-cream-outline", tint: "#B45309", bg: "#FEF3C7", aiImage: CATEGORY_AI_IMAGES.atistirmalik };
   }
-  if (lower.includes("et") || lower.includes("tavuk") || lower.includes("balık")) {
-    return { icon: "restaurant-outline", tint: "#DC2626", bg: "#FEE2E2", aiImage: CATEGORY_AI_IMAGES.sarkuteri };
-  }
-  if (lower.includes("temizlik") || lower.includes("deterjan") || lower.includes("kağıt")) {
+  if (lower.includes("temizlik") || lower.includes("deterjan")) {
     return { icon: "sparkles-outline", tint: "#7C3AED", bg: "#EDE9FE", aiImage: CATEGORY_AI_IMAGES.temizlik };
   }
-  if (lower.includes("kişisel") || lower.includes("bakım") || lower.includes("bebek")) {
+  if (lower.includes("kişisel") || lower.includes("bakım")) {
     return { icon: "heart-circle-outline", tint: "#DB2777", bg: "#FCE7F3", aiImage: CATEGORY_AI_IMAGES.kisisel_bakim };
   }
   if (lower.includes("fırsat") || lower.includes("kampanya")) {

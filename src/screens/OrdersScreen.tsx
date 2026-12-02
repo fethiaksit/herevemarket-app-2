@@ -282,6 +282,8 @@ export default function OrdersScreen({ navigation }: Props) {
                         <ProductImage
                           imagePath={matched?.imagePath}
                           imageUrl={matched?.image}
+                          productId={line.productId}
+                          barcode={matched?.barcode}
                           productName={line.name}
                           variant="thumb"
                           size={40}
@@ -410,6 +412,8 @@ export default function OrdersScreen({ navigation }: Props) {
                     <ProductImage
                       imagePath={matched?.imagePath}
                       imageUrl={matched?.image}
+                      productId={line.productId}
+                      barcode={matched?.barcode}
                       productName={line.name}
                       variant="thumb"
                       size={36}
