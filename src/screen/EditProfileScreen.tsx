@@ -16,10 +16,7 @@ import { useAuth } from "../context/AuthContext";
 import { updateCurrentUserProfile } from "../services/api/auth";
 import { normalizeApiError } from "../services/api/client";
 import { COLORS, RADIUS, SHADOWS, SPACING } from "../theme";
-
-function normalizePhone(input: string) {
-  return input.replace(/\D+/g, "");
-}
+import { normalizeTurkishPhone } from "../utils/authValidation";
 
 export default function EditProfileScreen() {
   const navigation = useNavigation();
@@ -32,25 +29,29 @@ export default function EditProfileScreen() {
 
   const validate = useCallback(() => {
     const next: { name?: string; phone?: string } = {};
-    if (!name.trim()) {
-      next.name = "Ad Soyad boş bırakılamaz.";
+    if (name.trim().length < 2) {
+      next.name = "Ad Soyad en az 2 karakter olmalıdır.";
     }
-    const digits = normalizePhone(phone);
-    if (digits.length < 10) {
-      next.phone = "Telefon numarası en az 10 haneli olmalıdır.";
+    const phoneCheck = normalizeTurkishPhone(phone, { required: true });
+    if (!phoneCheck.valid) {
+      next.phone = phoneCheck.error;
     }
     setErrors(next);
-    return Object.keys(next).length === 0;
+    return {
+      isValid: Object.keys(next).length === 0,
+      normalizedPhone: phoneCheck.value ?? "",
+    };
   }, [name, phone]);
 
   const handleSave = async () => {
-    if (!token || !validate()) return;
+    const validation = validate();
+    if (!token || !validation.isValid) return;
     setSaving(true);
     try {
       await updateCurrentUserProfile(
         {
           name: name.trim(),
-          phone: normalizePhone(phone),
+          phone: validation.normalizedPhone,
         },
         token
       );
@@ -91,9 +92,9 @@ export default function EditProfileScreen() {
             label="Cep Telefonu"
             leftIcon="call-outline"
             keyboardType="phone-pad"
-            maxLength={11}
+            maxLength={18}
             value={phone}
-            onChangeText={(t) => setPhone(normalizePhone(t))}
+            onChangeText={setPhone}
             error={errors.phone}
             editable={!saving}
           />

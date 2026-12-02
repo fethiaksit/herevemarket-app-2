@@ -3,6 +3,14 @@ import assert from "node:assert/strict";
 
 import { getEffectivePrice } from "../src/utils/getEffectivePrice.ts";
 import { formatPrice, parsePrice } from "../src/utils/cartPrice.ts";
+import {
+  getUtf8ByteLength,
+  normalizeTurkishPhone,
+  resolveAuthErrorMessage,
+  validateEmailForRegister,
+  validateNameForRegister,
+  validatePasswordForRegister,
+} from "../src/utils/authValidation.ts";
 
 test("FRONTEND UTILS: getEffectivePrice selects salePrice only when valid and lower", () => {
   assert.equal(getEffectivePrice({ price: 100, saleEnabled: false, salePrice: 80 }), 100);
@@ -83,4 +91,110 @@ test("FRONTEND UTILS: Environment-scoped storage keys and platform base URL isol
     "Development and staging cart keys must never collide"
   );
 });
+
+test("AUTH VALIDATION: Password length, UTF-8 byte ceiling (72B), whitespace rejection, no auto-trim", () => {
+  // 6-char password rejected
+  const six = validatePasswordForRegister("123456");
+  assert.equal(six.valid, false);
+  assert.match(six.error || "", /en az 8 karakter/i);
+
+  // 7-char password rejected
+  const seven = validatePasswordForRegister("1234567");
+  assert.equal(seven.valid, false);
+  assert.match(seven.error || "", /en az 8 karakter/i);
+
+  // Whitespace-only 8+ chars rejected
+  const spaces = validatePasswordForRegister("        ");
+  assert.equal(spaces.valid, false);
+  assert.match(spaces.error || "", /boşluk/i);
+
+  // Valid 8-char password accepted (including meaningful leading/trailing space without trimming)
+  const eight = validatePasswordForRegister("Abcd1234");
+  assert.equal(eight.valid, true);
+  assert.equal(eight.byteLength, 8);
+
+  const padded = validatePasswordForRegister(" Abcd12 ");
+  assert.equal(padded.valid, true);
+  assert.equal(padded.byteLength, 8);
+
+  // Exact 72-byte ASCII accepted, 73-byte rejected
+  assert.equal(validatePasswordForRegister("a".repeat(72)).valid, true);
+  const tooLongAscii = validatePasswordForRegister("a".repeat(73));
+  assert.equal(tooLongAscii.valid, false);
+  assert.match(tooLongAscii.error || "", /72 bayt/i);
+
+  // Multi-byte Turkish UTF-8 characters (each 'ş' is 2 bytes: 36 => 72B OK, 37 => 74B rejected)
+  assert.equal(getUtf8ByteLength("ş".repeat(36)), 72);
+  assert.equal(validatePasswordForRegister("ş".repeat(36)).valid, true);
+  const tooLongUtf8 = validatePasswordForRegister("ş".repeat(37));
+  assert.equal(tooLongUtf8.valid, false);
+  assert.equal(tooLongUtf8.byteLength, 74);
+});
+
+test("AUTH VALIDATION: Turkish phone normalization (05XX, 5XX, +90) and invalid phone rejection", () => {
+  // Empty optional phone is valid
+  assert.deepEqual(normalizeTurkishPhone(""), { valid: true, value: undefined });
+
+  // Valid formats normalize to 05XXXXXXXXX
+  for (const input of [
+    "05321234567",
+    "0532 123 45 67",
+    "5321234567",
+    "532 123 45 67",
+    "+90 532 123 45 67",
+    "+905321234567",
+    "905321234567",
+    "0090 532 123 45 67",
+    "(0532) 123-45-67",
+  ]) {
+    const res = normalizeTurkishPhone(input);
+    assert.equal(res.valid, true, `Expected valid phone for ${input}`);
+    assert.equal(res.value, "05321234567", `Expected normalized 05321234567 for ${input}`);
+  }
+
+  // Invalid phone numbers rejected
+  for (const bad of ["12345", "04123456789", "0532123456", "053212345678", "0532abc4567", "+1 532 123 45 67"]) {
+    const res = normalizeTurkishPhone(bad);
+    assert.equal(res.valid, false, `Expected invalid phone for ${bad}`);
+    assert.ok(res.error);
+  }
+});
+
+test("AUTH VALIDATION: Email, name, and backend error message priority with details array support", () => {
+  assert.equal(validateNameForRegister("A").valid, false);
+  assert.equal(validateNameForRegister("Ahmet Yılmaz").valid, true);
+
+  assert.equal(validateEmailForRegister("gecersiz-eposta").valid, false);
+  const emailOk = validateEmailForRegister("  Test.User@Example.COM ");
+  assert.equal(emailOk.valid, true);
+  assert.equal(emailOk.value, "test.user@example.com");
+
+  // Must prioritize Turkish message over technical VALIDATION_ERROR
+  const msg1 = resolveAuthErrorMessage(400, {
+    error: "VALIDATION_ERROR",
+    message: "Şifre en az 8 karakter olmalıdır.",
+  });
+  assert.equal(msg1, "Şifre en az 8 karakter olmalıdır.");
+  assert.equal(msg1.includes("VALIDATION_ERROR"), false);
+
+  // Must handle details array cleanly
+  const msg2 = resolveAuthErrorMessage(400, {
+    error: "validation failed",
+    message: "Lütfen zorunlu alanları kontrol edin.",
+    details: ["email is required", "password is required"],
+  });
+  assert.match(msg2, /E-posta adresi zorunludur/);
+  assert.match(msg2, /Şifre zorunludur/);
+
+  // Must map EMAIL_EXISTS, PASSWORD_TOO_LONG, SERVICE_UNAVAILABLE, and HTTP 403 cleanly
+  assert.match(resolveAuthErrorMessage(409, { error: "EMAIL_EXISTS" }), /kayıtlı bir hesap zaten var/i);
+  assert.match(resolveAuthErrorMessage(400, { error: "PASSWORD_TOO_LONG" }), /72 bayt/i);
+  assert.match(resolveAuthErrorMessage(503, { error: "SERVICE_UNAVAILABLE" }), /kullanılamıyor/i);
+  assert.match(resolveAuthErrorMessage(403, {}), /Erişim reddedildi/i);
+  assert.equal(
+    resolveAuthErrorMessage(403, { error: "ACCOUNT_DISABLED", message: "Hesabınız aktif değil." }),
+    "Hesabınız aktif değil."
+  );
+});
+
 

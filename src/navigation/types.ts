@@ -12,7 +12,7 @@ export type MainStackParamList = {
   Favorites: undefined;
   PaymentMethods: undefined;
   AuthLanding: undefined;
-  Login: { prefillEmail?: string } | undefined;
+  Login: { prefillEmail?: string; registrationSuccess?: boolean } | undefined;
   Register: undefined;
 };
 

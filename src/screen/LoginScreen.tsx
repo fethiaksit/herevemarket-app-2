@@ -47,11 +47,15 @@ export default function LoginScreen({ navigation, route }: LoginScreenProps) {
     const prefillEmail = route.params?.prefillEmail?.trim();
     if (prefillEmail) {
       setEmail(prefillEmail);
-      setPrefillNotice("Hesabınız oluşturuldu. Şifrenizle giriş yapabilirsiniz.");
+    }
+    if (route.params?.registrationSuccess) {
+      setPrefillNotice(
+        "Üyeliğiniz başarıyla oluşturuldu! E-posta adresiniz dolduruldu, şifrenizle giriş yapabilirsiniz."
+      );
     } else {
       setPrefillNotice("");
     }
-  }, [route.params?.prefillEmail]);
+  }, [route.params?.prefillEmail, route.params?.registrationSuccess]);
 
   const validate = () => {
     let valid = true;
@@ -88,11 +92,18 @@ export default function LoginScreen({ navigation, route }: LoginScreenProps) {
     const lower = (result.message || "").toLowerCase();
     if (
       result.status === 401 ||
-      result.status === 403 ||
       lower.includes("invalid credentials") ||
       lower.includes("wrong password")
     ) {
       setSubmitError("E-posta adresi veya şifre hatalı. Lütfen kontrol edip tekrar deneyin.");
+      return;
+    }
+
+    if (result.status === 403) {
+      setSubmitError(
+        result.message ||
+          "Erişim reddedildi. Lütfen hesabınızı veya ağ bağlantınızı kontrol edin."
+      );
       return;
     }
 

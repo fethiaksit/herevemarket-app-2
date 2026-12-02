@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "../../config/env";
+import { AuthErrorPayload, resolveAuthErrorMessage } from "../../utils/authValidation";
 
 export class ApiFetchError extends Error {
   status: number;
@@ -69,9 +70,10 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}) {
 
   if (!response.ok) {
     const data = isJsonResponse ? parsedBody : rawBody;
-    const message = response.status === 401
-      ? "Oturum süreniz doldu. Lütfen tekrar giriş yapın."
-      : safeErrorMessage(rawBody, response.status, isJsonResponse, url, data);
+    const message =
+      response.status === 401 && !isInvalidCredentialsError(data)
+        ? "Oturum süreniz doldu. Lütfen tekrar giriş yapın."
+        : safeErrorMessage(rawBody, response.status, isJsonResponse, url, data);
     throw new ApiFetchError(response.status, message, data);
   }
 
@@ -123,26 +125,32 @@ export function normalizeApiError(error: unknown): ApiErrorShape {
 
 function safeErrorMessage(rawBody: string | undefined, status: number, isJson: boolean, url: string, data?: unknown): string {
   if (status === 401 && isInvalidCredentialsError(data)) {
-    return "E-posta veya şifre hatalı.";
+    return "E-posta adresi veya şifre hatalı.";
   }
 
   if (isJson && data && typeof data === "object") {
-    const responseData = data as { message?: string; error?: string };
-    if (typeof responseData.message === "string") return responseData.message;
-    if (typeof responseData.error === "string") return responseData.error;
+    return resolveAuthErrorMessage(status, data as AuthErrorPayload);
+  }
+
+  if (status === 403) {
+    return "Erişim reddedildi. Lütfen ağ bağlantınızı veya yetkilerinizi kontrol edip tekrar deneyin.";
+  }
+
+  if (status === 503 || status === 502 || status === 504) {
+    return "Sunucu şu anda geçici olarak kullanılamıyor. Lütfen biraz sonra tekrar deneyin.";
   }
 
   if (isJson && typeof data === "string") return data;
 
   if (status === 404) {
-    return `Resource not found (404) for ${url}. Verify the path matches backend route definitions.`;
+    return `Kaynak bulunamadı (404): ${url}`;
   }
 
   if (!rawBody) {
-    return `Request failed with status ${status}`;
+    return `İstek başarısız oldu (HTTP ${status}).`;
   }
 
-  return `Request failed with status ${status}. Body: ${rawBody}`;
+  return `İstek başarısız oldu (HTTP ${status}).`;
 }
 
 function isInvalidCredentialsError(data?: unknown): boolean {

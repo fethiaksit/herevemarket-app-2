@@ -12,12 +12,12 @@ export type AuthContextValue = {
   authChecked: boolean;
   isGuest: boolean;
   login: (email: string, password: string) => Promise<{ ok: true } | { ok: false; message: string; status: number }>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  register: (name: string, email: string, password: string, phone?: string) => Promise<void>;
   logout: () => Promise<void>;
   continueAsGuest: () => Promise<void>;
   loadFromStorage: () => Promise<void>;
   refreshUser: () => Promise<User | null>;
-  setAuthenticatedSession: (accessToken: string) => Promise<void>;
+  setAuthenticatedSession: (accessToken: string, refreshToken?: string) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -93,21 +93,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const register = useCallback(async (name: string, email: string, password: string) => {
+  const register = useCallback(async (name: string, email: string, password: string, phone?: string) => {
     setLoading(true);
     try {
-      const response = await registerUser({ name, email, password });
+      const response = await registerUser({ name, email, password, phone });
       if (!response.accessToken) {
         throw new Error("Kayıt başarılı ancak oturum anahtarı alınamadı.");
       }
-      await tokenStorage.setAccessToken(response.accessToken);
-      console.log("[AUTH] tokenSaved", { ok: true });
+      await tokenStorage.setTokens(response.accessToken, response.refreshToken);
       const me = await getCurrentUser(response.accessToken);
       setToken(response.accessToken);
       setUser(me);
       setIsGuest(false);
     } catch (error) {
-      console.error("[Auth] register failed", error);
+      const normalized = normalizeApiError(error);
+      console.warn("[Auth] register failed", { status: normalized.status });
       throw error;
     } finally {
       setLoading(false);
@@ -146,8 +146,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return me;
   }, [token]);
 
-  const setAuthenticatedSession = useCallback(async (accessToken: string) => {
-    await tokenStorage.setAccessToken(accessToken);
+  const setAuthenticatedSession = useCallback(async (accessToken: string, refreshToken?: string) => {
+    await tokenStorage.setTokens(accessToken, refreshToken);
     const me = await getCurrentUser(accessToken);
     setToken(accessToken);
     setUser(me);

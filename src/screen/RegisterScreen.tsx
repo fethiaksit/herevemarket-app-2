@@ -16,8 +16,16 @@ import { ScreenHeader } from "../components/ui/ScreenHeader";
 import { useAuth } from "../context/AuthContext";
 import { ROUTES } from "../navigation/routes";
 import { MainStackParamList } from "../navigation/types";
-import { registerUserRaw, updateCurrentUserProfile } from "../services/api/auth";
+import { registerUserRaw, revokeRefreshToken } from "../services/api/auth";
+import { tokenStorage } from "../services/auth/tokenStorage";
 import { COLORS, RADIUS, SHADOWS, SPACING } from "../theme";
+import {
+  normalizeTurkishPhone,
+  resolveAuthErrorMessage,
+  validateEmailForRegister,
+  validateNameForRegister,
+  validatePasswordForRegister,
+} from "../utils/authValidation";
 
 const logoImg = require("../../assets/newlogo1.png");
 
@@ -26,87 +34,106 @@ export type RegisterScreenProps = NativeStackScreenProps<
   typeof ROUTES.REGISTER
 >;
 
+type FormErrors = {
+  name?: string;
+  email?: string;
+  phone?: string;
+  password?: string;
+};
+
 export default function RegisterScreen({ navigation }: RegisterScreenProps) {
-  const { setAuthenticatedSession, continueAsGuest } = useAuth();
+  const { continueAsGuest } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState<{
-    name?: string;
-    email?: string;
-    phone?: string;
-    password?: string;
-  }>({});
+  const [errors, setErrors] = useState<FormErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const clearFieldError = (field: keyof FormErrors) => {
+    setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+    if (submitError) setSubmitError(null);
+  };
+
   const validate = () => {
-    const next: {
-      name?: string;
-      email?: string;
-      phone?: string;
-      password?: string;
-    } = {};
+    const next: FormErrors = {};
     setSubmitError(null);
 
-    if (name.trim().length < 2) {
-      next.name = "Lütfen adınızı ve soyadınızı girin.";
+    const nameCheck = validateNameForRegister(name);
+    if (!nameCheck.valid) {
+      next.name = nameCheck.error;
     }
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      next.email = "Geçerli bir e-posta adresi girin.";
+
+    const emailCheck = validateEmailForRegister(email);
+    if (!emailCheck.valid) {
+      next.email = emailCheck.error;
     }
-    const phoneDigits = phone.replace(/\D/g, "");
-    if (phone.trim().length > 0 && phoneDigits.length < 10) {
-      next.phone = "Telefon numarası en az 10 haneli olmalıdır.";
+
+    const phoneCheck = normalizeTurkishPhone(phone, { required: false });
+    if (!phoneCheck.valid) {
+      next.phone = phoneCheck.error;
     }
-    if (password.length < 6) {
-      next.password = "Şifreniz en az 6 karakter olmalıdır.";
+
+    // Do NOT trim or modify password before validating or sending
+    const passwordCheck = validatePasswordForRegister(password);
+    if (!passwordCheck.valid) {
+      next.password = passwordCheck.error;
     }
 
     setErrors(next);
-    return Object.keys(next).length === 0;
+    return {
+      isValid: Object.keys(next).length === 0,
+      normalizedName: nameCheck.value ?? name.trim(),
+      normalizedEmail: emailCheck.value ?? email.trim().toLowerCase(),
+      normalizedPhone: phoneCheck.value,
+    };
   };
 
   const handleSubmit = async () => {
-    if (isSubmitting || !validate()) return;
+    if (isSubmitting) return;
+    const validation = validate();
+    if (!validation.isValid) return;
 
     setIsSubmitting(true);
     try {
       const result = await registerUserRaw({
-        name: name.trim(),
-        email: email.trim(),
+        name: validation.normalizedName,
+        email: validation.normalizedEmail,
         password,
+        ...(validation.normalizedPhone ? { phone: validation.normalizedPhone } : {}),
       });
 
       const data = result.data ?? {};
       if (!result.ok) {
-        const message =
-          (typeof data.error === "string" && data.error) ||
-          (typeof data.details === "string" && data.details) ||
-          (typeof data.message === "string" && data.message) ||
-          "Kayıt işlemi başarısız oldu. Lütfen bilgilerinizi kontrol edin.";
-        setSubmitError(message);
+        setSubmitError(
+          resolveAuthErrorMessage(
+            result.status,
+            data,
+            "Kayıt işlemi tamamlanamadı. Lütfen bilgilerinizi kontrol edin."
+          )
+        );
         return;
       }
 
-      if (data.accessToken) {
-        const phoneDigits = phone.replace(/\D/g, "");
-        if (phoneDigits.length >= 10) {
-          await updateCurrentUserProfile(
-            { name: name.trim(), phone: phoneDigits },
-            data.accessToken
-          ).catch(() => {});
-        }
-        await setAuthenticatedSession(data.accessToken);
-        navigation.reset({ index: 0, routes: [{ name: ROUTES.HOME }] });
-        return;
+      // Redirecting to Login screen for explicit sign-in: revoke any unused refresh token
+      // created during registration and keep local token storage clean.
+      if (data.refreshToken) {
+        await revokeRefreshToken(data.refreshToken);
       }
+      await tokenStorage.clear();
 
-      navigation.replace(ROUTES.LOGIN, { prefillEmail: email.trim() });
-    } catch {
-      setSubmitError("Sunucu ile bağlantı kurulamadı. Lütfen tekrar deneyin.");
+      navigation.replace(ROUTES.LOGIN, {
+        prefillEmail: validation.normalizedEmail,
+        registrationSuccess: true,
+      });
+    } catch (error) {
+      const isTimeout = error instanceof Error && error.name === "AbortError";
+      setSubmitError(
+        isTimeout
+          ? "İstek zaman aşımına uğradı. Lütfen tekrar deneyin."
+          : "Sunucu ile bağlantı kurulamadı. Lütfen internet bağlantınızı kontrol edip tekrar deneyin."
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -146,7 +173,10 @@ export default function RegisterScreen({ navigation }: RegisterScreenProps) {
             placeholder="Örn: Ahmet Yılmaz"
             leftIcon="person-outline"
             value={name}
-            onChangeText={setName}
+            onChangeText={(value) => {
+              setName(value);
+              clearFieldError("name");
+            }}
             error={errors.name}
             editable={!isSubmitting}
           />
@@ -159,7 +189,10 @@ export default function RegisterScreen({ navigation }: RegisterScreenProps) {
             autoCapitalize="none"
             autoCorrect={false}
             value={email}
-            onChangeText={setEmail}
+            onChangeText={(value) => {
+              setEmail(value);
+              clearFieldError("email");
+            }}
             error={errors.email}
             editable={!isSubmitting}
           />
@@ -169,21 +202,29 @@ export default function RegisterScreen({ navigation }: RegisterScreenProps) {
             placeholder="05XX XXX XX XX"
             leftIcon="call-outline"
             keyboardType="phone-pad"
-            maxLength={14}
+            maxLength={18}
             value={phone}
-            onChangeText={setPhone}
+            onChangeText={(value) => {
+              setPhone(value);
+              clearFieldError("phone");
+            }}
             error={errors.phone}
+            helperText="05XX, 5XX veya +90 5XX formatında girebilirsiniz."
             editable={!isSubmitting}
           />
 
           <Input
             label="Şifre *"
-            placeholder="En az 6 karakter"
+            placeholder="En az 8 karakter"
             leftIcon="lock-closed-outline"
             isPassword
             value={password}
-            onChangeText={setPassword}
+            onChangeText={(value) => {
+              setPassword(value);
+              clearFieldError("password");
+            }}
             error={errors.password}
+            helperText="En az 8 karakter, en fazla 72 bayt uzunluğunda olmalıdır."
             editable={!isSubmitting}
           />
 
@@ -209,7 +250,7 @@ export default function RegisterScreen({ navigation }: RegisterScreenProps) {
           <TouchableOpacity
             onPress={() =>
               navigation.replace(ROUTES.LOGIN, {
-                prefillEmail: email.trim() || undefined,
+                prefillEmail: email.trim().toLowerCase() || undefined,
               })
             }
             style={styles.loginLinkWrap}
