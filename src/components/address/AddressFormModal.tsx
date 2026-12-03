@@ -24,7 +24,7 @@ import {
   PlaceSuggestion,
   ResolvedLocationAddress,
   reverseGeocodeLocation,
-  searchAddressSuggestions,
+  searchLocalTurkishAddresses,
 } from "../../services/location/mapsService";
 import {
   fetchNeighborhoodsForDistrict,
@@ -111,10 +111,10 @@ export const AddressFormModal: React.FC<Props> = ({
   const [locationNotice, setLocationNotice] = useState<string | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
 
-  // Autocomplete search
+  // Autocomplete search (100% local Turkish province/district/neighborhood search)
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchingPlaces, setSearchingPlaces] = useState(false);
   const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
+  const [isMapInteracting, setIsMapInteracting] = useState(false);
 
   // Cascading picker modal state
   const [activePicker, setActivePicker] = useState<PickerKind>(null);
@@ -416,18 +416,19 @@ export const AddressFormModal: React.FC<Props> = ({
     setSearchQuery(text);
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
 
-    if (text.trim().length < 3) {
+    if (text.trim().length < 2) {
       setSuggestions([]);
-      setSearchingPlaces(false);
       return;
     }
 
-    setSearchingPlaces(true);
-    searchTimerRef.current = setTimeout(async () => {
-      const results = await searchAddressSuggestions(text);
+    searchTimerRef.current = setTimeout(() => {
+      const results = searchLocalTurkishAddresses(text, {
+        selectedProvinceName: selectedProvince?.name,
+        selectedDistrictName: selectedDistrict?.name,
+        activeNeighborhoods: neighborhoods,
+      });
       setSuggestions(results);
-      setSearchingPlaces(false);
-    }, 450);
+    }, 150);
   };
 
   const handleSelectSuggestion = async (item: PlaceSuggestion) => {
@@ -435,38 +436,26 @@ export const AddressFormModal: React.FC<Props> = ({
     setSearchQuery(item.title);
     setLocationError(null);
 
-    if (isValidCoordinatePair(item.latitude, item.longitude)) {
-      const lat = item.latitude as number;
-      const lng = item.longitude as number;
-      focusMapOn(lat, lng, 0.0045);
-      applyResolvedAddress({
-        latitude: lat,
-        longitude: lng,
-        city: item.city,
-        district: item.district,
-        neighborhood: item.neighborhood,
-        street: item.street,
-        buildingNo: item.buildingNo,
-        formattedAddress: [item.title, item.subtitle].filter(Boolean).join(", "),
-        provider: "native",
-      });
-      return;
-    }
-
-    // Local Turkish province/district match: update pickers and optionally center map via native geocoder
     const matchedProv = matchProvinceByName(provinces, item.city);
     if (matchedProv) {
       setSelectedProvince(matchedProv);
       const provDistricts = getDistrictsForProvince(matchedProv.id);
       const matchedDist = matchDistrictByName(provDistricts, item.district);
       setSelectedDistrict(matchedDist ?? null);
-      setNeighborhood("");
+      setNeighborhood(item.neighborhood ?? "");
       detailManuallyEditedRef.current = false;
     }
 
-    const coords = await forwardGeocodeLocally(item.title);
+    const geocodeQuery = [item.neighborhood, item.district, item.city]
+      .filter(Boolean)
+      .join(", ");
+    const coords = await forwardGeocodeLocally(geocodeQuery || item.title);
     if (coords) {
-      focusMapOn(coords.latitude, coords.longitude, item.district ? 0.025 : 0.12);
+      focusMapOn(
+        coords.latitude,
+        coords.longitude,
+        item.neighborhood ? 0.008 : item.district ? 0.025 : 0.12
+      );
       setPinnedCoords(coords);
     }
   };
@@ -593,23 +582,22 @@ export const AddressFormModal: React.FC<Props> = ({
           style={styles.scroll}
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
+          scrollEnabled={!isMapInteracting}
           showsVerticalScrollIndicator={false}
         >
-          {/* Address Search / Autocomplete */}
+          {/* Local Turkish Province / District / Neighborhood Search */}
           <View style={styles.searchSection}>
             <View style={[styles.searchBox, SHADOWS.xs]}>
               <Ionicons name="search-outline" size={18} color={COLORS.primary} />
               <TextInput
                 value={searchQuery}
                 onChangeText={handleSearchChange}
-                placeholder="Cadde, mahalle, bina veya yer ara..."
+                placeholder="İl, ilçe veya mahalle ara (yerel arama)..."
                 placeholderTextColor={COLORS.textMuted}
                 style={styles.searchInput}
                 returnKeyType="search"
               />
-              {searchingPlaces ? (
-                <ActivityIndicator size="small" color={COLORS.primary} />
-              ) : searchQuery.length > 0 ? (
+              {searchQuery.length > 0 ? (
                 <TouchableOpacity
                   onPress={() => {
                     setSearchQuery("");
@@ -642,13 +630,6 @@ export const AddressFormModal: React.FC<Props> = ({
                     </View>
                   </TouchableOpacity>
                 ))}
-                {suggestions.some((s) => s.provider === "osm") ? (
-                  <View style={styles.osmAttrRow}>
-                    <Text style={styles.osmAttrText}>
-                      Arama sonuçları: © OpenStreetMap contributors
-                    </Text>
-                  </View>
-                ) : null}
               </View>
             ) : null}
           </View>
@@ -660,6 +641,7 @@ export const AddressFormModal: React.FC<Props> = ({
               style={styles.map}
               initialRegion={mapRegion}
               onRegionChangeComplete={handleRegionChangeComplete}
+              onInteractionChange={setIsMapInteracting}
             />
 
             {/* Fixed Center Pin */}

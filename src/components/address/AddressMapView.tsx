@@ -14,9 +14,10 @@ export type AddressMapRef = {
 export type AddressMapViewProps = {
   initialRegion: AddressMapRegion;
   onRegionChangeComplete: (region: AddressMapRegion) => void;
+  onInteractionChange?: (interacting: boolean) => void;
   style?: StyleProp<ViewStyle>;
 };
 
 // Platform-specific implementations live in AddressMapView.ios.tsx (native Apple Maps)
-// and AddressMapView.android.tsx (OpenStreetMap tile-based interactive map, zero Google SDK).
+// and AddressMapView.android.tsx (OpenStreetMap tile-based interactive map).
 export { AddressMapView } from "./AddressMapView.ios";

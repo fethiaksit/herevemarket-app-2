@@ -1,19 +1,22 @@
 import * as Location from "expo-location";
-import { isGpsFixReliable, isValidCoordinatePair, normalizeTurkishText } from "../../utils/addressHelpers";
-import { getAllProvinces } from "./turkeyAddressData";
+import {
+  isGpsFixReliable,
+  isValidCoordinatePair,
+  normalizeTurkishText,
+} from "../../utils/addressHelpers";
+import {
+  getAllProvinces,
+  TurkeyNeighborhood,
+} from "./turkeyAddressData";
 
 export type PlaceSuggestion = {
   id: string;
   title: string;
   subtitle: string;
-  latitude?: number;
-  longitude?: number;
   city?: string;
   district?: string;
   neighborhood?: string;
-  street?: string;
-  buildingNo?: string;
-  provider: "local" | "osm";
+  provider: "local";
 };
 
 export type ResolvedLocationAddress = {
@@ -42,11 +45,8 @@ export type GpsLocationResult =
       message: string;
     };
 
-// In-memory caches and rate guards to avoid redundant geocoding or OSM requests
+// In-memory cache to avoid redundant native reverse-geocoding calls (~11m grid precision)
 const reverseGeocodeCache = new Map<string, ResolvedLocationAddress | null>();
-const osmSearchCache = new Map<string, PlaceSuggestion[]>();
-let lastOsmRequestAt = 0;
-const OSM_MIN_INTERVAL_MS = 1100; // Respect OpenStreetMap Nominatim 1 req/sec policy
 
 /**
  * Foreground-only GPS acquisition for address selection (never tracks in background).
@@ -90,7 +90,8 @@ export async function acquireCurrentGpsPosition(): Promise<GpsLocationResult> {
       return {
         ok: false,
         code: "FAILED",
-        message: "Geçerli GPS koordinatı alınamadı. Lütfen tekrar deneyin veya haritadan seçin.",
+        message:
+          "Geçerli GPS koordinatı alınamadı. Lütfen tekrar deneyin veya haritadan seçin.",
       };
     }
 
@@ -128,7 +129,7 @@ export async function acquireCurrentGpsPosition(): Promise<GpsLocationResult> {
 /**
  * Privacy-preserving native on-device reverse geocoding via Expo Location
  * (Apple CLGeocoder on iOS / Android Geocoder on Android).
- * Does not require any Google API key or send coordinates to unnecessary third parties.
+ * Sends zero requests to external third-party geocoding APIs.
  */
 export async function reverseGeocodeLocation(
   latitude: number,
@@ -151,7 +152,8 @@ export async function reverseGeocodeLocation(
 
     const city = top.region || top.city || undefined;
     const rawDistrict = top.subregion || top.city || undefined;
-    const district = rawDistrict && rawDistrict !== city ? rawDistrict : top.subregion || undefined;
+    const district =
+      rawDistrict && rawDistrict !== city ? rawDistrict : top.subregion || undefined;
     const neighborhood = top.district || undefined;
     const street = top.street || undefined;
     const buildingNo =
@@ -186,20 +188,60 @@ export async function reverseGeocodeLocation(
 }
 
 /**
- * Local instant search across official 81 Turkish provinces & 973 districts (zero external traffic),
- * combined with rate-limited, cached OpenStreetMap Nominatim lookup for street/neighborhood queries.
+ * 100% local address search across bundled official 81 Turkish provinces, 973 districts,
+ * and currently loaded neighborhoods for the active district.
+ * Never sends user address queries to public Nominatim or third-party autocomplete services.
  */
-export async function searchAddressSuggestions(query: string): Promise<PlaceSuggestion[]> {
+export function searchLocalTurkishAddresses(
+  query: string,
+  context?: {
+    selectedProvinceName?: string;
+    selectedDistrictName?: string;
+    activeNeighborhoods?: TurkeyNeighborhood[];
+  }
+): PlaceSuggestion[] {
   const trimmed = query.trim();
-  if (trimmed.length < 3) return [];
+  if (trimmed.length < 2) return [];
 
   const normQuery = normalizeTurkishText(trimmed);
+  const results: PlaceSuggestion[] = [];
+  const seen = new Set<string>();
 
-  // 1) Local matches from bundled official Turkey 81 provinces & 973 districts (instant, offline)
-  const localMatches: PlaceSuggestion[] = [];
-  for (const prov of getAllProvinces()) {
-    if (normalizeTurkishText(prov.name).includes(normQuery)) {
-      localMatches.push({
+  const pushUnique = (item: PlaceSuggestion) => {
+    if (seen.has(item.id) || results.length >= 12) return;
+    seen.add(item.id);
+    results.push(item);
+  };
+
+  // 1) Active district's official neighborhoods first (most specific)
+  if (
+    context?.activeNeighborhoods &&
+    context.activeNeighborhoods.length > 0 &&
+    context.selectedProvinceName &&
+    context.selectedDistrictName
+  ) {
+    for (const nb of context.activeNeighborhoods) {
+      if (normalizeTurkishText(nb.name).includes(normQuery)) {
+        pushUnique({
+          id: `local-nb-${nb.id}-${nb.name}`,
+          title: nb.name,
+          subtitle: `${context.selectedDistrictName} / ${context.selectedProvinceName} (Mahalle)`,
+          city: context.selectedProvinceName,
+          district: context.selectedDistrictName,
+          neighborhood: nb.name,
+          provider: "local",
+        });
+      }
+      if (results.length >= 6) break;
+    }
+  }
+
+  // 2) Official 81 Turkish provinces & 973 districts
+  const provinces = getAllProvinces();
+  for (const prov of provinces) {
+    const provNorm = normalizeTurkishText(prov.name);
+    if (provNorm.includes(normQuery)) {
+      pushUnique({
         id: `local-prov-${prov.id}`,
         title: prov.name,
         subtitle: "İl (Türkiye)",
@@ -208,8 +250,10 @@ export async function searchAddressSuggestions(query: string): Promise<PlaceSugg
       });
     }
     for (const dist of prov.districts) {
-      if (normalizeTurkishText(dist.name).includes(normQuery)) {
-        localMatches.push({
+      const distNorm = normalizeTurkishText(dist.name);
+      const combined = `${distNorm} ${provNorm}`;
+      if (distNorm.includes(normQuery) || combined.includes(normQuery)) {
+        pushUnique({
           id: `local-dist-${dist.id}`,
           title: `${dist.name}, ${prov.name}`,
           subtitle: `${prov.name} İlçesi`,
@@ -218,99 +262,17 @@ export async function searchAddressSuggestions(query: string): Promise<PlaceSugg
           provider: "local",
         });
       }
-      if (localMatches.length >= 4) break;
+      if (results.length >= 12) break;
     }
-    if (localMatches.length >= 4) break;
+    if (results.length >= 12) break;
   }
 
-  // Return cached OSM results if already queried
-  if (osmSearchCache.has(normQuery)) {
-    const cachedOsm = osmSearchCache.get(normQuery) ?? [];
-    return [...cachedOsm, ...localMatches].slice(0, 6);
-  }
-
-  // Only query OSM Nominatim for sufficiently specific queries (>= 4 chars) and respect 1 req/sec rate limit
-  if (trimmed.length < 4) {
-    return localMatches;
-  }
-
-  const now = Date.now();
-  if (now - lastOsmRequestAt < OSM_MIN_INTERVAL_MS) {
-    return localMatches;
-  }
-  lastOsmRequestAt = now;
-
-  const osmCtrl = new AbortController();
-  const osmTimer = setTimeout(() => osmCtrl.abort(), 6500);
-  try {
-    const params = new URLSearchParams({
-      q: trimmed,
-      format: "jsonv2",
-      addressdetails: "1",
-      countrycodes: "tr",
-      limit: "5",
-      "accept-language": "tr",
-    });
-    const res = await fetch(
-      `https://nominatim.openstreetmap.org/search?${params.toString()}`,
-      {
-        headers: {
-          "User-Agent": "HerEveMarketMobile/1.0 (https://herevemarket.com)",
-        },
-        signal: osmCtrl.signal,
-      }
-    );
-    if (!res.ok) return localMatches;
-    const data = await res.json();
-    if (!Array.isArray(data)) return localMatches;
-
-    const osmResults: PlaceSuggestion[] = data
-      .map((item: any, idx: number) => {
-        const lat = Number(item.lat);
-        const lng = Number(item.lon);
-        const addr = item.address || {};
-        const city = addr.province || addr.state || addr.city || undefined;
-        const district =
-          addr.town || addr.county || addr.city_district || addr.municipality || undefined;
-        const neighborhood =
-          addr.suburb || addr.neighbourhood || addr.quarter || addr.village || undefined;
-        const street = addr.road || addr.pedestrian || addr.residential || undefined;
-        const buildingNo = addr.house_number || undefined;
-
-        const parts = String(item.display_name || "")
-          .split(",")
-          .map((s: string) => s.trim());
-        const title = item.name || parts[0] || trimmed;
-        const subtitle = parts.slice(1, 4).join(", ");
-
-        return {
-          id: `osm-${item.place_id || idx}`,
-          title,
-          subtitle,
-          latitude: Number.isFinite(lat) ? lat : undefined,
-          longitude: Number.isFinite(lng) ? lng : undefined,
-          city,
-          district,
-          neighborhood,
-          street,
-          buildingNo,
-          provider: "osm" as const,
-        };
-      })
-      .filter((item) => isValidCoordinatePair(item.latitude, item.longitude));
-
-    osmSearchCache.set(normQuery, osmResults);
-    return [...osmResults, ...localMatches].slice(0, 6);
-  } catch {
-    return localMatches;
-  } finally {
-    clearTimeout(osmTimer);
-  }
+  return results;
 }
 
 /**
- * Forward-geocodes a province/district/address text using native on-device Expo Location
- * so selecting a local Turkish province/district can center the map cleanly without Google APIs.
+ * Forward-geocodes a selected Turkish province/district/neighborhood on-device via Expo Location
+ * so the map can smoothly focus onto the chosen administrative area without external third-party APIs.
  */
 export async function forwardGeocodeLocally(
   query: string

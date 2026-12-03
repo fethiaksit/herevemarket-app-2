@@ -20,7 +20,7 @@ const MIN_ZOOM = 5;
 const MAX_ZOOM = 18;
 
 // Allow operator to point Android OSM tiles to a dedicated/commercial OSM tile server via env
-// so public OSM tile servers are never abused as an unlimited commercial tile host.
+// so public OSM tile servers are never used as an unlimited commercial tile host.
 const OSM_TILE_TEMPLATE =
   (process.env.EXPO_PUBLIC_OSM_TILE_URL || "").trim() ||
   "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -60,11 +60,13 @@ function zoomToDelta(zoom: number): number {
 }
 
 /**
- * Android OpenStreetMap tile-based interactive map — zero Google Maps SDK, zero Google API key.
- * Includes mandatory "© OpenStreetMap contributors" attribution and bounded zoom limits.
+ * Android OpenStreetMap tile-based interactive map.
+ * - Real-device scroll isolation via `onInteractionChange` & `onPanResponderTerminationRequest: () => false`
+ * - Stable tile keys (`z-x-y`) so tiles stay cached in memory during pan without re-fetching
+ * - Mandatory "© OpenStreetMap contributors" attribution and bounded zoom limits (5..18)
  */
 export const AddressMapView = forwardRef<AddressMapRef, AddressMapViewProps>(
-  ({ initialRegion, onRegionChangeComplete, style }, ref) => {
+  ({ initialRegion, onRegionChangeComplete, onInteractionChange, style }, ref) => {
     const [viewport, setViewport] = useState({ width: 340, height: 220 });
     const [center, setCenter] = useState({
       lat: initialRegion.latitude,
@@ -72,8 +74,14 @@ export const AddressMapView = forwardRef<AddressMapRef, AddressMapViewProps>(
       zoom: deltaToZoom(initialRegion.latitudeDelta),
     });
     const [dragOffset, setDragOffset] = useState({ dx: 0, dy: 0 });
+    const [tileErrorCount, setTileErrorCount] = useState(0);
+
     const centerRef = useRef(center);
     centerRef.current = center;
+    const onRegionCompleteRef = useRef(onRegionChangeComplete);
+    onRegionCompleteRef.current = onRegionChangeComplete;
+    const onInteractionRef = useRef(onInteractionChange);
+    onInteractionRef.current = onInteractionChange;
 
     useImperativeHandle(ref, () => ({
       animateToRegion: (region: AddressMapRegion) => {
@@ -89,41 +97,52 @@ export const AddressMapView = forwardRef<AddressMapRef, AddressMapViewProps>(
       },
     }));
 
+    const commitPan = (dx: number, dy: number) => {
+      const current = centerRef.current;
+      const px = latLngToWorldPixel(current.lat, current.lng, current.zoom);
+      const nextLatLng = worldPixelToLatLng(px.x - dx, px.y - dy, current.zoom);
+      const next = {
+        lat: nextLatLng.lat,
+        lng: nextLatLng.lng,
+        zoom: current.zoom,
+      };
+      centerRef.current = next;
+      setDragOffset({ dx: 0, dy: 0 });
+      setCenter(next);
+      onInteractionRef.current?.(false);
+
+      const delta = zoomToDelta(next.zoom);
+      onRegionCompleteRef.current({
+        latitude: next.lat,
+        longitude: next.lng,
+        latitudeDelta: delta,
+        longitudeDelta: delta,
+      });
+    };
+
     const panResponder = useMemo(
       () =>
         PanResponder.create({
           onStartShouldSetPanResponder: () => true,
-          onMoveShouldSetPanResponder: () => true,
+          onStartShouldSetPanResponderCapture: () => false,
+          onMoveShouldSetPanResponder: (_, gesture) =>
+            Math.abs(gesture.dx) > 2 || Math.abs(gesture.dy) > 2,
+          onPanResponderTerminationRequest: () => false,
+          onShouldBlockNativeResponder: () => true,
+          onPanResponderGrant: () => {
+            onInteractionRef.current?.(true);
+          },
           onPanResponderMove: (_, gesture) => {
             setDragOffset({ dx: gesture.dx, dy: gesture.dy });
           },
           onPanResponderRelease: (_, gesture) => {
-            const current = centerRef.current;
-            const px = latLngToWorldPixel(current.lat, current.lng, current.zoom);
-            const nextLatLng = worldPixelToLatLng(
-              px.x - gesture.dx,
-              px.y - gesture.dy,
-              current.zoom
-            );
-            const next = {
-              lat: nextLatLng.lat,
-              lng: nextLatLng.lng,
-              zoom: current.zoom,
-            };
-            centerRef.current = next;
-            setDragOffset({ dx: 0, dy: 0 });
-            setCenter(next);
-
-            const delta = zoomToDelta(next.zoom);
-            onRegionChangeComplete({
-              latitude: next.lat,
-              longitude: next.lng,
-              latitudeDelta: delta,
-              longitudeDelta: delta,
-            });
+            commitPan(gesture.dx, gesture.dy);
+          },
+          onPanResponderTerminate: (_, gesture) => {
+            commitPan(gesture.dx, gesture.dy);
           },
         }),
-      [onRegionChangeComplete]
+      []
     );
 
     const handleLayout = (e: LayoutChangeEvent) => {
@@ -143,25 +162,28 @@ export const AddressMapView = forwardRef<AddressMapRef, AddressMapViewProps>(
       const halfCols = Math.ceil(viewport.width / TILE_SIZE / 2) + 1;
       const halfRows = Math.ceil(viewport.height / TILE_SIZE / 2) + 1;
 
+      const seenKeys = new Set<string>();
       const list: Array<{ key: string; uri: string; left: number; top: number }> = [];
       for (let dx = -halfCols; dx <= halfCols; dx++) {
         for (let dy = -halfRows; dy <= halfRows; dy++) {
           const tileY = centerTileY + dy;
           if (tileY < 0 || tileY >= maxIndex) continue;
-          const tileX = ((centerTileX + dx) % maxIndex + maxIndex) % maxIndex;
-          const left =
-            viewport.width / 2 + (centerTileX + dx) * TILE_SIZE - worldCenter.x + dragOffset.dx;
-          const top =
-            viewport.height / 2 + (centerTileY + dy) * TILE_SIZE - worldCenter.y + dragOffset.dy;
+          const tileX = (((centerTileX + dx) % maxIndex) + maxIndex) % maxIndex;
+          const key = `${zoom}-${tileX}-${tileY}`;
+          if (seenKeys.has(key)) continue;
+          seenKeys.add(key);
+
+          const left = Math.round(
+            viewport.width / 2 + (centerTileX + dx) * TILE_SIZE - worldCenter.x + dragOffset.dx
+          );
+          const top = Math.round(
+            viewport.height / 2 + (centerTileY + dy) * TILE_SIZE - worldCenter.y + dragOffset.dy
+          );
           const uri = OSM_TILE_TEMPLATE.replace("{z}", String(zoom))
             .replace("{x}", String(tileX))
             .replace("{y}", String(tileY));
-          list.push({
-            key: `${zoom}-${tileX}-${tileY}-${dx}-${dy}`,
-            uri,
-            left,
-            top,
-          });
+
+          list.push({ key, uri, left, top });
         }
       }
       return list;
@@ -171,6 +193,7 @@ export const AddressMapView = forwardRef<AddressMapRef, AddressMapViewProps>(
       <View
         style={[styles.container, style]}
         onLayout={handleLayout}
+        collapsable={false}
         {...panResponder.panHandlers}
       >
         {tiles.map((t) => (
@@ -178,14 +201,25 @@ export const AddressMapView = forwardRef<AddressMapRef, AddressMapViewProps>(
             key={t.key}
             source={{
               uri: t.uri,
+              cache: "force-cache",
               headers: {
                 "User-Agent": "HerEveMarketMobile/1.0 (https://herevemarket.com)",
               },
             }}
             style={[styles.tile, { left: t.left, top: t.top }]}
             fadeDuration={0}
+            onError={() => setTileErrorCount((c) => c + 1)}
           />
         ))}
+
+        {tileErrorCount > 8 ? (
+          <View pointerEvents="none" style={styles.offlineBanner}>
+            <Text style={styles.offlineText}>
+              Harita katmanı geçici olarak yüklenemedi; koordinat seçimi ve manuel adres aktif.
+            </Text>
+          </View>
+        ) : null}
+
         <View pointerEvents="none" style={styles.attributionBadge}>
           <Text style={styles.attributionText}>© OpenStreetMap contributors</Text>
         </View>
@@ -204,11 +238,26 @@ const styles = StyleSheet.create({
     width: TILE_SIZE,
     height: TILE_SIZE,
   },
+  offlineBanner: {
+    position: "absolute",
+    top: 8,
+    left: 8,
+    right: 52,
+    backgroundColor: "rgba(255,255,255,0.92)",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  offlineText: {
+    fontSize: 10.5,
+    color: "#475569",
+    fontWeight: "600",
+  },
   attributionBadge: {
     position: "absolute",
     right: 6,
     bottom: 6,
-    backgroundColor: "rgba(255,255,255,0.88)",
+    backgroundColor: "rgba(255,255,255,0.9)",
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
