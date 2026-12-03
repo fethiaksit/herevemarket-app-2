@@ -11,6 +11,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { ProductImage } from "../components/product/ProductImage";
+import { OrderTrackingCard } from "../components/orders/OrderTrackingCard";
 import { Button } from "../components/ui/Button";
 import { EmptyState } from "../components/ui/EmptyState";
 import { ErrorState } from "../components/ui/ErrorState";
@@ -40,7 +41,7 @@ export function getOrderStatusMeta(status: string): {
   const s = (status || "pending").toLowerCase();
   if (s === "pending") {
     return {
-      label: "Onay Bekliyor",
+      label: "Sipariş Alındı",
       color: "#D97706",
       bg: "#FEF3C7",
       icon: "time-outline",
@@ -48,23 +49,63 @@ export function getOrderStatusMeta(status: string): {
       canCancel: true,
     };
   }
-  if (s === "approved" || s === "processing" || s === "preparing") {
+  if (s === "confirmed" || s === "approved") {
+    return {
+      label: "Onaylandı",
+      color: COLORS.primary,
+      bg: COLORS.primaryLight,
+      icon: "checkmark-outline",
+      isActive: true,
+      canCancel: true,
+    };
+  }
+  if (s === "processing" || s === "preparing") {
     return {
       label: "Hazırlanıyor",
       color: COLORS.primary,
       bg: COLORS.primaryLight,
       icon: "cube-outline",
       isActive: true,
-      canCancel: s === "approved",
+      canCancel: false,
+    };
+  }
+  if (s === "ready") {
+    return {
+      label: "Teslimata Hazır",
+      color: "#0F766E",
+      bg: "#CCFBF1",
+      icon: "bag-check-outline",
+      isActive: true,
+      canCancel: false,
+    };
+  }
+  if (s === "assigned") {
+    return {
+      label: "Kurye Atandı",
+      color: "#0284C7",
+      bg: "#E0F2FE",
+      icon: "person-outline",
+      isActive: true,
+      canCancel: false,
     };
   }
   if (s === "shipped" || s === "on_the_way" || s === "out_for_delivery") {
     return {
-      label: "Yolda / Kuryede",
+      label: "Yola Çıktı",
       color: "#0284C7",
       bg: "#E0F2FE",
       icon: "bicycle-outline",
       isActive: true,
+      canCancel: false,
+    };
+  }
+  if (s === "delivery_failed") {
+    return {
+      label: "Teslim Edilemedi",
+      color: COLORS.campaign,
+      bg: COLORS.campaignSoft,
+      icon: "alert-circle-outline",
+      isActive: false,
       canCancel: false,
     };
   }
@@ -379,6 +420,8 @@ export default function OrdersScreen({ navigation }: Props) {
                 {getOrderStatusMeta(selectedOrder.status).label}
               </Text>
             </View>
+            <OrderTrackingCard orderId={selectedOrder.id} token={token} />
+
             <View style={styles.modalRow}>
               <Text style={styles.modalLabel}>Ödeme Yöntemi</Text>
               <Text style={styles.modalVal}>

@@ -78,6 +78,65 @@ export async function getUserOrders(
   };
 }
 
+export type OrderStatusHistoryItem = {
+  fromStatus?: string;
+  toStatus: string;
+  actorRole?: string;
+  actorName?: string;
+  timestamp: string;
+  note?: string;
+};
+
+export type OrderTrackingData = {
+  orderId: string;
+  orderCode: string;
+  status: string;
+  statusLabel: string;
+  liveTrackingActive: boolean;
+  deliveryCode?: string;
+  deliveryCodeExpiresAt?: string | null;
+  courier?: {
+    name: string;
+    vehicleType?: string;
+  } | null;
+  courierLocation?: {
+    latitude: number;
+    longitude: number;
+    accuracy?: number;
+    heading?: number;
+    speed?: number;
+    recordedAt: string;
+    receivedAt: string;
+    ageSeconds: number;
+    isStale: boolean;
+  } | null;
+  deliveryAddress?: {
+    title?: string;
+    city?: string;
+    district?: string;
+    neighborhood?: string;
+    detail?: string;
+    latitude?: number | null;
+    longitude?: number | null;
+  } | null;
+  statusHistory: OrderStatusHistoryItem[];
+  assignedAt?: string | null;
+  outForDeliveryAt?: string | null;
+  deliveredAt?: string | null;
+  createdAt: string;
+};
+
+export async function getOrderTracking(
+  orderId: string,
+  accessToken?: string | null
+): Promise<OrderTrackingData | null> {
+  const res = await apiFetchAuthed<{ data?: OrderTrackingData }>(
+    `/user/orders/${encodeURIComponent(orderId)}/tracking`,
+    { accessToken }
+  );
+  return res?.data ?? null;
+}
+
 export async function cancelOrder(orderId: string, accessToken?: string | null) {
   return apiFetchAuthed<{ message: string; orderId: string; status: string; stockRestored: boolean }>(
     `/orders/${encodeURIComponent(orderId)}/cancel`,
@@ -141,6 +200,15 @@ export async function submitOrder(
       note,
       phone,
       fullName,
+      city: customerObj?.city ? String(customerObj.city).trim() : undefined,
+      district: customerObj?.district ? String(customerObj.district).trim() : undefined,
+      neighborhood: customerObj?.neighborhood ? String(customerObj.neighborhood).trim() : undefined,
+      street: customerObj?.street ? String(customerObj.street).trim() : undefined,
+      buildingNo: customerObj?.buildingNo ? String(customerObj.buildingNo).trim() : undefined,
+      floor: customerObj?.floor ? String(customerObj.floor).trim() : undefined,
+      apartmentNo: customerObj?.apartmentNo ? String(customerObj.apartmentNo).trim() : undefined,
+      latitude: typeof customerObj?.latitude === "number" ? customerObj.latitude : undefined,
+      longitude: typeof customerObj?.longitude === "number" ? customerObj.longitude : undefined,
     },
   });
 
