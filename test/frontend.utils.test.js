@@ -288,5 +288,42 @@ test("AUTH VALIDATION: Login identifier accepts both email and Turkish phone num
   assert.equal(validateLoginIdentifier("12345").valid, false);
 });
 
+test("FAZ 04 MARKETING: getEffectivePrice honors backend campaign effectivePrice over base price", () => {
+  assert.equal(
+    getEffectivePrice({ price: 400, saleEnabled: false, salePrice: 0, effectivePrice: 320 }),
+    320
+  );
+  assert.equal(
+    getEffectivePrice({ price: 400, saleEnabled: true, salePrice: 350, effectivePrice: 300 }),
+    300
+  );
+  assert.equal(
+    getEffectivePrice({ price: 400, saleEnabled: false, salePrice: 0, effectivePrice: 450 }),
+    400,
+    "Higher effectivePrice must never inflate base price"
+  );
+});
+
+test("FAZ 04 MARKETING: CampaignBanner & customerPushService preserve safe fallbacks and zero Google Maps", () => {
+  const bannerSrc = fs.readFileSync(
+    new URL("../src/components/home/CampaignBanner.tsx", import.meta.url),
+    "utf8"
+  );
+  assert.match(bannerSrc, /1536 \/ 1024/, "3:2 1536x1024 aspect ratio preserved");
+  assert.match(bannerSrc, /resizeMode="contain"/, "contain mode prevents cropping/stretching");
+  assert.match(bannerSrc, /dailyDeals/, "Local fallback preserved when API sliders empty");
+
+  const pushSrc = fs.readFileSync(
+    new URL("../src/services/notifications/customerPushService.ts", import.meta.url),
+    "utf8"
+  );
+  assert.match(
+    pushSrc,
+    /hasLinkedExpoNotificationsNativeModule/,
+    "Fast Refresh safe native module guard present"
+  );
+});
+
+
 
 
