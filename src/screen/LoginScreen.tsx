@@ -17,6 +17,7 @@ import { useAuth } from "../context/AuthContext";
 import { ROUTES } from "../navigation/routes";
 import { MainStackParamList } from "../navigation/types";
 import { COLORS, RADIUS, SHADOWS, SPACING } from "../theme";
+import { validateLoginIdentifier } from "../utils/authValidation";
 
 const logoImg = require("../../assets/newlogo1.png");
 
@@ -63,12 +64,9 @@ export default function LoginScreen({ navigation, route }: LoginScreenProps) {
     setPasswordError(undefined);
     setSubmitError(null);
 
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail) {
-      setEmailError("E-posta adresinizi girin.");
-      valid = false;
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setEmailError("Geçerli bir e-posta adresi girin.");
+    const idCheck = validateLoginIdentifier(email);
+    if (!idCheck.valid) {
+      setEmailError(idCheck.error);
       valid = false;
     }
 
@@ -83,7 +81,9 @@ export default function LoginScreen({ navigation, route }: LoginScreenProps) {
   const handleSubmit = async () => {
     if (!validate()) return;
 
-    const result = await login(email.trim(), password);
+    const idCheck = validateLoginIdentifier(email);
+    const identifier = idCheck.value?.identifier ?? email.trim();
+    const result = await login(identifier, password);
     if (result.ok) {
       navigation.reset({ index: 0, routes: [{ name: ROUTES.HOME }] });
       return;
@@ -95,7 +95,7 @@ export default function LoginScreen({ navigation, route }: LoginScreenProps) {
       lower.includes("invalid credentials") ||
       lower.includes("wrong password")
     ) {
-      setSubmitError("E-posta adresi veya şifre hatalı. Lütfen kontrol edip tekrar deneyin.");
+      setSubmitError("E-posta/telefon veya şifre hatalı. Lütfen kontrol edip tekrar deneyin.");
       return;
     }
 
@@ -151,9 +151,9 @@ export default function LoginScreen({ navigation, route }: LoginScreenProps) {
           ) : null}
 
           <Input
-            label="E-posta Adresi"
-            placeholder="ornek@eposta.com"
-            leftIcon="mail-outline"
+            label="E-posta veya Telefon Numarası"
+            placeholder="ornek@eposta.com veya 05XX XXX XX XX"
+            leftIcon="person-outline"
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}

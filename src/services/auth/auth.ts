@@ -13,15 +13,26 @@ export type TokensResponse = {
 };
 
 export async function login(credentials: LoginRequest): Promise<TokensResponse> {
+  const rawIdentifier = credentials.email.trim();
+  const isEmail = rawIdentifier.includes("@");
+  const normalized = isEmail ? rawIdentifier.toLowerCase() : rawIdentifier;
+
+  const payload: Record<string, string> = {
+    identifier: normalized,
+    password: credentials.password,
+  };
+  if (isEmail) {
+    payload.email = normalized;
+  } else {
+    payload.phone = normalized;
+  }
+
   const response = await apiFetch<TokensResponse>("/auth/login", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      email: credentials.email.trim().toLowerCase(),
-      password: credentials.password,
-    }),
+    body: JSON.stringify(payload),
   });
 
   if (!response?.accessToken) {

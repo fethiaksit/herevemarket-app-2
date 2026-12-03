@@ -108,6 +108,35 @@ export function validateEmailForRegister(email: string): ValidationResult<string
   return { valid: true, value: normalized };
 }
 
+export function validateLoginIdentifier(
+  input: string
+): ValidationResult<{ identifier: string; kind: "email" | "phone" }> {
+  const trimmed = (input ?? "").trim();
+  if (!trimmed) {
+    return {
+      valid: false,
+      error: "E-posta adresinizi veya telefon numaranızı girin.",
+    };
+  }
+
+  if (trimmed.includes("@")) {
+    const emailRes = validateEmailForRegister(trimmed);
+    if (!emailRes.valid || !emailRes.value) {
+      return { valid: false, error: emailRes.error || "Geçerli bir e-posta adresi girin." };
+    }
+    return { valid: true, value: { identifier: emailRes.value, kind: "email" } };
+  }
+
+  const phoneRes = normalizeTurkishPhone(trimmed, { required: true });
+  if (!phoneRes.valid || !phoneRes.value) {
+    return {
+      valid: false,
+      error: "Geçerli bir e-posta adresi veya cep telefonu numarası (05XX...) girin.",
+    };
+  }
+  return { valid: true, value: { identifier: phoneRes.value, kind: "phone" } };
+}
+
 /**
  * Normalizes Turkish mobile phone numbers into standard 11-digit `05XXXXXXXXX` format.
  * Supported input formats:

@@ -8,6 +8,7 @@ import {
   normalizeTurkishPhone,
   resolveAuthErrorMessage,
   validateEmailForRegister,
+  validateLoginIdentifier,
   validateNameForRegister,
   validatePasswordForRegister,
 } from "../src/utils/authValidation.ts";
@@ -267,6 +268,24 @@ test("ADDRESS SYSTEM: Official 81 Turkish provinces dataset, search matching, co
     }).allowed,
     true
   );
+});
+
+test("AUTH VALIDATION: Login identifier accepts both email and Turkish phone numbers", () => {
+  const emailLogin = validateLoginIdentifier("  User@Example.COM ");
+  assert.equal(emailLogin.valid, true);
+  assert.deepEqual(emailLogin.value, { identifier: "user@example.com", kind: "email" });
+
+  const phoneLogin1 = validateLoginIdentifier("0532 555 44 33");
+  assert.equal(phoneLogin1.valid, true);
+  assert.deepEqual(phoneLogin1.value, { identifier: "05325554433", kind: "phone" });
+
+  const phoneLogin2 = validateLoginIdentifier("+90 532 555 44 33");
+  assert.equal(phoneLogin2.valid, true);
+  assert.deepEqual(phoneLogin2.value, { identifier: "05325554433", kind: "phone" });
+
+  assert.equal(validateLoginIdentifier("").valid, false);
+  assert.equal(validateLoginIdentifier("gecersiz").valid, false);
+  assert.equal(validateLoginIdentifier("12345").valid, false);
 });
 
 
