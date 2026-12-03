@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
   FlatList,
@@ -31,6 +31,11 @@ import { ROUTES } from "../../navigation/routes";
 import { MainStackParamList } from "../../navigation/types";
 import { AddressPayload, createAddress } from "../../services/api/addresses";
 import { normalizeApiError } from "../../services/api/client";
+import {
+  CustomerNotificationItemDto,
+  getCustomerNotifications,
+  SliderItemDto,
+} from "../../services/api/marketing";
 import { ProductDto } from "../../services/api/products";
 import { useCartStore } from "../../store/CartStore";
 import { useCatalog } from "../../store/CatalogStore";
@@ -51,12 +56,15 @@ export const HomeTabScreen: React.FC = () => {
     popularProducts,
     newProducts,
     categories,
+    sliders,
+    activeCampaigns,
     addresses,
     selectedAddress,
     setSelectedAddressId,
     refreshAddresses,
     setActiveTab,
     navigateToCategory,
+    getProductById,
     isLoading,
     isRefreshing,
     isFetchingMore,
@@ -69,6 +77,39 @@ export const HomeTabScreen: React.FC = () => {
   const [addAddressFormVisible, setAddAddressFormVisible] = useState(false);
   const [savingNewAddress, setSavingNewAddress] = useState(false);
   const [notifModalVisible, setNotifModalVisible] = useState(false);
+  const [inboxNotifications, setInboxNotifications] = useState<CustomerNotificationItemDto[]>([]);
+
+  useEffect(() => {
+    if (!token) {
+      setInboxNotifications([]);
+      return;
+    }
+    getCustomerNotifications(token)
+      .then((items) => setInboxNotifications(items))
+      .catch(() => {});
+  }, [token, notifModalVisible]);
+
+  const handlePressSliderItem = (item: SliderItemDto) => {
+    if (item.targetType === "product" && item.targetId) {
+      const targetProd = getProductById(item.targetId);
+      if (targetProd) {
+        navigation.navigate(ROUTES.PRODUCT_DETAIL, { product: targetProd });
+        return;
+      }
+    }
+    if (item.targetType === "category" && (item.targetId || item.targetLabel)) {
+      navigateToCategory(item.targetId || item.targetLabel || null);
+      return;
+    }
+    if (item.targetType === "campaign") {
+      setActiveTab("campaigns");
+      return;
+    }
+    if (item.targetType === "none") {
+      return;
+    }
+    setActiveTab("campaigns");
+  };
 
   const handleSaveNewAddressFromHome = async (payload: AddressPayload) => {
     if (!token) return;
@@ -135,8 +176,12 @@ export const HomeTabScreen: React.FC = () => {
 
   const listHeader = (
     <View>
-      {/* Campaign Auto Carousel */}
-      <CampaignBanner onPressBanner={() => setActiveTab("campaigns")} />
+      {/* Dynamic Campaign & Banner Carousel (fallback to dailyDeals when API empty) */}
+      <CampaignBanner
+        sliderItems={sliders}
+        onPressSliderItem={handlePressSliderItem}
+        onPressBanner={() => setActiveTab("campaigns")}
+      />
 
       {/* Categories Strip */}
       {categories.length > 0 ? (
@@ -471,7 +516,46 @@ export const HomeTabScreen: React.FC = () => {
         title="Bildirimler & Fırsatlar"
       >
         <View style={{ paddingVertical: 8, gap: 10 }}>
-          {campaignProducts.length > 0 ? (
+          {inboxNotifications.slice(0, 5).map((n) => (
+            <TouchableOpacity
+              key={n.id}
+              onPress={() => {
+                setNotifModalVisible(false);
+                if (n.targetScreen === "orders") {
+                  navigation.navigate(ROUTES.ORDERS);
+                } else if (n.targetScreen === "cart") {
+                  setActiveTab("cart");
+                } else if (n.targetScreen === "campaigns") {
+                  setActiveTab("campaigns");
+                } else if (n.targetScreen === "category" && n.targetId) {
+                  navigateToCategory(n.targetId);
+                }
+              }}
+              style={styles.notifCard}
+            >
+              <View
+                style={[
+                  styles.notifIconWrap,
+                  {
+                    backgroundColor:
+                      n.category === "order" ? COLORS.primaryLight : COLORS.campaignSoft,
+                  },
+                ]}
+              >
+                <Ionicons
+                  name={n.category === "order" ? "cube-outline" : "megaphone-outline"}
+                  size={18}
+                  color={n.category === "order" ? COLORS.primary : COLORS.campaign}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.notifCardTitle}>{n.title}</Text>
+                <Text style={styles.notifCardBody}>{n.body}</Text>
+              </View>
+            </TouchableOpacity>
+          ))}
+
+          {(campaignProducts.length > 0 || activeCampaigns.length > 0) ? (
             <TouchableOpacity
               onPress={() => {
                 setNotifModalVisible(false);
@@ -484,7 +568,9 @@ export const HomeTabScreen: React.FC = () => {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.notifCardTitle}>
-                  {campaignProducts.length} Üründe Aktif Kampanya
+                  {activeCampaigns.length > 0
+                    ? `${activeCampaigns.length} Aktif Kampanya & ${campaignProducts.length} İndirimli Ürün`
+                    : `${campaignProducts.length} Üründe Aktif Kampanya`}
                 </Text>
                 <Text style={styles.notifCardBody}>
                   Seçili market ürünlerinde gerçek indirim fırsatlarını incelemek için dokunun.

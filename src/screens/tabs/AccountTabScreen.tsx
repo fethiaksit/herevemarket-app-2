@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Alert,
   Image,
@@ -21,6 +21,11 @@ import { useAuth } from "../../context/AuthContext";
 import { useFavorites } from "../../context/FavoritesContext";
 import { ROUTES } from "../../navigation/routes";
 import { MainStackParamList } from "../../navigation/types";
+import {
+  getNotificationPreferences,
+  updateNotificationPreferences,
+} from "../../services/api/marketing";
+import { syncCustomerPushRegistration } from "../../services/notifications/customerPushService";
 import { useCatalog } from "../../store/CatalogStore";
 import { COLORS, RADIUS, SHADOWS, SPACING } from "../../theme";
 
@@ -37,7 +42,49 @@ export const AccountTabScreen: React.FC<Props> = ({ showBack = false }) => {
   const { user, token, logout } = useAuth();
   const { favorites } = useFavorites();
   const { addresses, setActiveTab } = useCatalog();
-  const [campaignNotifications, setCampaignNotifications] = useState(true);
+  const [orderNotifications, setOrderNotifications] = useState(true);
+  const [campaignNotifications, setCampaignNotifications] = useState(false);
+  const [pushStatusNote, setPushStatusNote] = useState<string>("");
+
+  useEffect(() => {
+    if (!token) return;
+    let active = true;
+    getNotificationPreferences(token)
+      .then((res) => {
+        if (!active) return;
+        setOrderNotifications(res?.data?.orderUpdates !== false);
+        setCampaignNotifications(Boolean(res?.data?.marketingConsent));
+        if (res?.pushConfig?.explanation) {
+          setPushStatusNote(res.pushConfig.explanation);
+        }
+      })
+      .catch(() => {});
+
+    syncCustomerPushRegistration(token).catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [token]);
+
+  const handleToggleOrderNotifications = async (next: boolean) => {
+    setOrderNotifications(next);
+    if (!token) return;
+    try {
+      await updateNotificationPreferences({ orderUpdates: next }, token);
+    } catch {
+      setOrderNotifications(!next);
+    }
+  };
+
+  const handleToggleMarketingConsent = async (next: boolean) => {
+    setCampaignNotifications(next);
+    if (!token) return;
+    try {
+      await updateNotificationPreferences({ marketingConsent: next }, token);
+    } catch {
+      setCampaignNotifications(!next);
+    }
+  };
 
   const initials = (user?.name || user?.email || "HM")
     .split(" ")
@@ -193,21 +240,38 @@ export const AccountTabScreen: React.FC<Props> = ({ showBack = false }) => {
           )}
         </View>
 
-        {/* Preferences */}
+        {/* Preferences: Separate Transactional Order vs Commercial Marketing Consents */}
         <View style={[styles.sectionCard, SHADOWS.xs]}>
-          <Text style={styles.sectionTitle}>Tercihler</Text>
+          <Text style={styles.sectionTitle}>Bildirim ve İleti Tercihleri</Text>
           {renderMenuRow(
-            "notifications-outline",
-            "Kampanya ve Fırsat Bildirimleri",
-            () => setCampaignNotifications((v) => !v),
+            "cube-outline",
+            "Sipariş ve Teslimat Bildirimleri",
+            () => handleToggleOrderNotifications(!orderNotifications),
+            undefined,
+            <Switch
+              value={orderNotifications}
+              onValueChange={handleToggleOrderNotifications}
+              trackColor={{ false: COLORS.border, true: COLORS.primary }}
+              thumbColor={COLORS.white}
+            />
+          )}
+          {renderMenuRow(
+            "megaphone-outline",
+            "Kampanya & Ticari Elektronik İleti İzni",
+            () => handleToggleMarketingConsent(!campaignNotifications),
             undefined,
             <Switch
               value={campaignNotifications}
-              onValueChange={setCampaignNotifications}
+              onValueChange={handleToggleMarketingConsent}
               trackColor={{ false: COLORS.border, true: COLORS.accent }}
               thumbColor={COLORS.white}
             />
           )}
+          {pushStatusNote ? (
+            <Text style={{ fontSize: 11.5, color: COLORS.textSecondary, paddingHorizontal: 14, paddingBottom: 10 }}>
+              {pushStatusNote}
+            </Text>
+          ) : null}
         </View>
 
         {/* Support & Legal */}

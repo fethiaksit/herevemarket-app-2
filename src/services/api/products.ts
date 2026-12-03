@@ -18,6 +18,10 @@ type RawProduct = {
   description?: string;
   isCampaign?: boolean;
   isDiscounted?: boolean;
+  effectivePrice?: number | string;
+  discountPercent?: number | string;
+  activeCampaignId?: string;
+  activeCampaignName?: string;
   _id?: string;
   clientId?: string | number;
 };
@@ -35,6 +39,10 @@ export type ProductInput = {
   description?: string;
   isCampaign?: boolean;
   isDiscounted?: boolean;
+  effectivePrice?: number;
+  discountPercent?: number;
+  activeCampaignId?: string;
+  activeCampaignName?: string;
 };
 export type ProductDto = {
   id: string;
@@ -53,6 +61,10 @@ export type ProductDto = {
   description?: string;
   isCampaign?: boolean;
   isDiscounted?: boolean;
+  effectivePrice?: number;
+  discountPercent?: number;
+  activeCampaignId?: string;
+  activeCampaignName?: string;
 };
 
 type ProductsResponse =
@@ -117,6 +129,16 @@ const mapRawProducts = (rawData: RawProduct[]): ProductDto[] => {
         category: Array.isArray(item.category) ? item.category : item.category ? [item.category] : [],
         isCampaign: Boolean(item.isCampaign),
         isDiscounted: Boolean(item.isDiscounted),
+        effectivePrice:
+          item.effectivePrice != null && Number(item.effectivePrice) > 0
+            ? Number(item.effectivePrice)
+            : undefined,
+        discountPercent:
+          item.discountPercent != null && Number(item.discountPercent) > 0
+            ? Number(item.discountPercent)
+            : undefined,
+        activeCampaignId: item.activeCampaignId ? String(item.activeCampaignId) : undefined,
+        activeCampaignName: item.activeCampaignName ? String(item.activeCampaignName) : undefined,
       };
     })
     .filter((item) => item.id);

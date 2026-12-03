@@ -30,6 +30,10 @@ export type OrderSubmitResponse = {
     total: number;
     subtotal: number;
     discount?: number;
+    campaignDiscount?: number;
+    couponCode?: string;
+    couponDiscount?: number;
+    freeDelivery?: boolean;
     itemCount: number;
     isGuest?: boolean;
   };
@@ -181,6 +185,7 @@ export async function submitOrder(
   const cleanPayload = removeUndefinedDeep({
     ...payload,
     idempotencyKey: idempotencyKey || undefined,
+    couponCode: payload.couponCode ? String(payload.couponCode).trim().toUpperCase() : undefined,
     items: payload.items.map((item) => ({
       ...item,
       productId: String(item.productId ?? "").trim(),

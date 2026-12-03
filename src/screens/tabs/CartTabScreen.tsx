@@ -1,10 +1,12 @@
-import React from "react";
+import React, { useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   FlatList,
   Image,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -35,13 +37,21 @@ export const CartTabScreen: React.FC = () => {
     totalItems,
     subtotalOriginal,
     campaignDiscount,
+    couponDiscount,
+    appliedCouponCode,
+    appliedCouponTitle,
+    isApplyingCoupon,
+    couponError,
     deliveryFee,
     totalAmount,
     increase,
     decrease,
     removeItem,
+    applyCoupon,
+    removeCoupon,
     clearCart,
   } = useCartStore();
+  const [couponInput, setCouponInput] = useState("");
   const { setActiveTab, getProductById } = useCatalog();
 
   const handleConfirmClear = () => {
@@ -139,40 +149,150 @@ export const CartTabScreen: React.FC = () => {
   };
 
   const renderSummaryFooter = () => (
-    <View style={[styles.summaryCard, SHADOWS.xs]}>
-      <Text style={styles.summaryTitle}>Sipariş Özeti</Text>
-
-      <View style={styles.summaryRow}>
-        <Text style={styles.summaryLabel}>Ara Toplam ({totalItems} ürün)</Text>
-        <Text style={styles.summaryValue}>{formatPrice(subtotalOriginal)}</Text>
+    <View style={{ gap: 12 }}>
+      {/* Discount Coupon Box (FAZ 04.4) */}
+      <View style={[styles.summaryCard, SHADOWS.xs]}>
+        <Text style={styles.summaryTitle}>İndirim Kuponu</Text>
+        {appliedCouponCode ? (
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              backgroundColor: COLORS.primaryLight,
+              padding: 10,
+              borderRadius: RADIUS.sm,
+            }}
+          >
+            <View style={{ flex: 1, marginRight: 8 }}>
+              <Text style={{ fontWeight: "800", color: COLORS.primary, fontSize: 13.5 }}>
+                {appliedCouponCode} Uygulandı
+              </Text>
+              {appliedCouponTitle ? (
+                <Text style={{ fontSize: 12, color: COLORS.textSecondary, marginTop: 2 }}>
+                  {appliedCouponTitle} (-{formatPrice(couponDiscount)})
+                </Text>
+              ) : null}
+            </View>
+            <TouchableOpacity
+              onPress={removeCoupon}
+              style={{
+                paddingHorizontal: 10,
+                paddingVertical: 6,
+                borderRadius: RADIUS.xs,
+                backgroundColor: COLORS.white,
+              }}
+            >
+              <Text style={{ fontSize: 12, fontWeight: "700", color: COLORS.campaign }}>
+                Kaldır
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+            <TextInput
+              value={couponInput}
+              onChangeText={(t) => setCouponInput(t.toUpperCase())}
+              placeholder="Kupon kodunuzu girin"
+              placeholderTextColor={COLORS.textMuted}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              style={{
+                flex: 1,
+                height: 42,
+                borderWidth: 1,
+                borderColor: COLORS.border,
+                borderRadius: RADIUS.sm,
+                paddingHorizontal: 12,
+                fontSize: 14,
+                fontWeight: "700",
+                color: COLORS.text,
+                backgroundColor: COLORS.background,
+              }}
+            />
+            <TouchableOpacity
+              disabled={isApplyingCoupon || !couponInput.trim()}
+              onPress={async () => {
+                const res = await applyCoupon(couponInput);
+                if (res.ok) {
+                  setCouponInput("");
+                }
+              }}
+              style={{
+                height: 42,
+                paddingHorizontal: 16,
+                borderRadius: RADIUS.sm,
+                backgroundColor: couponInput.trim() ? COLORS.primary : COLORS.border,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {isApplyingCoupon ? (
+                <ActivityIndicator size="small" color={COLORS.white} />
+              ) : (
+                <Text style={{ color: COLORS.white, fontWeight: "800", fontSize: 13 }}>
+                  Uygula
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        )}
+        {couponError ? (
+          <Text style={{ color: COLORS.campaign, fontSize: 12, marginTop: 6, fontWeight: "600" }}>
+            {couponError}
+          </Text>
+        ) : null}
       </View>
 
-      {campaignDiscount > 0 ? (
+      <View style={[styles.summaryCard, SHADOWS.xs]}>
+        <Text style={styles.summaryTitle}>Sipariş Özeti</Text>
+
         <View style={styles.summaryRow}>
-          <View style={styles.discountLabelRow}>
-            <Ionicons name="pricetag" size={14} color={COLORS.campaign} />
-            <Text style={[styles.summaryLabel, { color: COLORS.campaign, fontWeight: "700" }]}>
-              Kampanya İndirimi
+          <Text style={styles.summaryLabel}>Ara Toplam ({totalItems} ürün)</Text>
+          <Text style={styles.summaryValue}>{formatPrice(subtotalOriginal)}</Text>
+        </View>
+
+        {campaignDiscount > 0 ? (
+          <View style={styles.summaryRow}>
+            <View style={styles.discountLabelRow}>
+              <Ionicons name="pricetag" size={14} color={COLORS.campaign} />
+              <Text style={[styles.summaryLabel, { color: COLORS.campaign, fontWeight: "700" }]}>
+                Kampanya İndirimi
+              </Text>
+            </View>
+            <Text style={[styles.summaryValue, { color: COLORS.campaign }]}>
+              -{formatPrice(campaignDiscount)}
             </Text>
           </View>
-          <Text style={[styles.summaryValue, { color: COLORS.campaign }]}>
-            -{formatPrice(campaignDiscount)}
+        ) : null}
+
+        {couponDiscount > 0 && appliedCouponCode ? (
+          <View style={styles.summaryRow}>
+            <View style={styles.discountLabelRow}>
+              <Ionicons name="ticket-outline" size={14} color={COLORS.primary} />
+              <Text style={[styles.summaryLabel, { color: COLORS.primary, fontWeight: "700" }]}>
+                Kupon ({appliedCouponCode})
+              </Text>
+            </View>
+            <Text style={[styles.summaryValue, { color: COLORS.primary, fontWeight: "700" }]}>
+              -{formatPrice(couponDiscount)}
+            </Text>
+          </View>
+        ) : null}
+
+        <View style={styles.summaryRow}>
+          <Text style={styles.summaryLabel}>Teslimat Ücreti</Text>
+          <Text style={[styles.summaryValue, { color: COLORS.accentDark }]}>
+            {deliveryFee === 0 ? "Ücretsiz" : formatPrice(deliveryFee)}
           </Text>
         </View>
-      ) : null}
 
-      <View style={styles.summaryRow}>
-        <Text style={styles.summaryLabel}>Teslimat Ücreti</Text>
-        <Text style={[styles.summaryValue, { color: COLORS.accentDark }]}>
-          {deliveryFee === 0 ? "Ücretsiz" : formatPrice(deliveryFee)}
-        </Text>
-      </View>
+        <View style={styles.divider} />
 
-      <View style={styles.divider} />
-
-      <View style={styles.totalRow}>
-        <Text style={styles.totalLabel}>Ödenecek Tutar</Text>
-        <Text style={styles.totalValue}>{formatPrice(totalAmount)}</Text>
+        <View style={styles.totalRow}>
+          <Text style={styles.totalLabel}>Ödenecek Tutar</Text>
+          <Text style={styles.totalValue}>{formatPrice(totalAmount)}</Text>
+        </View>
       </View>
     </View>
   );

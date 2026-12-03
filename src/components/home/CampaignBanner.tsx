@@ -11,13 +11,17 @@ import {
   View,
 } from "react-native";
 import { dailyDeals } from "../../constants/mockData";
+import { SliderItemDto } from "../../services/api/marketing";
 import { COLORS, SPACING } from "../../theme";
+import { buildImageUrl } from "../../utils/buildImageUrl";
 
-const DEFAULT_SLIDER_ASPECT_RATIO = 1536 / 1024; // 3:2 exact ratio of slider4..slider9 assets
+const DEFAULT_SLIDER_ASPECT_RATIO = 1536 / 1024; // 3:2 exact ratio of 1536x1024 slides
 
 type Props = {
   banners?: ImageSourcePropType[];
+  sliderItems?: SliderItemDto[];
   onPressBanner?: (index: number) => void;
+  onPressSliderItem?: (item: SliderItemDto, index: number) => void;
 };
 
 function resolveBannerAspectRatio(source: ImageSourcePropType | undefined): number {
@@ -37,22 +41,52 @@ function resolveBannerAspectRatio(source: ImageSourcePropType | undefined): numb
 
 export const CampaignBanner: React.FC<Props> = ({
   banners = dailyDeals,
+  sliderItems,
   onPressBanner,
+  onPressSliderItem,
 }) => {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const slideWidth = Math.max(Math.round(windowWidth), 320);
 
-  // Use the real aspect ratio of the source campaign assets so images never crop or stretch
+  // Build unified slide entries: use dynamic backend sliders when available, otherwise fallback to local dailyDeals
+  const slides = useMemo(() => {
+    const validDynamic = (sliderItems || [])
+      .map((s) => {
+        const uri = buildImageUrl(s.imageUrl || s.imagePath || "");
+        if (!uri) return null;
+        const ratio =
+          typeof s.aspectRatio === "number" && s.aspectRatio > 0.4
+            ? s.aspectRatio
+            : DEFAULT_SLIDER_ASPECT_RATIO;
+        return {
+          key: s.id,
+          source: { uri } as ImageSourcePropType,
+          aspectRatio: ratio,
+          sliderItem: s,
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null);
+
+    if (validDynamic.length > 0) {
+      return validDynamic;
+    }
+
+    return banners.map((src, idx) => ({
+      key: `fallback-${idx}`,
+      source: src,
+      aspectRatio: resolveBannerAspectRatio(src),
+      sliderItem: undefined as SliderItemDto | undefined,
+    }));
+  }, [sliderItems, banners]);
+
   const bannerAspectRatio = useMemo(() => {
-    if (!banners.length) return DEFAULT_SLIDER_ASPECT_RATIO;
-    const ratios = banners.map((src) => resolveBannerAspectRatio(src));
-    // Use the narrowest (tallest) aspect ratio among slides so `contain` never clips any slide
+    if (!slides.length) return DEFAULT_SLIDER_ASPECT_RATIO;
+    const ratios = slides.map((s) => s.aspectRatio || DEFAULT_SLIDER_ASPECT_RATIO);
     return Math.min(...ratios);
-  }, [banners]);
+  }, [slides]);
 
   const slideHeight = useMemo(() => {
     const naturalHeight = Math.round(slideWidth / bannerAspectRatio);
-    // Keep landscape / very short viewports usable while preserving full proportion in portrait
     const maxAllowed = Math.round(Math.max(windowHeight * 0.42, 220));
     return Math.min(naturalHeight, maxAllowed);
   }, [slideWidth, bannerAspectRatio, windowHeight]);
@@ -66,7 +100,13 @@ export const CampaignBanner: React.FC<Props> = ({
     activeIndexRef.current = activeIndex;
   }, [activeIndex]);
 
-  // Keep current slide aligned cleanly whenever screen width changes
+  useEffect(() => {
+    if (activeIndex >= slides.length && slides.length > 0) {
+      setActiveIndex(0);
+      activeIndexRef.current = 0;
+    }
+  }, [slides.length, activeIndex]);
+
   useEffect(() => {
     scrollRef.current?.scrollTo({
       x: activeIndexRef.current * slideWidth,
@@ -83,10 +123,10 @@ export const CampaignBanner: React.FC<Props> = ({
 
   const startTimer = useCallback(() => {
     stopTimer();
-    if (banners.length <= 1) return;
+    if (slides.length <= 1) return;
     timerRef.current = setInterval(() => {
       const next =
-        activeIndexRef.current >= banners.length - 1
+        activeIndexRef.current >= slides.length - 1
           ? 0
           : activeIndexRef.current + 1;
       activeIndexRef.current = next;
@@ -96,7 +136,7 @@ export const CampaignBanner: React.FC<Props> = ({
         animated: true,
       });
     }, 4500);
-  }, [banners.length, slideWidth, stopTimer]);
+  }, [slides.length, slideWidth, stopTimer]);
 
   useEffect(() => {
     startTimer();
@@ -106,13 +146,13 @@ export const CampaignBanner: React.FC<Props> = ({
   const handleMomentumEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetX = e.nativeEvent.contentOffset.x;
     const index = Math.round(offsetX / slideWidth);
-    const clamped = Math.max(0, Math.min(index, banners.length - 1));
+    const clamped = Math.max(0, Math.min(index, slides.length - 1));
     activeIndexRef.current = clamped;
     setActiveIndex(clamped);
     startTimer();
   };
 
-  if (!banners.length) return null;
+  if (!slides.length) return null;
 
   return (
     <View style={styles.wrapper}>
@@ -136,18 +176,24 @@ export const CampaignBanner: React.FC<Props> = ({
           onMomentumScrollEnd={handleMomentumEnd}
           contentContainerStyle={styles.scrollContent}
         >
-          {banners.map((imgSource, idx) => (
+          {slides.map((slide, idx) => (
             <TouchableOpacity
-              key={idx}
+              key={slide.key}
               activeOpacity={0.96}
-              onPress={() => onPressBanner?.(idx)}
+              onPress={() => {
+                if (slide.sliderItem && onPressSliderItem) {
+                  onPressSliderItem(slide.sliderItem, idx);
+                } else {
+                  onPressBanner?.(idx);
+                }
+              }}
               style={[
                 styles.slideFrame,
                 { width: slideWidth, height: slideHeight },
               ]}
             >
               <Image
-                source={imgSource}
+                source={slide.source}
                 style={styles.bannerImage}
                 resizeMode="contain"
                 fadeDuration={0}
@@ -157,16 +203,15 @@ export const CampaignBanner: React.FC<Props> = ({
         </ScrollView>
       </View>
 
-      {/* Page Indicator Dots */}
-      {banners.length > 1 ? (
+      {slides.length > 1 ? (
         <View style={styles.dotsRow}>
-          {banners.map((_, idx) => {
+          {slides.map((slide, idx) => {
             const active = idx === activeIndex;
             return (
               <TouchableOpacity
-                key={idx}
+                key={slide.key}
                 accessibilityRole="button"
-                accessibilityLabel={`Kampanya ${idx + 1}`}
+                accessibilityLabel={slide.sliderItem?.title || `Kampanya ${idx + 1}`}
                 hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
                 onPress={() => {
                   stopTimer();

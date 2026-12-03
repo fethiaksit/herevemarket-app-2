@@ -5,6 +5,12 @@ import { useAuth } from "../context/AuthContext";
 import { Address } from "../types";
 import { getAddresses } from "../services/api/addresses";
 import { CategoryDto, getCategories } from "../services/api/categories";
+import {
+  CampaignDto,
+  getActiveCampaigns,
+  getActiveSliders,
+  SliderItemDto,
+} from "../services/api/marketing";
 import { getProducts, ProductDto } from "../services/api/products";
 import { getProductPricingMeta } from "../utils/productHelpers";
 
@@ -20,6 +26,8 @@ type CatalogContextValue = {
   popularProducts: ProductDto[];
   newProducts: ProductDto[];
   categories: CategoryDto[];
+  sliders: SliderItemDto[];
+  activeCampaigns: CampaignDto[];
   addresses: Address[];
   selectedAddress: Address | null;
   setSelectedAddressId: (id: string) => void;
@@ -48,6 +56,8 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
 
   const [products, setProducts] = useState<ProductDto[]>([]);
   const [categories, setCategories] = useState<CategoryDto[]>([]);
+  const [sliders, setSliders] = useState<SliderItemDto[]>([]);
+  const [activeCampaigns, setActiveCampaigns] = useState<CampaignDto[]>([]);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressIdState] = useState<string>("");
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
@@ -139,10 +149,15 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
     setError(null);
 
     try {
-      const [productsResult, categoriesResult] = await Promise.all([
+      const [productsResult, categoriesResult, slidersResult, campaignsResult] = await Promise.all([
         getProducts({ page: 1, limit: 24 }),
         getCategories().catch(() => [] as CategoryDto[]),
+        getActiveSliders().catch(() => [] as SliderItemDto[]),
+        getActiveCampaigns().catch(() => [] as CampaignDto[]),
       ]);
+
+      setSliders(slidersResult || []);
+      setActiveCampaigns(campaignsResult || []);
 
       const fetchedProducts = productsResult.items;
       setProducts(fetchedProducts);
@@ -270,6 +285,8 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
       popularProducts,
       newProducts,
       categories,
+      sliders,
+      activeCampaigns,
       addresses,
       selectedAddress,
       setSelectedAddressId: setSelectedAddressIdState,
@@ -295,6 +312,8 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
       popularProducts,
       newProducts,
       categories,
+      sliders,
+      activeCampaigns,
       addresses,
       selectedAddress,
       refreshAddresses,

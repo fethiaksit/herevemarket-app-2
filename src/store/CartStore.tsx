@@ -1,6 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { getEnvScopedStorageKey } from "../config/env";
+import { useAuth } from "../context/AuthContext";
+import { normalizeApiError } from "../services/api/client";
+import {
+  AppliedCampaignSummary,
+  previewCartPricing,
+  validateCouponCode,
+} from "../services/api/marketing";
 import { ProductDto } from "../services/api/products";
 import { buildImageUrl } from "../utils/buildImageUrl";
 import { getEffectivePrice } from "../utils/getEffectivePrice";
@@ -33,13 +40,22 @@ type CartContextValue = {
   totalItems: number;
   subtotalOriginal: number;
   campaignDiscount: number;
+  couponDiscount: number;
+  appliedCouponCode: string | null;
+  appliedCouponTitle: string | null;
+  appliedCampaigns: AppliedCampaignSummary[];
+  freeDelivery: boolean;
   deliveryFee: number;
   totalAmount: number;
+  isApplyingCoupon: boolean;
+  couponError: string | null;
   increase: (item: AddCartInput) => void;
   addProduct: (product: ProductDto) => void;
   decrease: (productId: string) => void;
   removeItem: (productId: string) => void;
   getQuantity: (productId: string) => number;
+  applyCoupon: (code: string, phone?: string) => Promise<{ ok: boolean; message?: string }>;
+  removeCoupon: () => void;
   clearCart: () => void;
 };
 
@@ -47,8 +63,20 @@ const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const CART_STORAGE_KEY = getEnvScopedStorageKey("herevemarket_cart");
+  const { token } = useAuth();
+
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
+
+  const [appliedCouponCode, setAppliedCouponCode] = useState<string | null>(null);
+  const [appliedCouponTitle, setAppliedCouponTitle] = useState<string | null>(null);
+  const [couponDiscount, setCouponDiscount] = useState<number>(0);
+  const [serverCampaignDiscount, setServerCampaignDiscount] = useState<number | null>(null);
+  const [serverTotal, setServerTotal] = useState<number | null>(null);
+  const [freeDelivery, setFreeDelivery] = useState<boolean>(false);
+  const [appliedCampaigns, setAppliedCampaigns] = useState<AppliedCampaignSummary[]>([]);
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -100,6 +128,104 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       console.warn("[Cart] failed to persist cart", error);
     });
   }, [CART_STORAGE_KEY, cart, isHydrated]);
+
+  // Synchronize authoritative backend pricing (cart campaigns + applied coupon) whenever cart changes
+  useEffect(() => {
+    if (cart.length === 0) {
+      setServerCampaignDiscount(null);
+      setServerTotal(null);
+      setCouponDiscount(0);
+      setAppliedCampaigns([]);
+      setFreeDelivery(false);
+      return;
+    }
+
+    let cancelled = false;
+    const itemsPayload = cart.map((i) => ({ productId: i.productId, quantity: i.quantity }));
+    previewCartPricing(itemsPayload, appliedCouponCode || undefined, token)
+      .then((res) => {
+        if (cancelled) return;
+        const totalSaleAndCamp = Number(((res.saleDiscount || 0) + (res.campaignDiscount || 0)).toFixed(2));
+        setServerCampaignDiscount(totalSaleAndCamp);
+        setCouponDiscount(Number((res.couponDiscount || 0).toFixed(2)));
+        setServerTotal(Number((res.total || 0).toFixed(2)));
+        setFreeDelivery(Boolean(res.freeDelivery));
+        setAppliedCampaigns(Array.isArray(res.appliedCampaigns) ? res.appliedCampaigns : []);
+        if (res.appliedCoupon) {
+          setAppliedCouponTitle(res.appliedCoupon.title || res.appliedCoupon.code);
+        }
+        setCouponError(null);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        if (appliedCouponCode) {
+          const { message } = normalizeApiError(err);
+          setAppliedCouponCode(null);
+          setAppliedCouponTitle(null);
+          setCouponDiscount(0);
+          setCouponError(message || "Kupon koşulları artık sağlanmıyor.");
+          // Re-run preview without coupon
+          previewCartPricing(itemsPayload, undefined, token)
+            .then((res2) => {
+              if (cancelled) return;
+              const totalSaleAndCamp = Number(((res2.saleDiscount || 0) + (res2.campaignDiscount || 0)).toFixed(2));
+              setServerCampaignDiscount(totalSaleAndCamp);
+              setServerTotal(Number((res2.total || 0).toFixed(2)));
+              setAppliedCampaigns(Array.isArray(res2.appliedCampaigns) ? res2.appliedCampaigns : []);
+            })
+            .catch(() => {});
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [cart, appliedCouponCode, token]);
+
+  const applyCoupon = useCallback(
+    async (rawCode: string, phone?: string): Promise<{ ok: boolean; message?: string }> => {
+      const cleaned = rawCode.trim().toUpperCase();
+      if (!cleaned) {
+        setCouponError("Lütfen bir kupon kodu girin.");
+        return { ok: false, message: "Lütfen bir kupon kodu girin." };
+      }
+      if (cart.length === 0) {
+        return { ok: false, message: "Sepetiniz boş." };
+      }
+
+      setIsApplyingCoupon(true);
+      setCouponError(null);
+      try {
+        const res = await validateCouponCode(
+          cleaned,
+          cart.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+          token,
+          phone
+        );
+        setAppliedCouponCode(res.code);
+        setAppliedCouponTitle(res.title || res.code);
+        setCouponDiscount(Number((res.couponDiscount || 0).toFixed(2)));
+        setServerTotal(Number((res.total || 0).toFixed(2)));
+        triggerHaptic("success");
+        return { ok: true };
+      } catch (err) {
+        const { message } = normalizeApiError(err);
+        const msg = message || "Kupon kodu geçersiz veya uygulanamıyor.";
+        setCouponError(msg);
+        return { ok: false, message: msg };
+      } finally {
+        setIsApplyingCoupon(false);
+      }
+    },
+    [cart, token]
+  );
+
+  const removeCoupon = useCallback(() => {
+    setAppliedCouponCode(null);
+    setAppliedCouponTitle(null);
+    setCouponDiscount(0);
+    setCouponError(null);
+  }, []);
 
   const increase = useCallback((item: AddCartInput) => {
     triggerHaptic("light");
@@ -174,6 +300,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = useCallback(() => {
     setCart([]);
+    setAppliedCouponCode(null);
+    setAppliedCouponTitle(null);
+    setCouponDiscount(0);
+    setCouponError(null);
   }, []);
 
   const metrics = useMemo(() => {
@@ -190,9 +320,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       totalEffective += eff * qty;
     }
 
-    const campaignDiscount = Math.max(0, Number((subtotalOriginal - totalEffective).toFixed(2)));
-    const deliveryFee = 0; // Backend calculates order total from items without charging extra shipping fee
-    const totalAmount = Number((totalEffective + deliveryFee).toFixed(2));
+    const fallbackCampDisc = Math.max(0, Number((subtotalOriginal - totalEffective).toFixed(2)));
+    const campaignDiscount =
+      serverCampaignDiscount != null ? serverCampaignDiscount : fallbackCampDisc;
+    const deliveryFee = 0;
+    const computedLocalTotal = Math.max(
+      0,
+      Number((subtotalOriginal - campaignDiscount - couponDiscount + deliveryFee).toFixed(2))
+    );
+    const totalAmount = serverTotal != null ? serverTotal : computedLocalTotal;
 
     return {
       totalItems,
@@ -201,21 +337,49 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       deliveryFee,
       totalAmount,
     };
-  }, [cart]);
+  }, [cart, serverCampaignDiscount, couponDiscount, serverTotal]);
 
   const value = useMemo<CartContextValue>(
     () => ({
       cart,
       isHydrated,
       ...metrics,
+      couponDiscount,
+      appliedCouponCode,
+      appliedCouponTitle,
+      appliedCampaigns,
+      freeDelivery,
+      isApplyingCoupon,
+      couponError,
       increase,
       addProduct,
       decrease,
       removeItem,
       getQuantity,
+      applyCoupon,
+      removeCoupon,
       clearCart,
     }),
-    [cart, isHydrated, metrics, increase, addProduct, decrease, removeItem, getQuantity, clearCart]
+    [
+      cart,
+      isHydrated,
+      metrics,
+      couponDiscount,
+      appliedCouponCode,
+      appliedCouponTitle,
+      appliedCampaigns,
+      freeDelivery,
+      isApplyingCoupon,
+      couponError,
+      increase,
+      addProduct,
+      decrease,
+      removeItem,
+      getQuantity,
+      applyCoupon,
+      removeCoupon,
+      clearCart,
+    ]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

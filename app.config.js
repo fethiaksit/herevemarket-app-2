@@ -32,8 +32,15 @@ module.exports = ({ config }) => {
   const existingPlugins = Array.isArray(config.plugins) ? config.plugins : [];
   const filteredPlugins = existingPlugins.filter((entry) => {
     const name = Array.isArray(entry) ? entry[0] : entry;
-    return name !== "expo-location" && name !== "react-native-maps";
+    return (
+      name !== "expo-location" &&
+      name !== "react-native-maps" &&
+      name !== "expo-notifications"
+    );
   });
+
+  const enableIosPushCapability =
+    isProd || process.env.ENABLE_IOS_PUSH_CAPABILITY === "true";
 
   const plugins = [
     ...filteredPlugins,
@@ -46,6 +53,17 @@ module.exports = ({ config }) => {
         isAndroidBackgroundLocationEnabled: false,
       },
     ],
+    ...(enableIosPushCapability
+      ? [
+          [
+            "expo-notifications",
+            {
+              icon: "./assets/icon.png",
+              color: "#14532D",
+            },
+          ],
+        ]
+      : []),
   ];
 
   return {

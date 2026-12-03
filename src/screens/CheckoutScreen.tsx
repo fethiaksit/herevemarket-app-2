@@ -60,6 +60,8 @@ export default function CheckoutScreen({ navigation }: Props) {
     totalItems,
     subtotalOriginal,
     campaignDiscount,
+    couponDiscount,
+    appliedCouponCode,
     totalAmount,
     clearCart,
   } = useCartStore();
@@ -110,7 +112,7 @@ export default function CheckoutScreen({ navigation }: Props) {
   // Reset idempotency key if cart contents or payment method change
   useEffect(() => {
     idempotencyKeyRef.current = null;
-  }, [cart, selectedPaymentId, selectedAddress?.id, guestDetail]);
+  }, [cart, selectedPaymentId, selectedAddress?.id, guestDetail, appliedCouponCode]);
 
   const selectedPayment = useMemo(
     () =>
@@ -227,6 +229,7 @@ export default function CheckoutScreen({ navigation }: Props) {
         id: selectedPayment.id,
         label: selectedPayment.label,
       },
+      couponCode: appliedCouponCode || undefined,
     };
 
     setSubmittingOrder(true);
@@ -715,6 +718,16 @@ export default function CheckoutScreen({ navigation }: Props) {
                   </Text>
                   <Text style={[styles.costVal, { color: COLORS.campaign }]}>
                     -{formatPrice(campaignDiscount)}
+                  </Text>
+                </View>
+              ) : null}
+              {couponDiscount > 0 && appliedCouponCode ? (
+                <View style={styles.costRow}>
+                  <Text style={[styles.costLabel, { color: COLORS.primary }]}>
+                    Kupon ({appliedCouponCode})
+                  </Text>
+                  <Text style={[styles.costVal, { color: COLORS.primary }]}>
+                    -{formatPrice(couponDiscount)}
                   </Text>
                 </View>
               ) : null}

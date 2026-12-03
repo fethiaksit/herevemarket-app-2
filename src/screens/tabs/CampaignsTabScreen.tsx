@@ -39,6 +39,7 @@ export const CampaignsTabScreen: React.FC = () => {
     useCartStore();
   const {
     campaignProducts,
+    activeCampaigns,
     setActiveTab,
     isLoading,
     isRefreshing,
@@ -53,7 +54,55 @@ export const CampaignsTabScreen: React.FC = () => {
   const heroCampaign = campaignProducts[0] ?? null;
 
   const renderHeroSpotlight = () => {
-    if (!heroCampaign) return null;
+    const activeRulesBlock =
+      activeCampaigns.length > 0 ? (
+        <View style={{ marginBottom: 14, gap: 8 }}>
+          <Text style={styles.gridHeading}>Aktif Market Kampanyaları ({activeCampaigns.length})</Text>
+          {activeCampaigns.map((camp) => {
+            const valLabel =
+              camp.discountType === "free_delivery" || camp.type === "free_delivery"
+                ? "ÜCRETSİZ TESLİMAT"
+                : camp.discountType === "fixed_amount"
+                ? `${formatPrice(camp.discountValue)} İNDİRİM`
+                : `%${camp.discountValue} İNDİRİM`;
+            return (
+              <View
+                key={camp.id}
+                style={[
+                  styles.heroCard,
+                  SHADOWS.xs,
+                  { padding: 12, marginBottom: 0 },
+                ]}
+              >
+                <View style={styles.heroBadgeRow}>
+                  <View style={styles.heroFlag}>
+                    <Ionicons name="sparkles" size={12} color={COLORS.white} />
+                    <Text style={styles.heroFlagText}>{valLabel}</Text>
+                  </View>
+                  {camp.startHour && camp.endHour ? (
+                    <Text style={{ fontSize: 11.5, color: COLORS.textSecondary, fontWeight: "700" }}>
+                      {camp.startHour} - {camp.endHour}
+                    </Text>
+                  ) : null}
+                </View>
+                <Text style={[styles.heroName, { marginTop: 6 }]}>{camp.name}</Text>
+                {camp.description ? (
+                  <Text style={{ fontSize: 12.5, color: COLORS.textSecondary, marginTop: 2 }}>
+                    {camp.description}
+                  </Text>
+                ) : null}
+                {camp.minCartAmount && camp.minCartAmount > 0 ? (
+                  <Text style={{ fontSize: 11.5, color: COLORS.primary, fontWeight: "700", marginTop: 4 }}>
+                    Min. Sepet: {formatPrice(camp.minCartAmount)}
+                  </Text>
+                ) : null}
+              </View>
+            );
+          })}
+        </View>
+      ) : null;
+
+    if (!heroCampaign) return activeRulesBlock ? <View style={styles.headerContainer}>{activeRulesBlock}</View> : null;
     const meta = getProductPricingMeta(heroCampaign);
     const qty = getQuantity(heroCampaign.id);
     const resolvedImage = heroCampaign.imagePath
@@ -62,6 +111,7 @@ export const CampaignsTabScreen: React.FC = () => {
 
     return (
       <View style={styles.headerContainer}>
+        {activeRulesBlock}
         {/* Honest Campaign Summary Banner */}
         <View style={styles.summaryBanner}>
           <View style={styles.summaryIconBox}>

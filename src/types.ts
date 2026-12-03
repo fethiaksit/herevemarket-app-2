@@ -92,6 +92,7 @@ export type OrderPayload = {
   totalPrice: number;
   customer: OrderCustomerPayload;
   paymentMethod: PaymentMethodPayload;
+  couponCode?: string;
 };
 
 export type GuestOrderPayload = {
