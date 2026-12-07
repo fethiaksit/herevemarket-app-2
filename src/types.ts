@@ -56,6 +56,9 @@ export type PaymentMethodPayload = {
 };
 
 export type OrderCustomerPayload = {
+  fullName?: string;
+  phone?: string;
+  email?: string;
   title: string;
   detail: string;
   note: string;

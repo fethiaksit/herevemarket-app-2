@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useEffect, useState } from "react";
+import { createContext, createElement, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { mobileMoneyCents } from "../utils/centralCatalog";
 
 export type CartItem = {
   productId: string;
@@ -8,7 +9,7 @@ export type CartItem = {
   quantity: number;
 };
 
-export function useCart() {
+function useCartStore() {
   const CART_STORAGE_KEY = "herevemarket_cart";
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
@@ -30,7 +31,7 @@ export function useCart() {
                 unitPrice: Number(item?.unitPrice ?? 0),
                 quantity: Number(item?.quantity ?? 0),
               }))
-              .filter((item) => item.productId && item.quantity > 0)
+              .filter((item) => { try { return !!item.productId && Number.isInteger(item.quantity) && item.quantity > 0 && mobileMoneyCents(item.unitPrice) > 0; } catch { return false; } })
           );
         }
       } catch (error) {
@@ -70,9 +71,13 @@ export function useCart() {
     });
   }, [CART_STORAGE_KEY, cart, isHydrated]);
 
-  const increase = (item: { productId: string; title: string; unitPrice: number }) => {
+  const increase = (item: { productId: string; title: string; unitPrice: number; stock?: number }) => {
+    try { if (mobileMoneyCents(item.unitPrice)<=0) return; } catch { return; }
+    const {stock, ...snapshot}=item;
     setCart((prev) => {
       const existing = prev.find((i) => i.productId === item.productId);
+      const max = Math.min(99, typeof stock==='number' ? Math.floor(stock) : 99);
+      if (max < 1 || (existing && existing.quantity >= max)) return prev;
       if (existing) {
         return prev.map((i) =>
           i.productId === item.productId
@@ -80,7 +85,7 @@ export function useCart() {
             : i
         );
       }
-      return [...prev, { ...item, quantity: 1 }];
+      return [...prev, { ...snapshot, quantity: 1 }];
     });
   };
 
@@ -98,6 +103,28 @@ export function useCart() {
     cart.find((i) => i.productId === productId)?.quantity ?? 0;
 
   const clearCart = () => setCart([]);
+  const remapProductId = useCallback((oldId:string,newId:string) => setCart(prev => {
+    if(oldId===newId || !prev.some(i=>i.productId===oldId)) return prev;
+    const result:CartItem[]=[];
+    for(const item of prev){
+      const id=item.productId===oldId?newId:item.productId;
+      const existing=result.find(i=>i.productId===id);
+      if(existing) existing.quantity+=item.quantity;
+      else result.push({...item,productId:id});
+    }
+    return result;
+  }),[]);
 
-  return { cart, increase, decrease, getQuantity, clearCart };
+  return { cart, increase, decrease, getQuantity, clearCart, remapProductId };
+}
+
+const CartContext = createContext<ReturnType<typeof useCartStore> | null>(null);
+export function CartProvider({children}:{children:ReactNode}) {
+  const value=useCartStore();
+  return createElement(CartContext.Provider,{value},children);
+}
+export function useCart(){
+  const value=useContext(CartContext);
+  if(!value) throw new Error("CartProvider is required");
+  return value;
 }

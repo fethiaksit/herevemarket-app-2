@@ -1,4 +1,5 @@
 import React from "react";
+import { CartProvider } from "./src/hooks/useCart";
 import RootNavigator from "./src/navigation/RootNavigator";
 import { AuthProvider } from "./src/context/AuthContext";
 import { FavoritesProvider } from "./src/context/FavoritesContext";
@@ -8,9 +9,9 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <FavoritesProvider>
+        <CartProvider><FavoritesProvider>
           <RootNavigator />
-        </FavoritesProvider>
+        </FavoritesProvider></CartProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );

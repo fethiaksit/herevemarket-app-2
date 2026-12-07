@@ -3,8 +3,8 @@ import Constants from "expo-constants";
 type Stage = "development" | "staging" | "production";
 
 const defaultBaseUrls = {
-  development: "https://api.herevemarket.com/",      // replace LAN IP
-  staging: "https://staging.api.herevemarket.com",
+  development: "http://localhost:8080",
+  staging: "https://api.herevemarket.com/staging",
   production: "https://api.herevemarket.com",
 };
 
@@ -13,7 +13,8 @@ const extra = (Constants.expoConfig?.extra ?? {}) as {
   apiBaseUrls?: Partial<Record<Stage, string>>;
 };
 
-const stage: Stage = extra.stage ?? "development";
+const stage = (process.env.EXPO_PUBLIC_APP_ENV || extra.stage || "development") as Stage;
+if (!["development", "staging", "production"].includes(stage)) throw new Error("Geçersiz uygulama ortamı.");
 const baseUrls = { ...defaultBaseUrls, ...(extra.apiBaseUrls ?? {}) };
 
 const envBaseUrl = process.env.EXPO_PUBLIC_API_BASE_URL?.trim();
