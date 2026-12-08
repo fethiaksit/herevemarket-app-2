@@ -46,11 +46,15 @@ export async function submitOrder(payload: AuthOrderPayload | GuestOrderPayload,
       const result = await apiFetch<unknown>("/orders", {
         method:"POST", accessToken, headers:{"Content-Type":"application/json","Idempotency-Key":key,"X-Order-Source":"MOBILE"},body:JSON.stringify(clean),
       });
+      if (result && typeof result === 'object' && (result as {status?:string}).status === 'cancelled') {
+        await AsyncStorage.removeItem(MOBILE_ATTEMPT_KEY);
+        throw new ApiFetchError(409, "Önceki sipariş iptal edilmiş. Yeni sipariş için yeniden onaylayın.", {code:"ORDER_CANCELLED"});
+      }
       const id = receivedOrderID(result);
       await AsyncStorage.removeItem(MOBILE_ATTEMPT_KEY);
       return {id};
     } catch(error) {
-      if(error instanceof ApiFetchError && [400,401,403,404,422].includes(error.status)) await AsyncStorage.removeItem(MOBILE_ATTEMPT_KEY);
+      if(error instanceof ApiFetchError && ([400,401,403,404,422].includes(error.status) || (error.status===409 && ["PRICE_CHANGED","INSUFFICIENT_STOCK"].includes(String((error.data as {code?:string})?.code))))) await AsyncStorage.removeItem(MOBILE_ATTEMPT_KEY);
       throw error;
     }
   } finally { inFlight=false; }
