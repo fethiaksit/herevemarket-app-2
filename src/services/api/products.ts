@@ -1,3 +1,4 @@
+import { normalizeMobileProduct } from "../../utils/centralCatalog";
 import { apiFetch } from "./client";
 
 
@@ -72,6 +73,7 @@ export type ProductsQuery = {
   limit?: number;
   category?: string;
   search?: string;
+  campaign?: boolean;
 };
 
 export type ProductsResult = {
@@ -95,32 +97,12 @@ export type ProductsResult = {
       body: JSON.stringify(payload),
     });
   }
-const mapRawProducts = (rawData: RawProduct[]): ProductDto[] => {
-  return rawData
-    .map((item) => {
-      const stock = Number(item.stock ?? 0);
-      const inStock = typeof item.inStock === "boolean" ? item.inStock : stock > 0;
+export const mapRawProducts = (rawData: unknown[]): ProductDto[] => rawData.map(normalizeMobileProduct);
 
-      return {
-        id: String(item.id ?? item._id ?? item.clientId ?? ""),
-        name: item.name ?? "Adsız Ürün",
-        price: Number(item.price) || 0,
-        saleEnabled: Boolean(item.saleEnabled),
-        salePrice: item.salePrice == null ? undefined : Number(item.salePrice) || 0,
-        brand: item.brand,
-        barcode: item.barcode,
-        stock,
-        inStock,
-        imagePath: item.imagePath,
-        image: item.image ?? item.imageUrl,
-        description: item.description,
-        category: Array.isArray(item.category) ? item.category : item.category ? [item.category] : [],
-        isCampaign: Boolean(item.isCampaign),
-        isDiscounted: Boolean(item.isDiscounted),
-      };
-    })
-    .filter((item) => item.id);
-};
+export async function getProductById(id: string): Promise<ProductDto> {
+  const data = await apiFetch<unknown>("/products/" + encodeURIComponent(id));
+  return normalizeMobileProduct(data);
+}
 
 const mapPagination = (pagination?: RawPagination) => {
   if (!pagination) return undefined;
@@ -147,7 +129,8 @@ export async function getProducts(query: ProductsQuery = {}): Promise<ProductsRe
   if (query.category) params.set("category", query.category);
   if (query.search) params.set("search", query.search);
 
-  const path = params.toString().length ? `/products?${params.toString()}` : "/products";
+  const endpoint = query.campaign ? "/products/campaign" : "/products";
+  const path = params.toString().length ? `${endpoint}?${params.toString()}` : endpoint;
 
   const response = await apiFetch<ProductsResponse>(path, {
     method: "GET",
@@ -162,7 +145,8 @@ export async function getProducts(query: ProductsQuery = {}): Promise<ProductsRe
     ? ((response as { data?: RawProduct[] }).data ?? [])
     : Array.isArray((response as { data?: { data?: RawProduct[] } })?.data?.data)
     ? ((response as { data?: { data?: RawProduct[] } }).data?.data ?? [])
-    : [];
+    : null;
+  if (!rawData) throw new Error("Katalog yanıtı doğrulanamadı.");
 
   const pagination = !Array.isArray(response)
     ? mapPagination((response as { pagination?: RawPagination })?.pagination)

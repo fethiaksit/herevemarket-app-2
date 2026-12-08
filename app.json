@@ -41,7 +41,7 @@
       "favicon": "./assets/market-icon.png"
     },
     "runtimeVersion": {
-      "policy": "appVersion"
+      "policy": "fingerprint"
     },
     "updates": {
       "url": "https://u.expo.dev/de5c078a-cf0e-44a8-b23b-de8694f36295"
@@ -49,8 +49,8 @@
     "extra": {
       "stage": "development",
       "apiBaseUrls": {
-        "development": "https://api.herevemarket.com/",
-        "staging": "https://staging.api.herevemarket.com",
+        "development": "http://localhost:8080",
+        "staging": "https://api.herevemarket.com/staging",
         "production": "https://api.herevemarket.com"
       },
       "eas": {

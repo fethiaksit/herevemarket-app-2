@@ -1,6 +1,6 @@
 import { CategoryDto } from "../services/api/categories";
 import { Address } from "../types";
-import { Brand, PaymentMethod, Product } from "../types/home";
+import { Brand, PaymentMethod } from "../types/home";
 
 export const CART_FOOTER_HEIGHT = 180;
 export const CAMPAIGN_CATEGORY_ID = "campaign";
@@ -20,37 +20,8 @@ export const markalar: Brand[] = [
 ];
 
 export const placeholderImage = require("../../assets/logo.png");
-export const dailyDeals = [
-  require("../../assets/slider9.png"),
-  require("../../assets/slider7.png"),
-  require("../../assets/slider4.png"),
-  require("../../assets/slider5.png"),
-  require("../../assets/slider6.png"),
-  require("../../assets/slider8.png"),
-
-
-];
-
-export const fallbackProducts: Product[] = [
-  {
-    id: "sample-su",
-    name: "Doğal Kaynak Suyu 5L",
-    price: 45.90,
-    brand: "Hayat",
-    barcode: "8690000000000",
-    stock: 12,
-    inStock: true,
-    image: "https://cdn.example.com/ayran.png",
-    imageUrl: "https://cdn.example.com/ayran.png",
-    category: ["İçecek", "Temel Gıda"],
-    isCampaign: true,
-  },
-];
-
-export const fallbackCategories: CategoryDto[] = [
-  { id: "İçecek", name: "İçecek", isActive: true, createdAt: "" },
-  { id: "Temel Gıda", name: "Temel Gıda", isActive: true, createdAt: "" },
-];
+// A neutral brand image remains when no live campaign art is available.
+export const dailyDeals = [placeholderImage];
 
 export const ensureCampaignCategory = (list: CategoryDto[]): CategoryDto[] => {
   const filtered = list.filter(
@@ -71,5 +42,6 @@ export const ensureCampaignCategory = (list: CategoryDto[]): CategoryDto[] => {
 
 export const initialAddresses: Address[] = [];
 export const initialPaymentMethods: PaymentMethod[] = [
-  { id: "card", label: "Kredi Kartı", description: "Visa - **** 4242" },
+  { id: "cash", label: "Kapıda nakit", description: "Teslimatta tahsil edilir" },
+  { id: "card", label: "Kapıda kart", description: "Teslimatta POS ile tahsil edilir" },
 ];

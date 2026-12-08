@@ -11,6 +11,7 @@ export type RootStackParamList = {
 };
 
 export type AuthStackParamList = {
+  Home: undefined;
   AuthLanding: undefined;
   Login: {
     prefillEmail?: string;

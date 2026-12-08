@@ -24,10 +24,11 @@ import { ProductDetailScreen } from "./ProductDetailScreen";
 
 // --- HOOKS / UTILS / API ---
 import { useCart } from "../hooks/useCart";
+import { mobileMoneyCents } from "../utils/centralCatalog";
 import { formatPrice } from "../utils/cartPrice";
 import { getEffectivePrice } from "../utils/getEffectivePrice";
 import { buildImageUrl } from "../utils/buildImageUrl";
-import { getProducts } from "../services/api/products";
+import { getProductById, getProducts } from "../services/api/products";
 import { getCategories, CategoryDto } from "../services/api/categories";
 import { createAddress, deleteAddress, getAddresses, updateAddress } from "../services/api/addresses";
 import { normalizeApiError } from "../services/api/client";
@@ -44,8 +45,6 @@ import { THEME } from "../constants/theme";
 import {
   CAMPAIGN_CATEGORY_ID,
   dailyDeals,
-  fallbackCategories,
-  fallbackProducts,
   initialAddresses,
   initialPaymentMethods,
   markalar,
@@ -125,7 +124,7 @@ const buildAuthOrderPayload = (cartDetails: CartLineItem[], address: Address, pa
 export default function HomePage() {
   const navigation = useNavigation<any>();
   const { user, token, authChecked, isGuest, logout } = useAuth();
-  const { cart, increase, decrease, getQuantity, clearCart } = useCart();
+  const { cart, increase, decrease, getQuantity, clearCart, remapProductId } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
 
   const [activeScreen, setActiveScreen] = useState<Screen>("home");
@@ -140,11 +139,42 @@ export default function HomePage() {
   const [canFetchMoreWithoutPagination, setCanFetchMoreWithoutPagination] = useState(true);
 
   const products = items;
+  const [cartProducts,setCartProducts]=useState<Record<string,Product>>({});
+  useEffect(()=>{
+    // Keep cart snapshots and the current page, not an unbounded second catalog.
+    setCartProducts(prev=>({
+      ...Object.fromEntries(cart.filter(i=>prev[i.productId]).map(i=>[i.productId,prev[i.productId]])),
+      ...Object.fromEntries(items.map(p=>[p.id,p])),
+    }));
+  },[items,cart]);
+  useEffect(()=>{
+    let active=true;
+    const missing=cart.filter(i=>!cartProducts[i.productId]);
+    if(!missing.length)return;
+    (async()=>{
+      const resolved:{oldId:string;product:Product}[]=[];
+      for(let offset=0;offset<missing.length;offset+=4){
+        const batch=await Promise.all(missing.slice(offset,offset+4).map(async item=>{
+          try{return {oldId:item.productId,product:await getProductById(item.productId)};}
+          catch{return null;}
+        }));
+        if(!active)return;
+        for(const entry of batch)if(entry)resolved.push(entry);
+      }
+      if(!active || !resolved.length)return;
+      setCartProducts(prev=>({...prev,...Object.fromEntries(resolved.map(r=>[r.product.id,r.product]))}));
+      for(const r of resolved)if(r.oldId!==r.product.id)remapProductId(r.oldId,r.product.id);
+    })();
+    return ()=>{active=false;};
+  },[cart,cartProducts,remapProductId]);
   const [categories, setCategories] = useState<CategoryDto[]>([]);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(CAMPAIGN_CATEGORY_ID);
 
   // ✅ Arama state
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  useEffect(() => { const timer=setTimeout(()=>setDebouncedSearch(searchQuery.trim()),350); return ()=>clearTimeout(timer); },[searchQuery]);
+  const catalogGeneration=useRef(0);
 
   // Detay sayfası state'leri
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -213,24 +243,31 @@ export default function HomePage() {
       return getProducts({
         page: nextPage,
         limit,
+        search: debouncedSearch || undefined,
+        category: selectedCategoryId && selectedCategoryId !== CAMPAIGN_CATEGORY_ID ? selectedCategoryId : undefined,
+        campaign: selectedCategoryId === CAMPAIGN_CATEGORY_ID && !debouncedSearch,
       });
     },
-    [limit]
+    [limit, selectedCategoryId, debouncedSearch]
   );
 
   const loadFirstPage = useCallback(async () => {
+    const generation=++catalogGeneration.current;
+    setItems([]);
     try {
       setError(null);
       const response = await fetchPage(1);
+      if (generation!==catalogGeneration.current) return;
       const firstItems = response.items;
-      setItems(firstItems.length ? firstItems : fallbackProducts);
+      setItems(firstItems);
       setPage(1);
       setTotalPages(response.pagination?.totalPages ?? null);
       setCanFetchMoreWithoutPagination(true);
     } catch (e) {
+      if (generation!==catalogGeneration.current) return;
       const message = e instanceof Error ? e.message : "Ürünler alınamadı.";
       setError(message);
-      setItems(fallbackProducts);
+      setItems([]);
       setPage(1);
       setTotalPages(1);
       setCanFetchMoreWithoutPagination(false);
@@ -281,11 +318,13 @@ export default function HomePage() {
     if (totalPages !== null && page >= totalPages) return;
     if (totalPages === null && !canFetchMoreWithoutPagination) return;
 
+    const generation=catalogGeneration.current;
     const nextPage = page + 1;
     setIsFetchingMore(true);
 
     try {
       const response = await fetchPage(nextPage);
+      if (generation!==catalogGeneration.current) return;
       const nextItems = response.items;
 
       setItems((prev) => [...prev, ...nextItems]);
@@ -298,6 +337,7 @@ export default function HomePage() {
         setCanFetchMoreWithoutPagination(false);
       }
     } catch (e) {
+      if (generation!==catalogGeneration.current) return;
       const message = e instanceof Error ? e.message : "Daha fazla ürün alınamadı.";
       setError(message);
     } finally {
@@ -354,9 +394,9 @@ export default function HomePage() {
         setCategoriesLoading(true);
         const data = await getCategories();
         const active = (data || []).filter((c) => c.isActive);
-        setCategories(ensureCampaignCategory(active.length ? active : fallbackCategories));
+        setCategories(ensureCampaignCategory(active));
       } catch {
-        setCategories(ensureCampaignCategory(fallbackCategories));
+        setCategories(ensureCampaignCategory([]));
       } finally {
         setCategoriesLoading(false);
       }
@@ -484,7 +524,7 @@ export default function HomePage() {
         .map((x) => categoryNameById.get(x) || x.toLowerCase())
         .join(" ");
 
-      return name.includes(q) || brand.includes(q) || desc.includes(q) || catNames.includes(q);
+      return name.includes(q) || brand.includes(q) || desc.includes(q) || catNames.includes(q) || (p.barcode || "").toLowerCase().includes(q);
     });
   }, [searchQuery, displayProductsBase, products, categories]);
 
@@ -503,21 +543,21 @@ export default function HomePage() {
     () =>
       cart
         .map((item) => {
-          const p = products.find((x) => x.id === item.productId);
+          const p = cartProducts[item.productId];
           return p
             ? { product: p, quantity: item.quantity, unitPrice: item.unitPrice, title: item.title }
             : null;
         })
         .filter(Boolean) as CartLineItem[],
-    [cart, products]
+    [cart, cartProducts]
   );
 
   const cartTotal = useMemo(
-    () => cartDetails.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0),
+    () => cartDetails.reduce((sum, item) => sum + mobileMoneyCents(item.unitPrice) * item.quantity, 0) / 100,
     [cartDetails]
   );
 
-  const isOutOfStock = useCallback((product: Product) => !product.inStock || product.stock === 0, []);
+  const isOutOfStock = useCallback((product: Product) => !product.inStock || product.stock < 1, []);
 
   const handleIncrease = useCallback(
     async (productId: string) => {
@@ -548,10 +588,12 @@ export default function HomePage() {
           return;
         }
 
+        if (getQuantity(product.id) >= Math.floor(product.stock)) { Alert.alert("Stok", "Mevcut stok miktarına ulaştınız."); return; }
         increase({
           productId: product.id,
           title: product.name,
           unitPrice: getEffectivePrice(product),
+          stock: product.stock,
         });
         console.log("[CART][ADD] added", {
           productId: product.id,
@@ -828,7 +870,9 @@ export default function HomePage() {
     }
 
     if (!isAuthed) {
-      const nextErrors: { detail?: string } = {};
+      const nextErrors: { fullName?: string; phone?: string; detail?: string } = {};
+      if (!guestInfo.fullName.trim()) nextErrors.fullName = "Ad soyad zorunludur.";
+      if (guestInfo.phone.replace(/\D/g, "").length < 10) nextErrors.phone = "Geçerli telefon numarası girin.";
       if (!guestAddress.title.trim()) {
         Alert.alert("Adres", "Adres başlığı zorunludur (ör. Ev, İş).");
         return;
@@ -838,7 +882,7 @@ export default function HomePage() {
       if (Object.keys(nextErrors).length) return;
     }
 
-    const selectedPayment = paymentMethods.find((p) => p.id === selectedPaymentId) ?? { id: "cash", label: "Nakit" };
+    const selectedPayment = paymentMethods.find((p) => p.id === selectedPaymentId) ?? { id: "cash", label: "Nakit", description: "Kapıda ödeme" };
     if (!selectedPayment) {
       Alert.alert("Ödeme", "Lütfen ödeme yöntemi seçin.");
       return;
@@ -853,6 +897,14 @@ export default function HomePage() {
       return;
     }
 
+    if (!isAuthed) {
+      payload.customer.title = guestInfo.fullName.trim();
+      payload.customer.fullName = guestInfo.fullName.trim();
+      payload.customer.phone = guestInfo.phone.trim();
+      payload.customer.email = guestInfo.email.trim() || undefined;
+      payload.customer.detail = guestAddress.detail.trim() + "\nTelefon: " + guestInfo.phone.trim();
+    }
+    if (cartDetails.length !== cart.length) { Alert.alert("Sepet", "Bazı ürünler katalogda doğrulanamadı. Sepetinizi güncelleyin."); return; }
     const hasCustomer = Boolean(payload.customer?.title && payload.customer?.detail);
     if (!hasCustomer) {
       Alert.alert("Adres", "Lütfen teslimat başlığı ve açık adres bilgilerini doldurun.");
@@ -864,7 +916,7 @@ export default function HomePage() {
       console.log("[CHECKOUT] calling /orders");
 
       const response = await submitOrder(payload as GuestOrderPayload | AuthOrderPayload, accessToken ?? null);
-      const nextOrderId = response?.id ?? Math.floor(100000 + Math.random() * 900000).toString();
+      const nextOrderId = response.id;
 
       setOrderId(nextOrderId);
       clearCart();
