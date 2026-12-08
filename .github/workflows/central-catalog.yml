@@ -1,0 +1,19 @@
+name: Mobile central catalog checks
+on:
+  pull_request:
+  push:
+    branches: [main, feat/centralized-erp-integration]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npx expo export --platform ios --output-dir dist/ios
+      - run: npx expo export --platform android --output-dir dist/android
