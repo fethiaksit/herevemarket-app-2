@@ -2,7 +2,7 @@
   "expo": {
     "name": "herevemarket",
     "slug": "herevemarket",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/market-icon.png",
     "userInterfaceStyle": "light",
@@ -15,6 +15,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.fethiaksit.herevemarket",
+      "buildNumber": "3",
       "infoPlist": {
         "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": true,
@@ -29,7 +30,7 @@
     },
     "android": {
       "package": "com.fethiaksit.herevemarket",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "foregroundImage": "./assets/market-icon.png",
         "backgroundColor": "#ffffff"

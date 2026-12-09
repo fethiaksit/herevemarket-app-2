@@ -70,7 +70,9 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}) {
     const data = isJsonResponse ? parsedBody : rawBody;
     const message = response.status === 401
       ? "Oturum süreniz doldu. Lütfen tekrar giriş yapın."
-      : safeErrorMessage(rawBody, response.status, isJsonResponse, url, data);
+      : response.status === 426
+        ? "Uygulamanız eski. Devam etmek için lütfen HereveMarket uygulamasını güncelleyin."
+        : safeErrorMessage(rawBody, response.status, isJsonResponse, url, data);
     throw new ApiFetchError(response.status, message, data);
   }
 

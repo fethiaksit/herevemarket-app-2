@@ -53,6 +53,7 @@ export async function submitOrder(payload: AuthOrderPayload | GuestOrderPayload,
           "X-Order-Source":"MOBILE",
           "X-Client-Platform":"MOBILE",
           "X-App-Version": appConfig.expo.version,
+          "X-Client-Capabilities": "idempotency-v1,abs-img-v1",
         },
         body:JSON.stringify(clean),
       });
