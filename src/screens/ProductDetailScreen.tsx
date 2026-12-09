@@ -61,12 +61,12 @@ export const ProductDetailScreen: React.FC<Props> = ({
     product.description && product.description.trim().length > 0
       ? product.description
       : "Bu ürün için açıklama bulunmamaktadır.";
-  const imageUrl = product.imagePath ? buildImageUrl(product.imagePath) : product.image ?? "";
+  const imageUrl = buildImageUrl(product.imagePath || product.image || product.imageUrl);
   const activePrice = getEffectivePrice(product);
   const isOnSale = activePrice < Number(product.price);
 
   const renderRelatedItem = ({ item }: { item: Product }) => {
-    const relatedImage = item.imagePath ? buildImageUrl(item.imagePath) : item.image ?? "";
+    const relatedImage = buildImageUrl(item.imagePath || item.image || item.imageUrl);
     const relatedPrice = getEffectivePrice(item);
 
     return (

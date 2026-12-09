@@ -80,7 +80,7 @@ export default function CategoryProductsScreen() {
           {filteredProducts.map((urun: ProductDto) => {
             const quantity = getQuantity(urun.id);
             const outOfStock = !urun.inStock || urun.stock === 0;
-            const imageUrl = urun.imagePath ? buildImageUrl(urun.imagePath) : urun.image ?? "";
+            const imageUrl = buildImageUrl(urun.imagePath || urun.image || urun.imageUrl);
 
             return (
               <View

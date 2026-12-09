@@ -36,21 +36,38 @@ export function receivedOrderID(value:unknown):string {
   return id;
 }
 export function resolveProductImage(path:string|undefined,origin:string):string {
-  if (!path || /^(?:javascript:|data:|\/\/)/i.test(path)) return '';
-  if (/^https?:\/\//i.test(path)) return path;
-  const clean=path.replace(/^\/+/, '');
+  const trimmed=(path??'').trim();
+  if (!trimmed || /^(?:javascript:|data:|\/\/)/i.test(trimmed)) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  const clean=trimmed.replace(/^\/+/, '');
   const base=origin.replace(/\/+$/, '');
   if (clean.startsWith('public/') || clean.startsWith('api/')) return base+'/'+clean;
   return base+'/public/'+clean;
 }
-type AttemptStorage={getItem:(key:string)=>Promise<string|null>;setItem:(key:string,value:string)=>Promise<unknown>};
+export type AttemptStorage={getItem:(key:string)=>Promise<string|null>;setItem:(key:string,value:string)=>Promise<unknown>;removeItem?:(key:string)=>Promise<unknown>};
 export async function existingMobileAttempt(hash:string,storage:AttemptStorage):Promise<string|undefined> {
   const raw=await storage.getItem(MOBILE_ATTEMPT_KEY);if (!raw) return undefined;
-  const attempt=JSON.parse(raw) as {hash:string;key:string};
-  if (attempt.hash!==hash || typeof attempt.key!=='string' || !attempt.key) throw new Error('Önceki siparişin sonucu kesinleşmedi. Önce aynı bilgilerle tekrar deneyin.');
+  let attempt:{hash?:string;key?:string};
+  try {
+    attempt=JSON.parse(raw) as {hash?:string;key?:string};
+  } catch {
+    if (storage.removeItem) await storage.removeItem(MOBILE_ATTEMPT_KEY);
+    return undefined;
+  }
+  if (!attempt || typeof attempt.key!=='string' || !attempt.key) {
+    if (storage.removeItem) await storage.removeItem(MOBILE_ATTEMPT_KEY);
+    return undefined;
+  }
+  if (attempt.hash!==hash) throw new Error('Önceki siparişin sonucu kesinleşmedi. Önce aynı bilgilerle tekrar deneyin.');
   return attempt.key;
 }
 export async function retainedAttemptKey(hash:string,storage:AttemptStorage,uuid:()=>string):Promise<string>{
   const existing=await existingMobileAttempt(hash,storage);if(existing)return existing;
   const key=uuid();await storage.setItem(MOBILE_ATTEMPT_KEY,JSON.stringify({hash,key}));return key;
+}
+const TERMINAL_409_CODES = new Set(['PRICE_CHANGED','INSUFFICIENT_STOCK','IDEMPOTENCY_CONFLICT','ORDER_CANCELLED']);
+export function shouldClearAttemptOnError(status:number,code?:string):boolean {
+  if ([400,401,403,404,422].includes(status)) return true;
+  if (status===409 && code && TERMINAL_409_CODES.has(code)) return true;
+  return false;
 }

@@ -27,7 +27,7 @@ export const ProductCard: React.FC<Props> = ({
 }) => {
   const isOutOfStock = !product.inStock || product.stock === 0;
   const cardStyles = [styles.card, isOutOfStock && styles.cardDisabled, containerStyle];
-  const imageUrl = product.imagePath ? buildImageUrl(product.imagePath) : product.image ?? "";
+  const imageUrl = buildImageUrl(product.imagePath || product.image || product.imageUrl);
 
   const effectivePrice = getEffectivePrice(product);
 

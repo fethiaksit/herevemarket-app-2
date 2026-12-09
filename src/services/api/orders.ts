@@ -3,8 +3,9 @@ import * as Crypto from "expo-crypto";
 import { apiFetch, ApiFetchError } from "./client";
 import { getProductById } from "./products";
 import { AuthOrderPayload, GuestOrderPayload } from "../../types";
-import { canOrderQuantity, existingMobileAttempt, MOBILE_ATTEMPT_KEY, mobileMoneyCents, receivedOrderID, retainedAttemptKey } from "../../utils/centralCatalog";
+import { canOrderQuantity, existingMobileAttempt, MOBILE_ATTEMPT_KEY, mobileMoneyCents, receivedOrderID, retainedAttemptKey, shouldClearAttemptOnError } from "../../utils/centralCatalog";
 import { getEffectivePrice } from "../../utils/getEffectivePrice";
+import appConfig from "../../../app.json";
 
 let inFlight = false;
 
@@ -44,7 +45,16 @@ export async function submitOrder(payload: AuthOrderPayload | GuestOrderPayload,
     const key = pending || await retainedAttemptKey(hash, AsyncStorage, () => Crypto.randomUUID());
     try {
       const result = await apiFetch<unknown>("/orders", {
-        method:"POST", accessToken, headers:{"Content-Type":"application/json","Idempotency-Key":key,"X-Order-Source":"MOBILE"},body:JSON.stringify(clean),
+        method:"POST",
+        accessToken,
+        headers:{
+          "Content-Type":"application/json",
+          "Idempotency-Key":key,
+          "X-Order-Source":"MOBILE",
+          "X-Client-Platform":"MOBILE",
+          "X-App-Version": appConfig.expo.version,
+        },
+        body:JSON.stringify(clean),
       });
       if (result && typeof result === 'object' && (result as {status?:string}).status === 'cancelled') {
         await AsyncStorage.removeItem(MOBILE_ATTEMPT_KEY);
@@ -54,7 +64,7 @@ export async function submitOrder(payload: AuthOrderPayload | GuestOrderPayload,
       await AsyncStorage.removeItem(MOBILE_ATTEMPT_KEY);
       return {id};
     } catch(error) {
-      if(error instanceof ApiFetchError && ([400,401,403,404,422].includes(error.status) || (error.status===409 && ["PRICE_CHANGED","INSUFFICIENT_STOCK"].includes(String((error.data as {code?:string})?.code))))) await AsyncStorage.removeItem(MOBILE_ATTEMPT_KEY);
+      if(error instanceof ApiFetchError && shouldClearAttemptOnError(error.status, String((error.data as {code?:string})?.code ?? ""))) await AsyncStorage.removeItem(MOBILE_ATTEMPT_KEY);
       throw error;
     }
   } finally { inFlight=false; }

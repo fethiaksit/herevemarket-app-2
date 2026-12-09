@@ -53,7 +53,7 @@ export default function FavoritesScreen() {
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => {
           const qty = getQuantity(item.id);
-          const imageUrl = item.imagePath ? buildImageUrl(item.imagePath) : item.image ?? "";
+          const imageUrl = buildImageUrl(item.imagePath || item.image || item.imageUrl);
 
           return (
             <View style={styles.productCard}>

@@ -46,9 +46,7 @@ export default function CartScreen({
         ) : (
           <View style={styles.cartListContainer}>
             {cartDetails.map((item) => {
-              const imageUrl = item.product.imagePath
-                ? buildImageUrl(item.product.imagePath)
-                : item.product.image ?? "";
+              const imageUrl = buildImageUrl(item.product.imagePath || item.product.image || item.product.imageUrl);
               return (
                 <View key={item.product.id} style={styles.cartItemCard}>
                   <Image

@@ -683,7 +683,7 @@ export default function HomePage() {
     const qty = getQuantity(urun.id);
     const outOfStock = isOutOfStock(urun);
     const isFav = isFavorite(urun.id);
-    const imageUrl = urun.imagePath ? buildImageUrl(urun.imagePath) : urun.image ?? "";
+    const imageUrl = buildImageUrl(urun.imagePath || urun.image || urun.imageUrl);
     const activePrice = getEffectivePrice(urun);
     const isOnSale = activePrice < Number(urun.price);
 
