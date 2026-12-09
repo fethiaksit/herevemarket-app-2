@@ -2,6 +2,7 @@ import React from "react";
 import { Image, StyleProp, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from "react-native";
 import { Product } from "../types";
 import { buildImageUrl } from "../utils/buildImageUrl";
+import { ProductImage } from "./ProductImage";
 import { getEffectivePrice } from "../utils/getEffectivePrice";
 
 type Props = {
@@ -33,8 +34,8 @@ export const ProductCard: React.FC<Props> = ({
 
   const content = (
     <>
-      {showImage && imageUrl ? (
-        <Image source={{ uri: imageUrl }} style={styles.image} resizeMode="cover" />
+      {showImage ? (
+        <ProductImage uri={imageUrl} style={styles.image} resizeMode="contain" />
       ) : null}
       <View style={styles.top}>
         <Text style={styles.title}>{product.name}</Text>

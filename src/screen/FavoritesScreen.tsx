@@ -13,6 +13,7 @@ import { MainStackParamList } from "../navigation/types";
 import { ROUTES } from "../navigation/routes";
 import { formatPrice } from "../utils/cartPrice";
 import { buildImageUrl } from "../utils/buildImageUrl";
+import { ProductImage } from "../components/ProductImage";
 import { getEffectivePrice } from "../utils/getEffectivePrice";
 import { ProductDto } from "../services/api/products";
 
@@ -61,7 +62,7 @@ export default function FavoritesScreen() {
                 <TouchableOpacity onPress={() => handleToggle(item)} style={styles.favoriteButton}>
                   <Ionicons name="heart" size={20} color={THEME.danger} />
                 </TouchableOpacity>
-                {imageUrl ? <Image source={{ uri: imageUrl }} style={styles.productImage} /> : null}
+                <ProductImage uri={imageUrl} style={styles.productImage} resizeMode="contain" />
               </View>
               <View style={styles.productInfoContainer}>
                 <Text style={styles.productName} numberOfLines={2}>{item.name}</Text>

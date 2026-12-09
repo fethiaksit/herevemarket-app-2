@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { buildImageUrl } from "../utils/buildImageUrl";
+import { ProductImage } from "../components/ProductImage";
 import { Ionicons } from "@expo/vector-icons";
 import AppHeader from "../components/AppHeader";
 import { getEffectivePrice } from "../utils/getEffectivePrice";
@@ -72,7 +73,7 @@ export const ProductDetailScreen: React.FC<Props> = ({
     return (
       <TouchableOpacity style={styles.relatedCard} onPress={() => onSelectRelatedProduct?.(item)} activeOpacity={0.9}>
         <View style={styles.relatedImageWrap}>
-          {relatedImage ? <Image source={{ uri: relatedImage }} style={styles.relatedImage} resizeMode="contain" /> : null}
+          <ProductImage uri={relatedImage} style={styles.relatedImage} resizeMode="contain" />
         </View>
         <Text style={styles.relatedName} numberOfLines={2}>{item.name}</Text>
         <Text style={styles.relatedPrice}>{new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" }).format(relatedPrice)}</Text>
@@ -100,7 +101,7 @@ export const ProductDetailScreen: React.FC<Props> = ({
 
       <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.imageContainer}>
-          {imageUrl ? <Image source={{ uri: imageUrl }} style={styles.image} resizeMode="contain" /> : <View style={[styles.image, { backgroundColor: "#eee" }]} />}
+          <ProductImage uri={imageUrl} style={styles.image} resizeMode="contain" />
         </View>
 
         <View style={styles.infoCard}>
