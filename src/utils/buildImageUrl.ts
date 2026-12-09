@@ -4,7 +4,13 @@ const normalizedBase = API_BASE_URL ? API_BASE_URL.replace(/\/$/, "") : "";
 
 export function buildImageUrl(imagePath?: string): string {
   if (!imagePath) return "";
-  const normalizedPath = imagePath.replace(/^\/+/, "");
+  const trimmed = imagePath.trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  const normalizedPath = trimmed.replace(/^\/+/, "").replace(/^public\/+/, "");
+  if (!normalizedPath) return "";
   if (!normalizedBase) {
     return `/public/${normalizedPath}`;
   }

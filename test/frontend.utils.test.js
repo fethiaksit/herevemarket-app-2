@@ -322,6 +322,16 @@ test("FAZ 04 MARKETING: CampaignBanner & customerPushService preserve safe fallb
     /hasLinkedExpoNotificationsNativeModule/,
     "Fast Refresh safe native module guard present"
   );
+
+  const imgUtilSrc = fs.readFileSync(
+    new URL("../src/utils/buildImageUrl.ts", import.meta.url),
+    "utf8"
+  );
+  assert.match(
+    imgUtilSrc,
+    /\^public\\\/\+/,
+    "buildImageUrl strips leading public/ to avoid /public/public/ double prefixing on slider imageUrl"
+  );
 });
 
 
