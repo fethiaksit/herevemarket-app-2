@@ -38,8 +38,8 @@ export default function HomeHeader({
   setSearchQuery: React.Dispatch<React.SetStateAction<string>>;
 }) {
   // ✅ Hook component içinde olmalı
-  const inputRef = useRef<TextInput>(null);
-  const categoryScrollRef = useRef<ScrollView>(null);
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const categoryScrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const categoryPositions = useRef<Record<string, { x: number; width: number }>>({});
 
   const handleCategoryLayout = (categoryId: string, event: LayoutChangeEvent) => {

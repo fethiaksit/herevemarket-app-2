@@ -13,7 +13,7 @@ export default function HomeSlider({
   onUserInteraction,
 }: {
   dailyDeals: number[];
-  sliderRef: React.RefObject<ScrollView | null>;
+  sliderRef: React.RefObject<React.ComponentRef<typeof ScrollView> | null>;
   itemWidth: number;
   sidePeek: number;
   gap: number;
