@@ -6,6 +6,7 @@ import { formatPrice } from "../../utils/cartPrice";
 import { CartLineItem, Product } from "../../types/home";
 import { THEME } from "../../constants/theme";
 import { buildImageUrl } from "../../utils/buildImageUrl";
+import { ProductImage } from "../../components/ProductImage";
 import AppHeader from "../../components/AppHeader";
 
 export default function CartScreen({
@@ -49,10 +50,7 @@ export default function CartScreen({
               const imageUrl = buildImageUrl(item.product.imagePath || item.product.image || item.product.imageUrl);
               return (
                 <View key={item.product.id} style={styles.cartItemCard}>
-                  <Image
-                    source={imageUrl ? { uri: imageUrl } : placeholderImage}
-                    style={styles.cartItemImage}
-                  />
+                  <ProductImage uri={imageUrl} style={styles.cartItemImage} resizeMode="contain" />
                   <View style={styles.cartItemInfo}>
                     <Text style={styles.cartItemName} numberOfLines={2}>
                       {item.product.name}

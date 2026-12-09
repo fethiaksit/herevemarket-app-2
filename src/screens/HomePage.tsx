@@ -28,6 +28,7 @@ import { mobileMoneyCents } from "../utils/centralCatalog";
 import { formatPrice } from "../utils/cartPrice";
 import { getEffectivePrice } from "../utils/getEffectivePrice";
 import { buildImageUrl } from "../utils/buildImageUrl";
+import { ProductImage } from "../components/ProductImage";
 import { getProductById, getProducts } from "../services/api/products";
 import { getCategories, CategoryDto } from "../services/api/categories";
 import { createAddress, deleteAddress, getAddresses, updateAddress } from "../services/api/addresses";
@@ -705,7 +706,7 @@ export default function HomePage() {
               color={isFav ? THEME.danger : THEME.textGray}
             />
           </TouchableOpacity>
-          <Image source={imageUrl ? { uri: imageUrl } : placeholderImage} style={styles.productImage} />
+          <ProductImage uri={imageUrl} style={styles.productImage} resizeMode="contain" />
         </View>
 
         <View style={styles.productInfoContainer}>

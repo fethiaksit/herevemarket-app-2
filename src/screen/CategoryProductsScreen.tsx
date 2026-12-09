@@ -17,6 +17,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useCart } from "../hooks/useCart";
 import { formatPrice } from "../utils/cartPrice";
 import { buildImageUrl } from "../utils/buildImageUrl";
+import { ProductImage } from "../components/ProductImage";
 import { getEffectivePrice } from "../utils/getEffectivePrice";
 import { RootStackParamList } from "../navigation/types";
 import { styles } from "../styles/home.styles";
@@ -87,10 +88,7 @@ export default function CategoryProductsScreen() {
                 key={urun.id}
                 style={[styles.productCard, outOfStock && styles.productCardDisabled]}
               >
-                <Image
-                  source={imageUrl ? { uri: imageUrl } : placeholderImage}
-                  style={styles.productImage}
-                />
+                <ProductImage uri={imageUrl} style={styles.productImage} resizeMode="contain" />
 
                 <View style={styles.productInfo}>
                   <Text style={styles.productName} numberOfLines={2}>
